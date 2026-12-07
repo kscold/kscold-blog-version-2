@@ -24,7 +24,8 @@ overrides:
   "brace-expansion@1": "1.1.21"
   "browserslist": "4.28.9"
   "caniuse-lite": "1.0.30001810"
-  "dompurify": "3.4.17"
+  "cross-spawn": "7.1.2"
+  "dompurify": "3.5.1"
   "flatted": "3.4.4"
   "follow-redirects": "1.16.2"
   "joi": "18.3.1"
@@ -35,7 +36,7 @@ overrides:
   "lodash-es": "4.18.1"
   "markdown-it": "14.3.3"
   "minimatch@3": "3.1.5"
-  "minimatch@10": "11.0.3"
+  "minimatch@10": "11.0.10"
   "nanoid@3": "3.3.18"
   "picomatch@2": "2.3.2"
   "picomatch@4": "4.0.4"
@@ -48,7 +49,7 @@ overrides:
 
 # minimatch 권고(GHSA-g3hv-75wg-m249)는 11.0.1부터만 고쳐졌고 3.x 수정본이 없다.
 # 3.x는 eslint-config-next가 끌어오는 린트 플러그인(import·jsx-a11y·react)만 쓰고 패턴도 저장소 설정 값뿐이라
-# 외부 입력이 닿지 않으므로, 플러그인이 11.x로 올라올 때까지 이 권고만 예외로 둔다. 10.x는 위 overrides로 11.x에 맞췄다.
+# 외부 입력이 닿지 않으므로, 플러그인이 11.x로 올라올 때까지 이 권고만 예외로 둔다. 10.x는 위 overrides로 11.x(GHSA-cf2h-pxjq-68xw·c859-jr93-m5j4·hqmv-qgp3-jx75 수정본)에 맞췄다.
 auditConfig:
   ignoreGhsas:
     - GHSA-g3hv-75wg-m249
