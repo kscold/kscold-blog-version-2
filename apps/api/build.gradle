@@ -7,7 +7,7 @@ buildscript {
 
 plugins {
     id 'java'
-    id 'org.springframework.boot' version '4.1.3'
+    id 'org.springframework.boot' version '4.2.0'
     id 'io.spring.dependency-management' version '1.1.7'
     id 'com.google.protobuf' version '0.10.0'
     id 'com.diffplug.spotless' version '8.10.4'
@@ -19,7 +19,7 @@ version = '2.0.0'
 ext {
     // Spring Boot가 관리하는 버전에 남아 있는 취약점을 수정 버전으로 올린다.
     // Tomcat: CVE-2026-116830·116600·95517·106012·116561 (11.0.29에서 수정)
-    set('tomcat.version', '11.0.29')
+    set('tomcat.version', '11.0.30')
     // Jackson 3(애플리케이션과 스프링이 사용): CVE-2026-68497·89407·89425·91776·91777 (3.1.7에서 수정)
     set('jackson-bom.version', '3.2.4')
     // Jackson 2(JWT·디스코드 라이브러리)도 함께 올려 Jackson 3.2의 공용 annotations 2.22 요구를 맞춘다.
