@@ -123,7 +123,7 @@ export function PostCard({
             </div>
           )}
 
-          <div className="flex items-center gap-2 mb-3">
+          <div className="flex flex-wrap items-center gap-2 mb-3">
             {post.category.icon && (
               <span className="text-sm text-accent-light">{post.category.icon}</span>
             )}
@@ -136,7 +136,7 @@ export function PostCard({
           </div>
 
           <Heading
-            className={`font-sans font-black tracking-tight text-surface-900 mb-3 group-hover:text-surface-600 transition-colors ${
+            className={`wrap-anywhere font-sans font-black tracking-tight text-surface-900 mb-3 group-hover:text-surface-600 transition-colors ${
               featured ? 'text-3xl' : 'text-xl'
             }`}
           >
@@ -152,13 +152,13 @@ export function PostCard({
           </p>
 
           {visibleTags.length > 0 && (
-            <div className="relative z-20 flex flex-wrap gap-2">
+            <div className="pointer-events-none relative z-20 flex flex-wrap gap-2">
               {visibleTags.slice(0, featured ? 5 : 3).map(tag => (
                 <Link
                   key={tag.id}
                   href={`/blog/tags/${encodeURIComponent(tag.slug)}`}
                   prefetch={false}
-                  className="inline-flex min-h-11 items-center rounded-md bg-surface-100 px-3 text-xs font-bold tracking-wider text-surface-600 transition-colors hover:bg-surface-200 hover:text-surface-900"
+                  className="pointer-events-auto inline-flex max-w-full min-h-11 items-center wrap-anywhere rounded-md bg-surface-100 px-3 text-xs font-bold tracking-wider text-surface-600 transition-colors hover:bg-surface-200 hover:text-surface-900"
                 >
                   #{tag.name}
                 </Link>

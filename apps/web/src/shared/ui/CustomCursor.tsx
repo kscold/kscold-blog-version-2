@@ -43,12 +43,14 @@ export function CustomCursor() {
         return;
       }
 
-      const target = e.target as HTMLElement;
+      const target = e.target;
+      if (!(target instanceof Element)) return;
+      const native = !!target.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"]), dialog:modal');
+      setIsVisible(!native);
+      if (native) return;
       if (
         target.closest('a') ||
         target.closest('button') ||
-        target.closest('input') ||
-        target.closest('textarea') ||
         target.closest('[role="button"]') ||
         target.closest('.interactive')
       ) {
@@ -106,7 +108,7 @@ export function CustomCursor() {
     <motion.div
       data-testid="custom-cursor"
       aria-hidden="true"
-      className="fixed top-0 left-0 z-9999 h-[80px] w-[80px] rounded-full pointer-events-none mix-blend-difference"
+      className="fixed top-0 left-0 z-9999 h-9 w-9 rounded-full pointer-events-none mix-blend-difference"
       style={{
         x: cursorX,
         y: cursorY,

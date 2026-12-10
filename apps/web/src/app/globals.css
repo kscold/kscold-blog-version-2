@@ -204,15 +204,17 @@
   html.custom-cursor-active body,
   html.custom-cursor-active a,
   html.custom-cursor-active button,
-  html.custom-cursor-active input,
-  html.custom-cursor-active textarea,
-  html.custom-cursor-active select,
   html.custom-cursor-active [role='button'],
   html.custom-cursor-active .interactive {
     cursor: none !important;
   }
 
   /* DOM 커서는 브라우저 최상위 계층의 dialog 뒤에 가려지므로 기본 포인터를 유지한다. */
+  html.custom-cursor-active :is(input, textarea, select, [contenteditable]:not([contenteditable='false'])),
+  html.custom-cursor-active [contenteditable]:not([contenteditable='false']) * {
+    cursor: auto !important;
+  }
+
   html.custom-cursor-active dialog:modal,
   html.custom-cursor-active dialog:modal *,
   html.custom-cursor-active dialog::backdrop {

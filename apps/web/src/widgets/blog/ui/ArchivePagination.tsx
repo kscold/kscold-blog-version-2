@@ -13,7 +13,7 @@ interface ArchivePaginationProps {
 }
 
 const LINK_CLASS =
-  'rounded-xl border border-surface-200 bg-white px-3 py-2 text-sm font-bold text-surface-600 hover:border-surface-400 hover:text-surface-900';
+  'inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-surface-200 bg-white px-3 py-2 text-sm font-bold text-surface-600 hover:border-surface-400 hover:text-surface-900';
 
 // 서버 페이지 교체로 컴포넌트가 다시 마운트되어도 클릭한 목적지를 한 번만 처리한다.
 let pendingPagePath: string | null = null;
@@ -76,7 +76,7 @@ function ArchivePageGap() {
 
 function ArchivePageNumber({ basePath, number, page }: { basePath: string; number: number; page: number }) {
   if (number === page) {
-    return <span aria-current="page" className="rounded-xl bg-surface-900 px-3 py-2 text-sm font-bold text-white">{number}</span>;
+    return <span aria-current="page" className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg bg-surface-900 px-3 py-2 text-sm font-bold text-white">{number}</span>;
   }
   return <ArchivePageLink basePath={basePath} number={number} label={`${number}페이지로 이동`} />;
 }
