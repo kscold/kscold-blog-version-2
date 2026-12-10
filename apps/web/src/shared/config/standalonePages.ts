@@ -28,5 +28,5 @@ export function isUntrackedPage(params: PageParams, pathname?: string | null): b
 
 /** 장식 커서를 붙이지 않고 기본 마우스 커서를 그대로 보여 주는 화면인지 판별한다. */
 export function usesNativeCursor(pathname?: string | null): boolean {
-  return pathname != null && NATIVE_CURSOR_PATHS.has(normalizePath(pathname));
+  return pathname != null && (/^\/admin(?:\/|$)/.test(pathname) || NATIVE_CURSOR_PATHS.has(normalizePath(pathname)));
 }

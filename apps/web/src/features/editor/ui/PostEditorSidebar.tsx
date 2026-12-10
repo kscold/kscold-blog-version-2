@@ -11,7 +11,7 @@ export function PostEditorSidebar(props: PostEditorSidebarProps) {
   const router = useRouter();
   const [showSeo, setShowSeo] = useState(false);
   return (
-    <aside data-testid="post-editor-sidebar" className="min-w-0 space-y-4 xl:sticky xl:top-24 xl:self-start">
+    <aside data-testid="post-editor-sidebar" className="min-w-0 space-y-4 xl:self-start">
       <PostEditorPublishPanel {...props} />
       <PostEditorSeoPanel form={props.form} isOpen={showSeo} onToggle={() => setShowSeo(value => !value)} onUpdateForm={props.onUpdateForm} />
       <PostEditorSubmitPanel isSubmitting={props.isSubmitting} lastSavedText={props.lastSavedText}

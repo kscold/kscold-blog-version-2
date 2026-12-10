@@ -22,5 +22,5 @@ export default function AdminLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  return children;
+  return <div className="admin-workspace min-w-0">{children}</div>;
 }

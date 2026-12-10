@@ -40,22 +40,15 @@ export function PostEditorHeader({
   return (
     <section
       data-testid="post-editor-surface"
-      className="overflow-hidden rounded-[32px] border border-surface-200 bg-white shadow-[0_24px_60px_rgba(15,23,42,0.06)]"
+      className="min-w-0 rounded-lg border border-surface-200 bg-white shadow-[0_24px_60px_rgba(15,23,42,0.06)]"
     >
       <div className="border-b border-surface-200 bg-surface-50/80 px-5 py-5 sm:px-8">
         <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
           <div className="space-y-2">
-            <p className="text-xs font-semibold uppercase tracking-[0.25em] text-surface-400">
-              Writing Document
-            </p>
             <div>
               <h1 className="text-3xl font-sans font-black tracking-tight text-surface-900 sm:text-4xl">
                 {mode === 'create' ? '새 포스트 작성' : '포스트 수정'}
               </h1>
-              <p className="mt-2 max-w-2xl text-sm leading-relaxed text-surface-500 sm:text-base">
-                노션처럼 문서에 바로 집중할 수 있게 제목, 커버 이미지, 본문을 한 흐름으로
-                정리했습니다. 이미지 붙여넣기와 드래그 업로드도 그대로 지원합니다.
-              </p>
             </div>
           </div>
 
@@ -88,18 +81,12 @@ export function PostEditorHeader({
 
         <div
           data-testid="post-editor-cover"
-          className="rounded-[28px] border border-surface-200 bg-surface-50/70 p-4 sm:p-5"
+          className="rounded-lg border border-surface-200 bg-surface-50/70 p-4 sm:p-5"
         >
           <div className="mb-4 flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <p className="text-sm font-semibold text-surface-900">커버 이미지</p>
-              <p className="mt-1 text-sm text-surface-500">
-                문서 첫인상을 결정하는 대표 이미지를 여기에 배치합니다.
-              </p>
             </div>
-            <span className="text-xs font-medium text-surface-400">
-              드래그, 붙여넣기, 클릭 업로드 지원
-            </span>
           </div>
           <ImageUpload
             currentImage={form.coverImage || undefined}
@@ -108,17 +95,17 @@ export function PostEditorHeader({
           />
         </div>
 
-        <div className="rounded-[28px] border border-surface-200 bg-white p-5 sm:p-6">
+        <div className="rounded-lg border border-surface-200 bg-white p-5 sm:p-6">
           <div className="space-y-5">
-            <input
+            <textarea
+              rows={2}
               id="post-title"
               aria-label="제목"
-              type="text"
               value={form.title}
-              onChange={e => onTitleChange(e.target.value)}
+              onChange={e => onTitleChange(e.target.value.replace(/[\r\n]+/g, ' '))}
               placeholder="제목 없음"
               data-testid="post-editor-title"
-              className="w-full border-0 bg-transparent p-0 text-3xl font-black tracking-tight text-surface-900 placeholder:text-surface-300 focus:outline-hidden sm:text-5xl"
+              className="block w-full resize-y border-0 bg-transparent p-0 text-2xl font-bold leading-snug text-surface-900 placeholder:text-surface-300 focus:outline-hidden sm:text-3xl"
               required
             />
 
@@ -130,10 +117,6 @@ export function PostEditorHeader({
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-semibold text-surface-900">본문</p>
-              <p className="mt-1 text-sm text-surface-500">
-                노션처럼 문단 중심으로 쓰고, 필요한 블록은 상단 빠른 버튼으로 바로 추가해
-                주세요.
-              </p>
             </div>
           </div>
 
@@ -145,13 +128,13 @@ export function PostEditorHeader({
               minHeight="560px"
             />
           ) : (
-            <div className="min-h-[560px] rounded-[28px] border border-surface-200 bg-white px-6 py-6 sm:px-8 sm:py-8">
+            <div className="min-h-[560px] rounded-lg border border-surface-200 bg-white px-6 py-6 sm:px-8 sm:py-8">
               <MarkdownContent content={form.content} />
             </div>
           )}
         </div>
 
-        <div className="rounded-[28px] border border-surface-200 bg-surface-50/70 p-5 sm:p-6">
+        <div className="rounded-lg border border-surface-200 bg-surface-50/70 p-5 sm:p-6">
           <div className="mb-3">
             <p className="text-sm font-semibold text-surface-900">
               요약 <span className="font-normal text-surface-400">{mode === 'create' ? '(비워두면 본문에서 자동 생성)' : '(비우면 요약 없음)'}</span>

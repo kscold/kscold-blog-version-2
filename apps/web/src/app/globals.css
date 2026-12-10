@@ -832,3 +832,40 @@ html[data-chat-resizing='left'] * {
 html[data-chat-resizing='corner'] * {
   cursor: nwse-resize !important;
 }
+
+.admin-workspace select:not([multiple]):not([size]) {
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: 2.75rem;
+  border-radius: 0.5rem;
+  text-overflow: ellipsis;
+}
+
+.admin-workspace :where(select, input, textarea, button, a):focus-visible {
+  outline: 2px solid var(--color-primary-600, #0369a1);
+  outline-offset: 2px;
+}
+
+@supports (appearance: base-select) {
+  .admin-workspace select:not([multiple]):not([size]),
+  .admin-workspace select:not([multiple]):not([size])::picker(select) {
+    appearance: base-select;
+  }
+
+  .admin-workspace select::picker(select) {
+    max-block-size: min(18rem, 60dvh);
+    overflow-y: auto;
+    margin-block: 0.25rem;
+    padding: 0.25rem;
+    border: 1px solid var(--color-surface-200, #ddd);
+    border-radius: 0.5rem;
+    background: white;
+    color: var(--color-surface-900, #171717);
+  }
+
+  .admin-workspace select option {
+    padding: 0.6rem 0.75rem;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
