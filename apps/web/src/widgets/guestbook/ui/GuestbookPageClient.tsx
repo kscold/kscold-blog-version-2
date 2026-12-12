@@ -1,7 +1,7 @@
 'use client';
 
-import { useMemo, useState } from 'react';
-import { motion } from 'motion/react';
+import { useState } from 'react';
+import { usePaginationScroll } from '@/shared/model/usePaginationScroll';
 import { useGuestbookEntries } from '@/entities/guestbook';
 import {
   useCreateGuestbookEntry,
@@ -10,15 +10,16 @@ import {
 } from '@/features/guestbook';
 import { useAuth } from '@/features/auth';
 import { useAlert } from '@/shared/model/alertStore';
-import { GuestbookHero } from '@/widgets/guestbook/ui/guestbook-page/GuestbookHero';
-import { GuestbookComposerCard } from '@/widgets/guestbook/ui/guestbook-page/GuestbookComposerCard';
-import { GuestbookEntriesSection } from '@/widgets/guestbook/ui/guestbook-page/GuestbookEntriesSection';
+import { GuestbookHero } from './guestbook-page/GuestbookHero';
+import { GuestbookComposerCard } from './guestbook-page/GuestbookComposerCard';
+import { GuestbookEntriesSection } from './guestbook-page/GuestbookEntriesSection';
 
 export function GuestbookPageClient() {
   const [page, setPage] = useState(0);
   const [content, setContent] = useState('');
   const { currentUser, isAuthenticated } = useAuth();
-  const { data, isLoading } = useGuestbookEntries(page, 12);
+  const { data, isLoading, isError, isFetching, refetch } = useGuestbookEntries(page, 12);
+  const scrollToPage = usePaginationScroll(page, isLoading);
   const createEntry = useCreateGuestbookEntry();
   const deleteEntry = useDeleteGuestbookEntry();
   const replyEntry = useReplyGuestbookEntry();
@@ -27,17 +28,17 @@ export function GuestbookPageClient() {
   const isAdmin = currentUser?.role === 'ADMIN';
   const entries = data?.content || [];
   const totalPages = data?.totalPages || 0;
-  const remainingCharacters = useMemo(() => 500 - content.length, [content.length]);
+  const remainingCharacters = 500 - content.length;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!content.trim()) return;
+    if (createEntry.isPending || !content.trim()) return;
 
     try {
       await createEntry.mutateAsync({ content: content.trim() });
       setContent('');
       alert.success('방명록을 남겼습니다');
-      setPage(0);
+      scrollToPage(0, setPage);
     } catch (err) {
       const message = err instanceof Error ? err.message : '방명록 작성에 실패했습니다';
       alert.error(message);
@@ -45,8 +46,14 @@ export function GuestbookPageClient() {
   };
 
   const handleDelete = async (entryId: string) => {
+    if (
+      deleteEntry.isPending ||
+      !window.confirm('이 방명록을 삭제할까요? 삭제하면 되돌릴 수 없습니다.')
+    )
+      return;
     try {
       await deleteEntry.mutateAsync(entryId);
+      if (page > 0 && entries.length === 1) scrollToPage(page - 1, setPage);
       alert.success('방명록을 삭제했습니다');
     } catch (err) {
       const message = err instanceof Error ? err.message : '방명록 삭제에 실패했습니다';
@@ -58,53 +65,58 @@ export function GuestbookPageClient() {
     try {
       await replyEntry.mutateAsync({ entryId, content: replyContent });
       alert.success('답글을 남겼습니다');
+      return true;
     } catch (err) {
       const message = err instanceof Error ? err.message : '답글 작성에 실패했습니다';
       alert.error(message);
+      return false;
     }
   };
 
   return (
-    <div className="min-h-screen bg-surface-50">
-      <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
-        <motion.div
-          className="grid gap-6 xl:grid-cols-[minmax(0,0.98fr)_minmax(0,1.02fr)]"
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45 }}
-        >
-          <GuestbookHero
-            isAuthenticated={isAuthenticated}
-            totalEntries={data?.totalElements ?? 0}
+    <div className="mx-auto w-full max-w-3xl space-y-6 px-4 py-8 **:focus-visible:outline-2 **:focus-visible:outline-sky-700 **:focus-visible:outline-offset-2 sm:px-6 sm:py-12">
+      <GuestbookHero totalEntries={data?.totalElements} />
+      <GuestbookComposerCard
+        content={content}
+        currentUser={currentUser}
+        isAuthenticated={isAuthenticated}
+        isSubmitting={createEntry.isPending}
+        remainingCharacters={remainingCharacters}
+        onChangeContent={setContent}
+        onSubmit={handleSubmit}
+      />
+
+      <section aria-label="방문자 글" className="border-t border-surface-300">
+        {isError && (
+          <div
+            role="alert"
+            className="flex flex-wrap items-center gap-3 py-3 text-sm text-surface-800"
+          >
+            방명록을 불러오지 못했습니다.
+            <button
+              disabled={isFetching}
+              onClick={() => void refetch()}
+              type="button"
+              className="min-h-11 font-semibold underline active:text-sky-800 disabled:opacity-50"
+            >
+              다시 불러오기
+            </button>
+          </div>
+        )}
+        {(!isError || data) && (
+          <GuestbookEntriesSection
+            entries={entries}
+            isLoading={isLoading}
+            page={page}
+            totalPages={totalPages}
+            isAdmin={isAdmin}
+            isReplying={replyEntry.isPending}
+            onDelete={handleDelete}
+            onReply={handleReply}
+            onPageChange={next => scrollToPage(next, setPage)}
           />
-
-          <section className="rounded-4xl border border-surface-200 bg-white p-5 shadow-xs sm:p-6">
-            <GuestbookComposerCard
-              content={content}
-              currentUser={currentUser}
-              isAuthenticated={isAuthenticated}
-              isSubmitting={createEntry.isPending}
-              remainingCharacters={remainingCharacters}
-              onChangeContent={setContent}
-              onSubmit={handleSubmit}
-            />
-
-            <div className="mt-5 space-y-4">
-              <GuestbookEntriesSection
-                entries={entries}
-                isLoading={isLoading}
-                page={page}
-                totalPages={totalPages}
-                isAdmin={isAdmin}
-                isReplying={replyEntry.isPending}
-                onDelete={handleDelete}
-                onReply={handleReply}
-                onPageChange={setPage}
-              />
-            </div>
-          </section>
-        </motion.div>
-      </div>
+        )}
+      </section>
     </div>
   );
 }

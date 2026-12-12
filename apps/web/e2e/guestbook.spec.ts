@@ -52,7 +52,9 @@ async function seedUser(page: Page, role: 'USER' | 'ADMIN', id: string) {
 }
 
 test.describe('방명록 사용자 시나리오', () => {
-  test('비로그인 방문자는 방명록에서 안내를 보고 로그인 페이지로 이동할 수 있다', async ({ page }) => {
+  test('비로그인 방문자는 방명록에서 안내를 보고 로그인 페이지로 이동할 수 있다', async ({
+    page,
+  }) => {
     await mockShellApis(page);
     await page.route('**/api/guestbook?page=0&size=12', async route => {
       if (route.request().method() !== 'GET') return route.fallback();
@@ -134,7 +136,12 @@ test.describe('방명록 사용자 시나리오', () => {
     const entryList = page.locator('[data-testid="guestbook-entry"]');
     await expect(entryList.first()).toContainText('방명록 시나리오 테스트입니다.');
 
-    await entryList.first().locator('[data-testid="guestbook-delete"]').click();
+    const remove = entryList.first().locator('[data-testid="guestbook-delete"]');
+    page.once('dialog', dialog => dialog.dismiss());
+    await remove.click();
+    await expect(entryList).toHaveCount(2);
+    page.once('dialog', dialog => dialog.accept());
+    await remove.click();
 
     await expect(entryList).toHaveCount(1);
     await expect(entryList.first()).toContainText('먼저 남긴 인사입니다.');
@@ -176,4 +183,60 @@ test.describe('방명록 사용자 시나리오', () => {
     await expect(entryList.nth(0).locator('[data-testid="guestbook-delete"]')).toHaveCount(0);
     await expect(entryList.nth(1).locator('[data-testid="guestbook-delete"]')).toHaveCount(1);
   });
+});
+
+test('답글 저장 실패 시 입력을 보존하고 모바일에서도 다시 보낼 수 있다', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await seedUser(page, 'ADMIN', 'admin-1');
+  const entry = {
+    id: 'entry-1',
+    authorName: '테스트',
+    content: '의견',
+    createdAt: '2026-12-01T00:00:00',
+    canDelete: true,
+    isAdmin: false,
+  };
+  await page.route('**/api/guestbook?*', r => r.fulfill({ json: success(pageOf([entry])) }));
+  await page.route('**/api/guestbook/entry-1/reply', r =>
+    r.fulfill({ status: 503, json: { success: false, message: '답글 등록 실패' } })
+  );
+  await page.goto('/guestbook');
+  await page.getByTestId('guestbook-reply-open').click();
+  const input = page.getByRole('textbox', { name: '방명록 답글' });
+  await input.fill('작성 중인 답변입니다.');
+  const button = page.getByTestId('guestbook-entry').getByRole('button', { name: '등록' });
+  await button.click();
+  await expect(button).toBeEnabled();
+  await expect(input).toHaveValue('작성 중인 답변입니다.');
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
+  ).toBeLessThanOrEqual(1);
+});
+
+test('목록 장애가 빈 방명록처럼 보이지 않고 복구 후 첫 글이 보인다', async ({ page }) => {
+  await mockShellApis(page);
+  let failing = true;
+  await page.route('**/api/guestbook?*', r =>
+    failing
+      ? r.fulfill({ status: 503, json: { success: false } })
+      : r.fulfill({
+          json: success(
+            pageOf([
+              {
+                id: 'a',
+                content: '복구한 글',
+                createdAt: '2026-12-01T08:00:00',
+                authorName: '방문자',
+              },
+            ])
+          ),
+        })
+  );
+  await page.goto('/guestbook');
+  const retry = page.getByRole('button', { name: '다시 불러오기' });
+  await expect(retry).toBeVisible();
+  await expect(page.getByTestId('guestbook-empty-state')).toHaveCount(0);
+  failing = false;
+  await retry.click();
+  await expect(page.getByTestId('guestbook-entry')).toContainText('복구한 글');
 });

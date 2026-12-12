@@ -10,7 +10,7 @@ interface GuestbookEntriesSectionProps {
   isAdmin: boolean;
   isReplying: boolean;
   onDelete: (entryId: string) => void;
-  onReply: (entryId: string, content: string) => Promise<void>;
+  onReply: (entryId: string, content: string) => Promise<boolean>;
   onPageChange: (page: number) => void;
 }
 
@@ -29,7 +29,7 @@ export function GuestbookEntriesSection({
     return (
       <div className="space-y-3">
         {[...Array(4)].map((_, index) => (
-          <div key={index} className="h-28 animate-pulse rounded-3xl bg-surface-100" />
+          <div key={index} className="h-28 motion-safe:animate-pulse rounded-lg bg-surface-100" />
         ))}
       </div>
     );
@@ -37,20 +37,18 @@ export function GuestbookEntriesSection({
 
   if (entries.length === 0) {
     return (
-      <div className="rounded-3xl border border-dashed border-surface-200 bg-surface-50 px-6 py-12 text-center">
-        <div data-testid="guestbook-empty-state">
-          <p className="text-sm font-semibold text-surface-700">첫 번째 인사를 남겨주세요.</p>
-          <p className="mt-2 text-sm text-surface-500">
-            길게 쓰지 않아도 괜찮아요. 짧은 감상이나 반가운 한 줄이면 충분합니다.
-          </p>
-        </div>
+      <div
+        data-testid="guestbook-empty-state"
+        className="py-10 text-center text-sm text-surface-700"
+      >
+        첫 번째 인사를 남겨주세요.
       </div>
     );
   }
 
   return (
     <>
-      <div className="space-y-3">
+      <div className="divide-y divide-surface-200">
         {entries.map(entry => (
           <GuestbookEntryCard
             key={entry.id}
