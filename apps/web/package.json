@@ -15,6 +15,7 @@
     "test:e2e:headed": "start-server-and-test './scripts/run-e2e-dev.sh' http://127.0.0.1:3101 'playwright test --headed'"
   },
   "dependencies": {
+    "lucide-react": "1.89.0",
     "@monaco-editor/react": "^4.7.0",
     "@portone/browser-sdk": "^0.1.13",
     "@tanstack/react-query": "^5.105.0",

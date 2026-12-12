@@ -10,6 +10,8 @@
     "packages/*"
   ],
   "scripts": {
+    "prepare": "node .husky/install.mjs",
+    "format:staged": "lint-staged",
     "dev": "turbo run dev",
     "build": "turbo run build",
     "lint": "turbo run lint",
@@ -21,9 +23,14 @@
     "format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,json,md}\""
   },
   "devDependencies": {
+    "husky": "^9.1.7",
+    "lint-staged": "^17.7.0",
     "@changesets/cli": "^3.0.3",
     "prettier": "^3.9.10",
     "turbo": "^2.11.10"
+  },
+  "lint-staged": {
+    "*.{ts,tsx,js,jsx,cjs,mjs,css,json,md}": "prettier --write --ignore-unknown"
   },
   "engines": {
     "node": ">=26.12.1 <27",

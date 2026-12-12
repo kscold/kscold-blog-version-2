@@ -1,0 +1,11 @@
+**/.next*
+**/node_modules/
+**/dist/
+**/build/
+**/coverage/
+**/test-results/
+**/playwright-report/
+apps/web/public/
+apps/web/private/
+**/next-env.d.ts
+pnpm-lock.yaml
