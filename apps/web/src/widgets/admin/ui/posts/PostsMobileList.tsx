@@ -1,16 +1,17 @@
 'use client';
 
 import Link from 'next/link';
-import { Post } from '@/shared/model/types/blog';
+import { PostSummary } from '@/shared/model/types/blog';
 import { PostStatusBadge } from './PostStatusBadge';
 import { getPostViewHref } from './postLinks';
 
 interface PostsMobileListProps {
-  posts: Post[];
+  posts: PostSummary[];
   onDelete: (id: string, title: string) => void;
 }
 
-const ACTION = 'rounded-lg px-3 py-1.5 text-xs font-bold transition-colors';
+const ACTION =
+  'inline-flex min-h-11 items-center rounded-md px-3 py-2 text-sm font-semibold transition-colors';
 
 /** 좁은 화면에서는 표 대신 글마다 카드 한 장으로 보여준다. */
 export function PostsMobileList({ posts, onDelete }: PostsMobileListProps) {

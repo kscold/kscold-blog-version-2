@@ -40,26 +40,27 @@ export function PostEditorHeader({
   return (
     <section
       data-testid="post-editor-surface"
-      className="min-w-0 rounded-lg border border-surface-200 bg-white shadow-[0_24px_60px_rgba(15,23,42,0.06)]"
+      className="min-w-0 rounded-lg border border-surface-200 bg-white"
     >
-      <div className="border-b border-surface-200 bg-surface-50/80 px-5 py-5 sm:px-8">
-        <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
+      <div className="border-b border-surface-200 px-4 py-3 sm:px-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="space-y-2">
             <div>
-              <h1 className="text-3xl font-sans font-black tracking-tight text-surface-900 sm:text-4xl">
+              <h1 className="text-lg font-bold text-surface-900">
                 {mode === 'create' ? '새 포스트 작성' : '포스트 수정'}
               </h1>
             </div>
           </div>
 
-          <div className="inline-flex w-full rounded-full border border-surface-200 bg-white p-1 sm:w-auto">
+          <div className="inline-flex rounded-lg border border-surface-200 bg-white p-1 sm:w-auto">
             {(['editor', 'preview'] as ViewMode[]).map(vm => (
               <button
                 key={vm}
                 type="button"
                 onClick={() => onViewModeChange(vm)}
+                aria-pressed={viewMode === vm}
                 data-testid={`post-editor-view-${vm}`}
-                className={`flex-1 rounded-full px-4 py-2 text-sm font-semibold transition-colors sm:flex-none ${
+                className={`whitespace-nowrap rounded-md px-3 py-2 text-sm font-semibold transition-colors sm:flex-none ${
                   viewMode === vm
                     ? 'bg-surface-900 text-white'
                     : 'text-surface-500 hover:text-surface-900'
@@ -72,30 +73,14 @@ export function PostEditorHeader({
         </div>
       </div>
 
-      <div className="space-y-6 px-5 py-6 sm:px-8 sm:py-8">
+      <div className="space-y-3 px-4 py-4 sm:px-6 sm:py-5">
         {restoredFromAutosave && (
-          <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+          <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
             이 브라우저에 임시 보관한 작성 내용을 복구했습니다. 주소와 발행 설정을 확인해 주세요.
           </div>
         )}
 
-        <div
-          data-testid="post-editor-cover"
-          className="rounded-lg border border-surface-200 bg-surface-50/70 p-4 sm:p-5"
-        >
-          <div className="mb-4 flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <p className="text-sm font-semibold text-surface-900">커버 이미지</p>
-            </div>
-          </div>
-          <ImageUpload
-            currentImage={form.coverImage || undefined}
-            onUploadSuccess={onCoverImageChange}
-            testId="post-editor-cover-upload"
-          />
-        </div>
-
-        <div className="rounded-lg border border-surface-200 bg-white p-5 sm:p-6">
+        <div>
           <div className="space-y-5">
             <textarea
               rows={2}
@@ -105,7 +90,7 @@ export function PostEditorHeader({
               onChange={e => onTitleChange(e.target.value.replace(/[\r\n]+/g, ' '))}
               placeholder="제목 없음"
               data-testid="post-editor-title"
-              className="block w-full resize-y border-0 bg-transparent p-0 text-2xl font-bold leading-snug text-surface-900 placeholder:text-surface-300 focus:outline-hidden sm:text-3xl"
+              className="block w-full resize-y border-0 bg-transparent p-0 text-xl font-bold leading-snug text-surface-900 placeholder:text-surface-500 focus:outline-hidden sm:text-3xl"
               required
             />
 
@@ -134,10 +119,27 @@ export function PostEditorHeader({
           )}
         </div>
 
-        <div className="rounded-lg border border-surface-200 bg-surface-50/70 p-5 sm:p-6">
+        <details
+          data-testid="post-editor-cover"
+          open={form.coverImage ? true : undefined}
+          className="border-y border-surface-200 py-2"
+        >
+          <summary className="cursor-pointer py-3 text-sm font-semibold text-surface-900">
+            커버 이미지 {form.coverImage ? '변경' : '추가'}
+          </summary>
+          <ImageUpload
+            currentImage={form.coverImage || undefined}
+            onUploadSuccess={onCoverImageChange}
+            testId="post-editor-cover-upload"
+          />
+        </details>
+        <div>
           <div className="mb-3">
             <p className="text-sm font-semibold text-surface-900">
-              요약 <span className="font-normal text-surface-400">{mode === 'create' ? '(비워두면 본문에서 자동 생성)' : '(비우면 요약 없음)'}</span>
+              요약{' '}
+              <span className="font-normal text-surface-400">
+                {mode === 'create' ? '(비워두면 본문에서 자동 생성)' : '(비우면 요약 없음)'}
+              </span>
             </p>
             <p className="mt-1 text-sm text-surface-500">
               목록, 피드, 검색 결과에서 먼저 보일 짧은 소개 문구입니다.
@@ -149,7 +151,7 @@ export function PostEditorHeader({
             placeholder="포스트 요약을 입력하세요"
             rows={4}
             data-testid="post-editor-excerpt"
-            className="w-full rounded-2xl border border-surface-200 bg-white px-4 py-4 text-surface-900 placeholder:text-surface-400 focus:outline-hidden focus:ring-1 focus:ring-surface-900"
+            className="w-full rounded-lg border border-surface-200 bg-white px-4 py-4 text-surface-900 placeholder:text-surface-400 focus:outline-hidden focus:ring-1 focus:ring-surface-900"
           />
         </div>
       </div>

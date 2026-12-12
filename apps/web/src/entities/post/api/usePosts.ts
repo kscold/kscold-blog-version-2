@@ -34,10 +34,26 @@ export function usePosts(options: UsePostsOptions = {}) {
   });
 }
 
-export function useAdminPosts(page: number = 0, size: number = 20) {
+export function useAdminPosts(
+  page: number = 0,
+  size: number = 20,
+  query = '',
+  status: Post['status'] | '' = ''
+) {
   return useQuery({
-    queryKey: ['posts', 'admin', { page, size }],
-    queryFn: () => apiClient.get<PageResponse<Post>>(`/posts/admin?page=${page}&size=${size}`),
+    queryKey: ['posts', 'admin', { page, size, query, status }],
+    queryFn: ({ signal }) => {
+      const params = new URLSearchParams({
+        page: String(page),
+        size: String(size),
+        summary: 'true',
+      });
+      if (query) params.set('query', query);
+      if (status) params.set('status', status);
+      return apiClient.get<PageResponse<PostSummary>>('/posts/admin?' + params.toString(), {
+        signal,
+      });
+    },
   });
 }
 
@@ -91,7 +107,9 @@ export function usePostsByTag(options: UsePostsByTagOptions) {
   return useQuery({
     queryKey: ['posts', 'tag', tagId, { page, size, sort }],
     queryFn: () =>
-      apiClient.get<PageResponse<PostSummary>>(`/posts/tag/${tagId}?page=${page}&size=${size}&sort=${sort}`),
+      apiClient.get<PageResponse<PostSummary>>(
+        `/posts/tag/${tagId}?page=${page}&size=${size}&sort=${sort}`
+      ),
     enabled: !!tagId,
     initialData,
   });

@@ -16,23 +16,17 @@ export function PostEditorSeoPanel({
   onUpdateForm,
 }: PostEditorSeoPanelProps) {
   return (
-    <div className="rounded-[28px] border border-surface-200 bg-white p-5 shadow-xs">
+    <div className="rounded-lg border border-surface-200 bg-white p-5 shadow-xs">
       <button
         type="button"
         onClick={onToggle}
-        className="flex w-full items-center justify-between gap-3 text-left"
+        aria-expanded={isOpen}
+        className="flex min-h-10 w-full items-center justify-between gap-3 text-left"
       >
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.25em] text-surface-400">
-            SEO
-          </p>
-          <h3 className="mt-2 text-lg font-black tracking-tight text-surface-900">
-            검색 미리보기 설정
-          </h3>
+          <h3 className="text-base font-semibold text-surface-900">검색 미리보기 설정</h3>
         </div>
-        <span className="text-sm font-semibold text-surface-400">
-          {isOpen ? '접기' : '열기'}
-        </span>
+        <span className="text-sm font-semibold text-surface-700">{isOpen ? '접기' : '열기'}</span>
       </button>
 
       {isOpen && (

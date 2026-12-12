@@ -2,13 +2,13 @@
 
 import Link from 'next/link';
 import { AdminActionLink } from '@/shared/ui/AdminPage';
-import { Post } from '@/shared/model/types/blog';
+import { PostSummary } from '@/shared/model/types/blog';
 import { PostsMobileList } from './PostsMobileList';
 import { PostStatusBadge } from './PostStatusBadge';
 import { getPostViewHref } from './postLinks';
 
 interface PostsTableProps {
-  posts: Post[];
+  posts: PostSummary[];
   totalPages: number;
   page: number;
   onPageChange: (page: number) => void;
