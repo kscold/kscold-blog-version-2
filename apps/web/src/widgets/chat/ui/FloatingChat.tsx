@@ -31,29 +31,11 @@ export default function FloatingChat() {
     if (isFeedDraftEntry) router.replace('/feed?draft=open#feed-composer', { scroll: true });
   }, [isFeedDraftEntry, query, router]);
 
-  const clearChatParam = () => {
-    if (searchParams.get('chat') !== 'open') {
-      return;
-    }
-
-    const next = new URLSearchParams(searchParams.toString());
-    next.delete('chat');
-    next.delete('agentTopic');
-    const query = next.toString();
-    router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
-  };
-
   const handleOpen = useCallback(() => {
     setShouldLoadModal(true);
     setIsOpen(true);
-    if (searchParams.get('chat') === 'open') {
-      return;
-    }
-
-    const next = new URLSearchParams(searchParams.toString());
-    next.set('chat', 'open');
-    router.replace(`${pathname}?${next.toString()}`, { scroll: false });
-  }, [pathname, router, searchParams]);
+    updateChatLocation(true);
+  }, []);
 
   useEffect(() => {
     window.addEventListener('kscold-agent-chat:open', handleOpen);
@@ -62,7 +44,7 @@ export default function FloatingChat() {
 
   const handleClose = () => {
     setIsOpen(false);
-    clearChatParam();
+    updateChatLocation(false);
   };
 
   return (
@@ -75,4 +57,16 @@ export default function FloatingChat() {
       )}
     </>
   );
+}
+
+// 채팅 UI만 바뀌므로 페이지 요청 없이 기존 검색 조건과 본문 위치를 보존한다.
+function updateChatLocation(open: boolean) {
+  const url = new URL(window.location.href);
+  if (open) {
+    url.searchParams.set('chat', 'open');
+  } else {
+    url.searchParams.delete('chat');
+    url.searchParams.delete('agentTopic');
+  }
+  window.history.replaceState(null, '', url);
 }

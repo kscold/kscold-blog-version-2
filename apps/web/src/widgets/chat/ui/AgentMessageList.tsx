@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useLayoutEffect, useRef } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { AgentMarkdown } from '@/shared/ui/AgentMarkdown';
 import { CopyAgentAnswer } from './CopyAgentAnswer';
 import {
@@ -17,6 +17,7 @@ export function AgentMessageList({
 }) {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const shouldFollowStreamRef = useRef(true);
+  const [showJump, setShowJump] = useState(false);
   const previousLastMessageIdRef = useRef<string | undefined>(undefined);
 
   useLayoutEffect(() => {
@@ -28,14 +29,16 @@ export function AgentMessageList({
 
     const hasNewMessage = previousLastMessageIdRef.current !== lastMessageId;
     previousLastMessageIdRef.current = lastMessageId;
+    if (hasNewMessage) shouldFollowStreamRef.current = true;
     if (!hasNewMessage && !shouldFollowStreamRef.current) {
       return;
     }
 
     let settledFrameId: number | null = null;
     const scrollToBottom = () => {
+      if (!shouldFollowStreamRef.current) return;
       container.scrollTop = container.scrollHeight;
-      shouldFollowStreamRef.current = true;
+      setShowJump(false);
     };
     const frameId = window.requestAnimationFrame(() => {
       scrollToBottom();
@@ -57,9 +60,11 @@ export function AgentMessageList({
     }
     const remaining = container.scrollHeight - container.scrollTop - container.clientHeight;
     shouldFollowStreamRef.current = remaining < 96;
+    setShowJump(!shouldFollowStreamRef.current);
   }
 
   return (
+    <div className="relative flex min-h-0 flex-1 flex-col">
     <div
       ref={scrollContainerRef}
       data-testid="agent-message-list"
@@ -101,15 +106,15 @@ export function AgentMessageList({
                     </span>
                   </div>
                 )}
-                {message.content ? (
+                {message.content.trim() ? (
                   <AgentMarkdown content={linkedContent} sectionIds={[]} allowedLinks={message.sources?.map(sourceHref)} />
-                ) : (
+                ) : message.isStreaming ? (
                   <div className="flex h-8 items-center gap-1.5 px-1" aria-label="답변을 준비하고 있습니다">
                     <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-surface-300 [animation-delay:-0.2s]" />
                     <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-surface-300 [animation-delay:-0.1s]" />
                     <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-surface-300" />
                   </div>
-                )}
+                ) : <p>이 답변의 내용이 비어 있어요.</p>}
               </>
             ) : (
               <p className="whitespace-pre-wrap wrap-break-word wrap-anywhere">
@@ -119,7 +124,7 @@ export function AgentMessageList({
             {(message.responseStatus === 'error' || message.responseStatus === 'interrupted') && (
               <p role="status" className="mt-3 border-t border-surface-200 pt-2 text-xs font-medium text-surface-600">
                 {message.responseStatus === 'error'
-                  ? '연결이 끊겨 답변을 마치지 못했어요. 아래에서 같은 질문을 다시 보낼 수 있습니다.'
+                  ? '답변을 마치지 못했어요. ' + (currentStage?.detail || '잠시 후 다시 시도해 주세요.')
                   : '답변 수신을 멈췄어요. 위 내용은 완성된 답변이 아닐 수 있습니다.'}
               </p>
             )}
@@ -180,6 +185,23 @@ export function AgentMessageList({
           </div>
         );
       })}
+    </div>
+    {showJump && (
+      <button
+        type="button"
+        aria-label="최신 답변으로 이동"
+        title="최신 답변으로 이동"
+        className="absolute bottom-2 right-4 grid size-11 place-items-center rounded-full border border-surface-300 bg-white text-xl text-surface-900 shadow-sm"
+        onClick={() => {
+          const list = scrollContainerRef.current;
+          if (list) list.scrollTop = list.scrollHeight;
+          shouldFollowStreamRef.current = true;
+          setShowJump(false);
+        }}
+      >
+        <span aria-hidden="true">↓</span>
+      </button>
+    )}
     </div>
   );
 }

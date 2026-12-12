@@ -109,8 +109,8 @@ export function useAgentChat(isOpen: boolean) {
     };
   }, []);
 
-  const submitAgentQuestion = async (rawQuestion: string) => {
-    const question = rawQuestion.trim();
+  const submitAgentQuestion = async (preset?: string) => {
+    const question = (preset ?? agentInput).trim();
     if (
       !question || question.length > AGENT_QUESTION_MAX_LENGTH ||
       streamAbortControllerRef.current || !hasLoadedAgentHistory || !isViewerCurrent
@@ -142,8 +142,7 @@ export function useAgentChat(isOpen: boolean) {
         isStreaming: true,
       },
     ]);
-    setAgentInput('');
-    setIsSuggestionsOpen(true);
+    if (preset === undefined) setAgentInput('');
     setIsAgentThinking(true);
 
     try {

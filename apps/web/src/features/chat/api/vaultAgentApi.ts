@@ -100,9 +100,10 @@ export function fetchVaultAgentContentScope() {
   return apiClient.get<VaultAgentContentScope>('/vault/agent/content-scope');
 }
 
-export function fetchVaultAgentHistory(sessionId: string) {
+export function fetchVaultAgentHistory(sessionId: string, signal?: AbortSignal) {
   return apiClient.get<VaultAgentHistoryResponse>(
-    `/vault/agent/history?sessionId=${encodeURIComponent(sessionId)}`
+    `/vault/agent/history?sessionId=${encodeURIComponent(sessionId)}`,
+    { signal }
   );
 }
 

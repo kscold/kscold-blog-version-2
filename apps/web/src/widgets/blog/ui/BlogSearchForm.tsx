@@ -28,7 +28,7 @@ export function BlogSearchForm({ query, onChange, onSubmit }: BlogSearchFormProp
         <button
           type="submit"
           aria-label="포스트 검색"
-          className="absolute right-4 top-1/2 -translate-y-1/2 text-surface-400 hover:text-surface-900 transition-colors"
+          className="absolute right-1 top-1/2 grid size-11 -translate-y-1/2 place-items-center text-surface-500 hover:text-surface-900 transition-colors"
         >
           <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path
@@ -47,7 +47,9 @@ export function BlogSearchForm({ query, onChange, onSubmit }: BlogSearchFormProp
 function BlogSearchInput({ query, onChange }: Pick<BlogSearchFormProps, 'query' | 'onChange'>) {
   return (
     <input
-      type="text"
+      type="search"
+      aria-label="포스트 검색어"
+      enterKeyHint="search"
       maxLength={PUBLIC_SEARCH_QUERY_MAX_LENGTH}
       value={query}
       onChange={event => onChange(event.target.value)}

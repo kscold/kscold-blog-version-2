@@ -23,7 +23,12 @@ export function useAgentHistory({ isOpen, viewerId, setMessages, setSessionId }:
     if (!isOpen || hasLoaded) return;
     const sessionId = getOrCreateAgentSessionId();
     const current = ++version.current;
-    void fetchVaultAgentHistory(sessionId).then(history => {
+    const controller = new AbortController();
+    // 같은 렌더 주기에 폐기된 세션은 조회를 시작하지 않는다.
+    void Promise.resolve().then(() => {
+      if (current === version.current) return fetchVaultAgentHistory(sessionId, controller.signal);
+    }).then(history => {
+      if (!history) return;
       if (current !== version.current) return;
       setSessionId(sessionId);
       setError('');
@@ -38,7 +43,10 @@ export function useAgentHistory({ isOpen, viewerId, setMessages, setSessionId }:
         setError('이전 대화를 불러오지 못했어요. 다시 불러오거나 새 채팅을 시작해 주세요.');
       }
     });
-    return () => { version.current += 1; };
+    return () => {
+      version.current += 1;
+      controller.abort();
+    };
   }, [attempt, hasLoaded, isOpen, viewerId, setMessages, setSessionId]);
 
   const resetHistory = useCallback((loaded: boolean) => {

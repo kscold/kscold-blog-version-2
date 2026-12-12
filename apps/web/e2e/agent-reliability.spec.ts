@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { sourceHref } from '../src/features/chat/lib/agentConstants';
-import { failAgentMessage, interruptAgentMessage } from '../src/widgets/chat/model/agentMessageState';
+import { completeAgentMessage, failAgentMessage, interruptAgentMessage } from '../src/widgets/chat/model/agentMessageState';
 import { mockApi, mockShellApis, success } from './support/api';
 import { seedSession } from './support/auth';
 
@@ -21,6 +21,15 @@ async function prepareChat(page: Page) {
     sessionId: 'reliability-session', messages: [],
   }));
 }
+
+test('빈 완료 신호는 부분 답변을 살리고 받은 내용이 없으면 재시도를 허용한다', () => {
+  const finish = (content: string) => completeAgentMessage(
+    [{ id: 'answer', role: 'assistant', content, isStreaming: true }],
+    'answer', { ...completed, answer: '  ' }
+  )[0];
+  expect(finish('받은 문장')).toMatchObject({ content: '받은 문장', responseStatus: 'complete' });
+  expect(finish('')).toMatchObject({ responseStatus: 'error', isStreaming: false });
+});
 
 test('내부 출처의 검색 조건과 앵커를 보존한다', () => {
   expect(sourceHref({ ...source, path: '/blog/topic?sort=recent#detail' }))
@@ -94,8 +103,11 @@ test('연결 오류의 부분 답변을 보존하고 같은 질문으로 재시�
   await dialog.getByRole('button', { name: 'Agent에게 질문 보내기' }).click();
   await expect(dialog.getByText('여기까지 정리한 내용입니다.')).toBeVisible();
   await expect(dialog.getByRole('status')).toContainText('답변을 마치지 못했어요');
+  const draft = dialog.getByRole('textbox', { name: 'Agent에게 보낼 질문' });
+  await draft.fill('다음에 물어볼 질문');
   await dialog.getByRole('button', { name: '마지막 질문 다시 보내기' }).click();
   await expect(dialog.getByText(completed.answer)).toBeVisible();
+  await expect(draft).toHaveValue('다음에 물어볼 질문');
   expect(questions).toEqual(['블로그에서 AI Agent 관련 글 찾아줘', '블로그에서 AI Agent 관련 글 찾아줘']);
   await expect(dialog.getByRole('button', { name: '마지막 질문 다시 보내기' })).toHaveCount(0);
 });

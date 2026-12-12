@@ -28,9 +28,13 @@ export function completeAgentMessage(
   messageId: string,
   response: VaultAgentChatResponse
 ) {
+  const answer = response.answer.trim() ? response.answer : messages.find(item => item.id === messageId)?.content;
+  if (!answer?.trim()) {
+    return failAgentMessage(messages, messageId, '받은 답변이 비어 있어요. 질문을 다시 보내 주세요.');
+  }
   return updateAgentMessage(messages, messageId, message => ({
     ...message,
-    content: response.answer || message.content,
+    content: answer,
     stages: response.stages,
     sources: response.sources,
     followUps: response.followUps,
@@ -67,7 +71,7 @@ export function failAgentMessage(
 ) {
   return updateAgentMessage(messages, messageId, message => ({
     ...message,
-    content: message.content || '지금은 답변을 이어갈 수 없어요. 잠시 뒤 다시 물어봐 주세요.',
+    content: message.content.trim() ? message.content : '지금은 답변을 이어갈 수 없어요. 잠시 뒤 다시 물어봐 주세요.',
     stages: withFinalStage(message.stages, { name: '연결 확인', detail }),
     isStreaming: false,
     responseStatus: 'error',

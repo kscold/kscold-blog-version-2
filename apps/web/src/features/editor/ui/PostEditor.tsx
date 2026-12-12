@@ -62,12 +62,15 @@ export function PostEditor({ mode, post, onSubmit, isSubmitting, autosaveKey }: 
         <section aria-label="현재 상태와 저장 후 상태" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-surface-200 bg-white p-4 text-sm">
           <p className="text-surface-600">현재 저장 상태 <strong data-testid="post-current-state" className="ml-2 text-surface-900">{currentLabel}</strong></p>
           <p className="text-surface-600">저장 후 상태 <strong data-testid="post-planned-state" className="ml-2 text-surface-900">{nextLabel}</strong></p>
-          <a href="#post-publish-settings" className="rounded-full bg-surface-100 px-4 py-2 font-semibold text-surface-700">발행 설정으로</a>
+          <div className="flex flex-wrap gap-2">
+            <a href="#post-publish-settings" className="inline-flex min-h-11 items-center rounded-lg bg-surface-100 px-4 font-semibold text-surface-700">발행 설정으로</a>
+            <a href="#post-submit-button" className="inline-flex min-h-11 items-center rounded-lg border border-surface-200 px-4 font-semibold text-surface-700">저장으로</a>
+          </div>
         </section>
         {autosave.recovery && <PostAutosaveNotice recovery={autosave.recovery} existing={Boolean(baseline)} isOlder={autosave.isOlder}
           onRestore={() => autosave.restore(editor.restore)} onDiscard={autosave.clearAutosave} />}
         {editor.remoteChanged && <p role="status" className="rounded-xl bg-amber-50 p-4 text-sm text-amber-900">서버의 저장본이 변경되었습니다. 현재 입력은 유지했으니 저장 전에 다른 편집 내용을 확인해 주세요.</p>}
-        {submission.error && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">{submission.error}</p>}
+        {submission.error && <p role="alert" className="sticky top-16 z-20 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{submission.error}</p>}
         <form noValidate onSubmit={event => { event.preventDefault(); void submission.begin(); }}>
           <fieldset disabled={busy} inert={busy} className="grid min-w-0 grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_340px] xl:gap-8">
             <PostEditorHeader mode={mode} form={form} viewMode={viewMode} restoredFromAutosave={autosave.restoredFromAutosave}

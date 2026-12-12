@@ -67,8 +67,8 @@ test('카테고리는 별도 페이지를 쓰고 검색 중 카테고리 요청�
   await page.getByRole('button', { name: '다음 페이지', exact: true }).click();
   await expect(page.getByRole('heading', { name: '필터 Agent 1 글' })).toBeVisible();
   expect(requests.filter(url => url.pathname.includes('/category/'))).toHaveLength(categoryCount);
-  await page.getByPlaceholder('포스트 검색...').fill('');
   await page.getByRole('button', { name: '전체', exact: true }).click();
+  await expect(page.getByPlaceholder('포스트 검색...')).toHaveValue('');
   await expect(page.getByRole('heading', { name: 'CI 아카이브 13 글' })).toBeVisible();
 });
 

@@ -68,6 +68,11 @@ test('이전 대화를 불러온 뒤 긴 Agent 답변의 마지막까지 자동�
       dialog.locator('[data-testid="agent-message-list"]').evaluate(element => element.scrollTop)
     )
     .toBeGreaterThan(0);
+  await dialog.getByTestId('agent-message-list').evaluate(list => { list.scrollTop = 0; });
+  const jump = dialog.getByRole('button', { name: '최신 답변으로 이동' });
+  await jump.click();
+  await expect(lastSentence).toBeInViewport();
+  await expect(jump).toBeHidden();
 });
 
 test('손상된 Agent 세션을 교체하고 질문 길이를 서버 경계와 맞춘다', async ({ page }) => {

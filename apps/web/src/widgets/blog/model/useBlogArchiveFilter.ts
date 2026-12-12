@@ -29,6 +29,8 @@ export function useBlogArchiveFilter(initialPosts: PageResponse<PostSummary>) {
   const isFiltered = Boolean(debouncedQuery || selectedCategory);
   const result = debouncedQuery ? search : category;
   const handleCategoryChange = (categoryId: string | null) => {
+    setSearchQuery('');
+    setDebouncedQuery('');
     setSelectedCategory(categoryId);
     setFilterPage(0);
   };
@@ -39,10 +41,11 @@ export function useBlogArchiveFilter(initialPosts: PageResponse<PostSummary>) {
     searchQuery,
     setSearchQuery,
     debouncedQuery,
-    selectedCategory,
+    selectedCategory: debouncedQuery ? undefined : selectedCategory,
     handleCategoryChange,
     isFiltered,
     displayData: isFiltered ? result.data : initialPosts,
+    retryFilter: isFiltered && result.isError && !result.data ? () => void result.refetch() : undefined,
     isLoading: isFiltered && result.isLoading,
   };
 }

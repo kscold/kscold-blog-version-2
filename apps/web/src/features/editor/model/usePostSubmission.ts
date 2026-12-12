@@ -55,7 +55,12 @@ export function usePostSubmission(options: Options) {
       const invalid = validateSubmission(options);
       if (invalid) {
         setError(invalid.message);
-        requestAnimationFrame(() => document.getElementById(invalid.field)?.focus());
+        requestAnimationFrame(() => {
+          const field = document.getElementById(invalid.field);
+          const target = field?.querySelector<HTMLElement>('[contenteditable="true"]') ?? field;
+          target?.scrollIntoView({ block: 'center' });
+          target?.focus({ preventScroll: true });
+        });
         return;
       }
       if (!options.baseline || options.changeSlug) {

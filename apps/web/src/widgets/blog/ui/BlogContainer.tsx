@@ -28,6 +28,7 @@ export function BlogContainer({
         page={filter.isFiltered ? filter.filterPage : page - 1}
         isArchive={!filter.isFiltered}
         isLoading={filter.isLoading}
+        retryFilter={filter.retryFilter}
         searchQuery={filter.debouncedQuery}
         selectedCategory={filter.selectedCategory}
         categories={categories || []}

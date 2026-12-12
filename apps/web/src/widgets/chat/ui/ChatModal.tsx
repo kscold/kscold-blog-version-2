@@ -103,7 +103,7 @@ export default function ChatModal({ isOpen, isElevated = false, onClose, initial
 
   const handleSendAgentMessage = (e?: React.FormEvent) => {
     e?.preventDefault();
-    void submitAgentQuestion(agentInput);
+    void submitAgentQuestion();
   };
 
   const title = mode === 'agent' ? 'KSCOLD Agent와 대화' : '블로그 주인과 대화';

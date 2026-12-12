@@ -27,13 +27,15 @@ export function PublicProfileContainer({ username, initialProfile, initialFeeds 
     data: feedsData,
     isLoading: feedsLoading,
     isError: feedsError,
+    refetch,
+    isFetching,
   } = useUserFeeds({
     username,
     page,
     initialData: page === 0 ? initialFeeds ?? undefined : undefined,
   });
   const feedsUnavailable =
-    feedsError || (page === 0 && initialFeeds === null && !feedsData);
+    !feedsData && (feedsError || (page === 0 && initialFeeds === null));
 
   if (profileLoading) {
     return (
@@ -47,7 +49,7 @@ export function PublicProfileContainer({ username, initialProfile, initialFeeds 
     return (
       <div className="min-h-screen flex flex-col items-center justify-center gap-4">
         <p className="text-surface-500 text-lg">사용자를 찾을 수 없습니다.</p>
-        <Link href="/feed" className="text-sm text-surface-400 hover:text-surface-700 transition-colors">
+        <Link href="/feed" className="text-sm text-surface-600 hover:text-surface-900 transition-colors">
           피드로 돌아가기
         </Link>
       </div>
@@ -65,6 +67,8 @@ export function PublicProfileContainer({ username, initialProfile, initialFeeds 
           feedsData={feedsData}
           feedsLoading={feedsLoading}
           feedsUnavailable={feedsUnavailable}
+          retrying={isFetching}
+          onRetry={() => void refetch()}
           page={page}
           setPage={setPage}
         />

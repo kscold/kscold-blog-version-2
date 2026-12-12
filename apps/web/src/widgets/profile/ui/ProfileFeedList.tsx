@@ -7,6 +7,8 @@ interface Props {
   feedsData?: ProfileFeedPage;
   feedsLoading: boolean;
   feedsUnavailable: boolean;
+  retrying: boolean;
+  onRetry: () => void;
   page: number;
   setPage: React.Dispatch<React.SetStateAction<number>>;
 }
@@ -15,6 +17,8 @@ export function ProfileFeedList({
   feedsData,
   feedsLoading,
   feedsUnavailable,
+  retrying,
+  onRetry,
   page,
   setPage,
 }: Props) {
@@ -24,7 +28,10 @@ export function ProfileFeedList({
       {feedsUnavailable ? (
         <div className="rounded-2xl border border-surface-200 bg-white px-5 py-10 text-center">
           <p className="text-sm font-medium text-surface-600">피드를 불러오지 못했습니다.</p>
-          <p className="mt-1 text-xs text-surface-400">프로필은 정상적으로 확인할 수 있습니다.</p>
+          <button type="button" disabled={retrying} onClick={onRetry}
+            className="mt-2 min-h-11 rounded-lg border border-surface-300 px-4 text-sm font-semibold text-surface-800">
+            {retrying ? '불러오는 중' : '피드 다시 불러오기'}
+          </button>
         </div>
       ) : feedsLoading ? (
         <div className="flex justify-center py-12">
@@ -64,7 +71,7 @@ export function ProfileFeedList({
           )}
         </div>
       ) : (
-        <p className="text-center text-surface-400 py-12 text-sm">아직 게시물이 없습니다.</p>
+        <p className="text-center text-surface-600 py-12 text-sm">아직 게시물이 없습니다.</p>
       )}
     </div>
   );
