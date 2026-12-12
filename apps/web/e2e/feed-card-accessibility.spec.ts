@@ -106,6 +106,40 @@ test.describe('피드 카드 링크와 이미지 접근성', () => {
     await expect(page).toHaveURL(/\/feed\/feed-accessible$/);
   });
 
+  test('좁은 화면에서도 이미지 번호 버튼은 사진만 바꾸고 사이 여백은 피드를 연다', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 740 });
+    await loadFeedCard(page);
+    const first = page.getByRole('button', { name: '1번 이미지 보기' });
+    const second = page.getByRole('button', { name: '2번 이미지 보기' });
+    await second.click();
+    await expect(second).toHaveAttribute('aria-current', 'true');
+    await expect(page).toHaveURL(/\/feed$/);
+    await first.click();
+    await expect(first).toHaveAttribute('aria-current', 'true');
+    const gap = await first.evaluate(button => {
+      const left = button.getBoundingClientRect();
+      const right = button.nextElementSibling!.getBoundingClientRect();
+      return { x: (left.right + right.left) / 2, y: left.top + left.height / 2 };
+    });
+    await page.mouse.click(gap.x, gap.y);
+    await expect(page).toHaveURL(/\/feed\/feed-accessible$/);
+  });
+
+  test('마지막 사진에서도 키보드 초점을 유지하고 방향키로 이전 사진을 연다', async ({ page }) => {
+    await loadFeedCard(page);
+    const next = page.getByRole('button', { name: '다음 이미지 보기' });
+    await next.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('button', { name: '2번 이미지 보기' })).toBeFocused();
+    await page.keyboard.press('ArrowLeft');
+    const first = page.getByRole('button', { name: '1번 이미지 보기' });
+    await expect(first).toBeFocused();
+    await expect(first).toHaveAttribute('aria-current', 'true');
+    await expect(page).toHaveURL(/\/feed$/);
+  });
+
   test('본문과 첨부 링크 뒤에 이름이 표시된 좋아요 버튼이 배치된다', async ({ page }) => {
     await loadFeedCard(page);
     const body = page.getByRole('heading', { name: '접근 가능한 피드' });
@@ -114,16 +148,28 @@ test.describe('피드 카드 링크와 이미지 접근성', () => {
     await expect(like).toHaveText('좋아요 4');
     await expect(preview).toBeVisible();
     // 이미지 로딩으로 카드 높이가 바뀌어도 두 요소의 좌표는 같은 프레임에서 비교한다.
-    await expect.poll(() => body.evaluate(element => {
-      const attachment = element.closest('article')?.querySelector('a[href="https://example.com/resource"]');
-      if (!attachment) return -1;
-      return attachment.getBoundingClientRect().top - element.getBoundingClientRect().top;
-    })).toBeGreaterThan(0);
-    await expect.poll(() => like.evaluate(element => {
-      const attachment = element.closest('article')?.querySelector('a[href="https://example.com/resource"]');
-      if (!attachment) return -1;
-      return element.getBoundingClientRect().top - attachment.getBoundingClientRect().bottom;
-    })).toBeGreaterThanOrEqual(0);
+    await expect
+      .poll(() =>
+        body.evaluate(element => {
+          const attachment = element
+            .closest('article')
+            ?.querySelector('a[href="https://example.com/resource"]');
+          if (!attachment) return -1;
+          return attachment.getBoundingClientRect().top - element.getBoundingClientRect().top;
+        })
+      )
+      .toBeGreaterThan(0);
+    await expect
+      .poll(() =>
+        like.evaluate(element => {
+          const attachment = element
+            .closest('article')
+            ?.querySelector('a[href="https://example.com/resource"]');
+          if (!attachment) return -1;
+          return element.getBoundingClientRect().top - attachment.getBoundingClientRect().bottom;
+        })
+      )
+      .toBeGreaterThanOrEqual(0);
     expect((await like.boundingBox())!.height).toBeGreaterThanOrEqual(44);
   });
 
