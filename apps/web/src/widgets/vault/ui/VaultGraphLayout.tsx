@@ -72,10 +72,6 @@ export function VaultGraphLayout() {
     document.body.style.userSelect = 'none';
   };
 
-  const openAgentChat = () => {
-    window.dispatchEvent(new Event('kscold-agent-chat:open'));
-  };
-
   return (
     <div className="absolute inset-0 flex overflow-hidden bg-transparent lg:p-4 lg:gap-4">
       {isMobileOpen && (
@@ -110,7 +106,6 @@ export function VaultGraphLayout() {
           meta={`${filteredGraph?.nodes.length ?? 0}개 노트 · ${filteredGraph?.links.length ?? 0}개 연결`}
           showFolderButton={false}
           onOpenFolders={() => setIsMobileOpen(true)}
-          onOpenChat={openAgentChat}
         />
 
         {activeFolderId && (

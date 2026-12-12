@@ -20,7 +20,6 @@ interface VaultNoteMainPanelProps {
   note: VaultNote | undefined;
   onFolderClick: (folderId: string | null) => void;
   onGraphNearViewport: () => void;
-  onOpenChat: () => void;
   onOpenFolders: () => void;
   theme: ThemeMode;
   titleSlugMap: Record<string, string>;
@@ -35,7 +34,6 @@ export function VaultNoteMainPanel({
   note,
   onFolderClick,
   onGraphNearViewport,
-  onOpenChat,
   onOpenFolders,
   theme,
   titleSlugMap,
@@ -77,7 +75,6 @@ export function VaultNoteMainPanel({
         flush
         showFolderButton={false}
         onOpenFolders={onOpenFolders}
-        onOpenChat={onOpenChat}
       />
       <div className="mb-8 hidden lg:block">
         <button

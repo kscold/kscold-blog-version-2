@@ -47,6 +47,7 @@ test('관리 메뉴 검색과 현재 화면의 Agent 사용', async ({ page }) =
   await expect(page.getByRole('textbox', { name: 'Agent에게 보낼 질문' })).toHaveValue('');
   await page.getByRole('button', { name: '채팅 닫기' }).click();
   await expect(page).toHaveURL(/\/admin$/);
+  await expect(page.getByRole('button', { name: 'AI Agent 열기' })).toBeFocused();
 });
 
 test('공개 글에서 질문만 준비하고 전송 전 원래 입력을 유지한다', async ({ page }) => {
@@ -62,6 +63,7 @@ test('공개 글에서 질문만 준비하고 전송 전 원래 입력을 유지
   await expect(input).toHaveValue(/CI 프런트엔드 검증 글/);
   await input.fill('쓰던 질문');
   await page.getByRole('button', { name: '채팅 닫기' }).click();
+  await expect(ask).toBeFocused();
   await ask.click();
   await expect(input).toHaveValue('쓰던 질문');
   expect(sends).toBe(0);
@@ -78,6 +80,50 @@ test('포스트 모바일 작성 중 관리자 대화에 원고를 자동으로 
   await page.getByRole('button', { name: 'AI Agent 열기' }).click();
   await expect(page.getByRole('textbox', { name: 'Agent에게 보낼 질문' })).toHaveValue('');
   await page.getByRole('button', { name: '채팅 닫기' }).click();
+  await expect(page.getByRole('button', { name: 'AI Agent 열기' })).toBeFocused();
   await expect(title).toHaveValue('미발행 원고 테스트');
   await expect(page.getByTestId('post-editor-toolbar')).toBeVisible();
+});
+
+test('모바일 Vault에서 대화를 닫으면 원래 도구와 주소를 유지한다', async ({ page }) => {
+  await prepareAgentChat(page);
+  await page.setViewportSize({ width: 393, height: 852 });
+  await mockApi(page, 'GET', '**/api/vault/folders*', success([]));
+  await mockApi(page, 'GET', '**/api/vault/graph*', success({ nodes: [], links: [] }));
+  await page.goto('/vault?folder=notes');
+  const open = page.getByRole('button', { name: 'AI Agent에게 Vault 질문하기' });
+  await open.click();
+  await expect(page.getByRole('dialog')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(open).toBeFocused();
+  await expect(page).toHaveURL(/\/vault\?folder=notes$/);
+});
+
+test('관리자가 1024px에서 공개 화면을 볼 때 로고와 메뉴가 잘리거나 겹치지 않는다', async ({
+  page,
+}) => {
+  await prepareAgentChat(page);
+  await seedAdminSession(page);
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await page.goto('/feed');
+  const header = page.locator('[data-chat-maximize-top]');
+  await expect(header.getByTestId('admin-header-link')).toBeVisible();
+  await expect(header.getByTestId('nav-link-feed')).toHaveAttribute('aria-current', 'page');
+  await page.evaluate(() => document.fonts.ready);
+  const fits = await header.evaluate(element => {
+    const links = [...element.querySelectorAll('a,button')].filter(
+      item => item.getClientRects().length
+    );
+    return links.every((item, i) => {
+      const box = item.getBoundingClientRect();
+      const before = links[i - 1]?.getBoundingClientRect();
+      return (
+        box.left >= (before?.right ?? 0) - 1 &&
+        box.right <= innerWidth &&
+        box.height <= 48 &&
+        item.scrollWidth <= item.clientWidth + 1
+      );
+    });
+  });
+  expect(fits).toBe(true);
 });

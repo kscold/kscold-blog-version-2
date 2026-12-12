@@ -69,10 +69,6 @@ export function VaultNoteLayout({
     );
   }
 
-  const openAgentChat = () => {
-    window.dispatchEvent(new Event('kscold-agent-chat:open'));
-  };
-
   return (
     <div className="absolute inset-0 flex overflow-hidden bg-transparent lg:p-4 lg:gap-4">
       {isMobileOpen && (
@@ -102,7 +98,6 @@ export function VaultNoteLayout({
         isTouchDevice={useSolidSurface}
         localGraph={localGraph}
         note={note}
-        onOpenChat={openAgentChat}
         onOpenFolders={() => setIsMobileOpen(true)}
         onFolderClick={setActiveFolderId}
         onGraphNearViewport={handleGraphNearViewport}

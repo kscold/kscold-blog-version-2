@@ -1,12 +1,14 @@
 'use client';
 
+import { openAgentChat } from '@/features/chat';
+import { FolderOpen, MessageCircleMore } from 'lucide-react';
+
 interface VaultMobileToolbarProps {
   label: string;
   meta?: string;
   flush?: boolean;
   showFolderButton?: boolean;
   onOpenFolders: () => void;
-  onOpenChat: () => void;
 }
 
 export function VaultMobileToolbar({
@@ -15,7 +17,6 @@ export function VaultMobileToolbar({
   flush = false,
   showFolderButton = true,
   onOpenFolders,
-  onOpenChat,
 }: VaultMobileToolbarProps) {
   return (
     <div
@@ -25,49 +26,26 @@ export function VaultMobileToolbar({
         <button
           type="button"
           onClick={onOpenFolders}
-          className="flex h-10 shrink-0 items-center gap-1.5 rounded-xl border border-surface-200 bg-white px-3 text-xs font-bold text-surface-700 shadow-xs transition active:scale-95 dark:border-surface-800 dark:bg-surface-900 dark:text-surface-200"
+          className="flex h-11 shrink-0 items-center gap-1.5 rounded-lg border border-surface-200 bg-white px-3 text-xs font-bold text-surface-700 shadow-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 transition-colors active:bg-surface-600 active:text-white dark:border-surface-800 dark:bg-surface-900 dark:text-surface-200"
         >
-          <svg
-            className="h-4 w-4"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-            strokeWidth="2"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              d="M3 7a2 2 0 012-2h3.6a2 2 0 011.4.6L12 7h5a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"
-            />
-          </svg>
+          <FolderOpen size={17} aria-hidden />
           <span>목록</span>
         </button>
       )}
 
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-bold text-surface-900 dark:text-white">{label}</p>
-        {meta && <p className="truncate text-[11px] text-surface-600">{meta}</p>}
+        {meta && <p className="truncate text-xs text-surface-600 dark:text-surface-300">{meta}</p>}
       </div>
 
       <button
         type="button"
-        onClick={onOpenChat}
+        aria-haspopup="dialog"
+        onClick={event => openAgentChat(event.currentTarget)}
         aria-label="AI Agent에게 Vault 질문하기"
-        className="flex h-10 shrink-0 items-center justify-center rounded-xl bg-surface-900 px-3 text-white shadow-xs transition active:scale-95 dark:bg-white dark:text-surface-900"
+        className="flex h-11 shrink-0 items-center justify-center rounded-lg bg-surface-900 px-3 text-white shadow-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 transition-colors active:bg-surface-600 active:text-white dark:bg-white dark:text-surface-900"
       >
-        <svg
-          className="h-4 w-4"
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-          strokeWidth="2"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
-          />
-        </svg>
+        <MessageCircleMore size={18} aria-hidden />
         <span className="ml-1.5 text-xs font-bold">AI</span>
       </button>
     </div>
