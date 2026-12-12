@@ -2,7 +2,7 @@ import Link from 'next/link';
 
 export interface DashboardStat {
   name: string;
-  value: number | undefined;
+  value: number | null | undefined;
   link: string;
 }
 

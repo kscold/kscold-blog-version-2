@@ -89,10 +89,7 @@ export async function mockApi(
   options: MockOptions = {}
 ): Promise<void> {
   const { status = 200 } = options;
-  const matcher =
-    typeof urlPattern === 'string'
-      ? globToRegExp(urlPattern)
-      : urlPattern;
+  const matcher = typeof urlPattern === 'string' ? globToRegExp(urlPattern) : urlPattern;
 
   await page.route(matcher, async (route: Route) => {
     if (route.request().method() !== method) {
@@ -161,6 +158,23 @@ export async function isolateBackendApi(
 
 /** 어드민 대시보드가 호출하는 집계 API 들을 빈 값으로 목킹 */
 export async function mockAdminDashboardApis(page: Page): Promise<void> {
+  await mockApi(
+    page,
+    'GET',
+    '**/api/admin/dashboard/summary',
+    success({
+      categories: 0,
+      tags: 0,
+      feeds: 0,
+      vaultNotes: 0,
+      chatRooms: 0,
+      messages: 0,
+      accessRequests: 0,
+      adminNightRequests: 0,
+      unsettled: 0,
+      settlementLimit: 30,
+    })
+  );
   await mockApi(page, 'GET', '**/api/posts/admin*', success(emptyPage(5)));
   await mockApi(page, 'GET', /\/api\/feeds(\?|$)/, success(emptyPage(1)));
   await mockApi(page, 'GET', '**/api/vault/notes*', success(emptyPage(1)));

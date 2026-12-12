@@ -1,13 +1,8 @@
 'use client';
 
-import { useQuery } from '@tanstack/react-query';
-import { useCategories } from '@/entities/category';
-import { fetchChatRooms } from '@/entities/chat';
-import { useFeeds } from '@/entities/feed';
 import { useAdminPosts } from '@/entities/post';
-import { useTags } from '@/entities/tag';
 import { useViewer } from '@/entities/user';
-import { useAllVaultNotes } from '@/entities/vault';
+import { useDashboardAttention } from '../api/useDashboardAttention';
 import { AdminActionLink, AdminPage, AdminPageHeader } from '@/shared/ui/AdminPage';
 import { AdminPageVisitSection } from './analytics/AdminPageVisitSection';
 import { AdminUserStatsSection } from './analytics/AdminUserStatsSection';
@@ -22,26 +17,18 @@ const SECTION_TITLE = 'text-lg font-bold text-surface-900';
 export function AdminDashboardContainer() {
   const { role } = useViewer();
   const { data: postsData } = useAdminPosts(0, 5);
-  const { data: categories } = useCategories();
-  const { data: feedsData } = useFeeds({ page: 0, size: 1 });
-  const { data: vaultData } = useAllVaultNotes(0, 1);
-  const { data: tagsData } = useTags();
-  const { data: chatRooms } = useQuery({
-    queryKey: ['admin', 'chat', 'rooms'],
-    queryFn: fetchChatRooms,
-    refetchInterval: 30000,
-  });
-
+  const attention = useDashboardAttention();
+  const summary = attention.data;
   const stats = [
     { name: '전체 포스트', value: postsData?.totalElements, link: '/admin/posts' },
-    { name: '카테고리', value: categories?.length, link: '/admin/categories' },
-    { name: '피드', value: feedsData?.totalElements, link: '/admin/feed' },
-    { name: 'Vault 노트', value: vaultData?.totalElements, link: '/admin/vault' },
-    { name: '태그', value: tagsData?.length, link: '/admin/tags' },
-    { name: '채팅 방', value: chatRooms?.length, link: '/admin/chat' },
+    { name: '카테고리', value: summary?.categories, link: '/admin/categories' },
+    { name: '전체 피드', value: summary?.feeds, link: '/admin/feed' },
+    { name: 'Vault 노트', value: summary?.vaultNotes, link: '/admin/vault' },
+    { name: '태그', value: summary?.tags, link: '/admin/tags' },
+    { name: '채팅방', value: summary?.chatRooms, link: '/admin/chat' },
     {
       name: '총 메시지',
-      value: chatRooms?.reduce((sum, room) => sum + room.messageCount, 0),
+      value: summary?.messages,
       link: '/admin/chat',
     },
   ];
@@ -63,7 +50,7 @@ export function AdminDashboardContainer() {
         }
       />
 
-      <DashboardAttention />
+      <DashboardAttention {...attention} />
       <DashboardStatGrid stats={stats} />
       {role === 'ADMIN' && <AgentUsage />}
       <DashboardRecentPosts posts={postsData?.content || []} />

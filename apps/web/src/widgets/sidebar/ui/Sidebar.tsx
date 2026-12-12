@@ -27,7 +27,7 @@ export function Sidebar() {
   const showAdminNav = role === 'ADMIN' && isAdminPath(pathname);
   // 관리자 화면에서는 공개 카테고리·태그를 그리지 않으므로 불러오지도 않는다.
   const shouldLoadSidebarData =
-    !showAdminNav && (sidebarOpen || (isDesktopViewport && !isVaultPage));
+    !isAdminPath(pathname) && (sidebarOpen || (isDesktopViewport && !isVaultPage));
   const { data: categories } = useCategories(undefined, shouldLoadSidebarData);
   const { data: tagIndex, isLoading: isTagsLoading } = useTagIndex(
     undefined,

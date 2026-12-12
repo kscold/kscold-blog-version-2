@@ -28,6 +28,23 @@ async function mockAdminApis(page: Page) {
   await mockApi(page, 'GET', '**/api/feeds/admin*', success({ ...postPage, size: 20 }));
   await mockApi(page, 'GET', '**/api/vault/notes*', success(vaultPage));
   await mockApi(page, 'GET', '**/api/admin/chat/rooms', success(chatRooms));
+  await mockApi(
+    page,
+    'GET',
+    '**/api/admin/dashboard/summary',
+    success({
+      categories: categories.length,
+      tags: tags.length,
+      feeds: postPage.totalElements,
+      vaultNotes: vaultPage.totalElements,
+      chatRooms: chatRooms.length,
+      messages: chatRooms.reduce((n, room) => n + room.messageCount, 0),
+      accessRequests: 1,
+      adminNightRequests: 0,
+      unsettled: 0,
+      settlementLimit: 30,
+    })
+  );
   await mockApi(page, 'GET', '**/api/admin/users/stats', userStats);
   await mockApi(page, 'GET', '**/api/admin/access-requests', success(accessRequests));
   await mockApi(page, 'GET', '**/api/admin/admin-night/requests*', success([]));

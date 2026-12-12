@@ -1,11 +1,22 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { useAdminNightRequests } from '@/entities/admin-night';
-import { useStackShareSettlements } from '@/features/stack-share';
 import { apiClient } from '@/shared/api/api-client';
 
-export interface AttentionItem {
+interface DashboardSummary {
+  categories: number | null;
+  tags: number | null;
+  feeds: number | null;
+  vaultNotes: number | null;
+  accessRequests: number | null;
+  adminNightRequests: number | null;
+  unsettled: number | null;
+  settlementLimit: number;
+  chatRooms: number | null;
+  messages: number | null;
+}
+
+interface AttentionItem {
   key: string;
   label: string;
   hint: string;
@@ -27,12 +38,14 @@ interface AttentionSource {
  * 건수를 못 불러온 항목은 빼고, 실제로 남은 일이 있는 항목만 돌려준다.
  */
 export function useDashboardAttention() {
-  const accessRequests = useQuery({
-    queryKey: ['admin', 'access-requests', 'pending-count'],
-    queryFn: () => apiClient.get<Array<{ status: string }>>('/admin/access-requests'),
+  const { data, isLoading, isFetching, isError, isPaused, refetch } = useQuery({
+    queryKey: ['admin', 'dashboard', 'summary'],
+    queryFn: ({ signal }) =>
+      apiClient.get<DashboardSummary>('/admin/dashboard/summary', { signal }),
+    refetchInterval: 60_000,
+    refetchOnWindowFocus: true,
+    refetchOnMount: 'always',
   });
-  const adminNight = useAdminNightRequests('PENDING');
-  const settlements = useStackShareSettlements();
 
   const sources: AttentionSource[] = [
     {
@@ -40,23 +53,21 @@ export function useDashboardAttention() {
       label: '열람 요청',
       hint: '승인을 기다리는 요청',
       href: '/admin/access-requests',
-      count: accessRequests.data?.filter(request => request.status === 'PENDING').length,
+      count: data?.accessRequests ?? undefined,
     },
     {
       key: 'admin-night',
       label: 'Admin Night 신청',
       hint: '검토를 기다리는 신청',
       href: '/admin/admin-night',
-      count: adminNight.data?.length,
+      count: data?.adminNightRequests ?? undefined,
     },
     {
       key: 'stack-share',
       label: '공동 구독 정산',
-      hint: '입금 확인이 남은 정산',
+      hint: `최근 ${data?.settlementLimit}건 중 입금 확인 대기`,
       href: '/admin/stack-share',
-      count: settlements.data?.filter(
-        settlement => settlement.status === 'SENT' && !settlement.settledAt
-      ).length,
+      count: data?.unsettled ?? undefined,
     },
   ];
 
@@ -67,6 +78,11 @@ export function useDashboardAttention() {
   return {
     items,
     unavailable: sources.filter(source => source.count === undefined).map(source => source.label),
-    isLoading: accessRequests.isLoading || adminNight.isLoading || settlements.isLoading,
+    data,
+    isLoading,
+    isFetching,
+    isStale: (isError || isPaused) && !!data,
+    isPaused,
+    refetch,
   };
 }
