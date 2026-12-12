@@ -1,9 +1,7 @@
 'use client';
 
-import Link from 'next/link';
 import type { AdminNightProgramVoteSummary } from '@/entities/admin-night';
 import {
-  AI_AGENT_BLOOM_DETAIL_PATH,
   AI_AGENT_BLOOM_PHASES,
   AI_AGENT_BLOOM_TOPIC_OPTIONS,
 } from '@/widgets/admin-night/lib/adminNight';
@@ -15,97 +13,50 @@ interface BloomInfoColumnProps {
 }
 
 export function BloomInfoColumn({ summary, readyCount }: BloomInfoColumnProps) {
+  const topics = topEntries(summary?.interestedTopicCounts, 5);
   return (
-    <div className="space-y-8 p-6 sm:p-8 lg:p-10">
-      <div className="space-y-4">
-        <div className="inline-flex rounded-full border border-white/15 bg-white/10 px-4 py-2 text-[11px] font-black uppercase tracking-[0.28em] text-white/70">
-          AI Agent Bloom · Build & Share
-        </div>
-        <div className="max-w-3xl space-y-4 break-keep">
-          <h2 className="text-[2.45rem] font-black leading-[1.08] tracking-tight sm:text-5xl sm:leading-[1.08]">
-            <span className="inline-block">AI Agent,</span>{' '}
-            <span className="inline-block">같이 만들고</span>
-            <span className="hidden sm:inline">,</span>
-            <br />
-            <span className="inline-block">서로 피워볼 사람?</span>
-          </h2>
-          <div className="space-y-3 text-sm leading-8 text-white/68 sm:text-base">
-            <p>
-              작은 LLM 호출 하나에서 시작해 Prompt, Memory, LangGraph, RAG fallback까지 천천히 이어가보려 합니다.
-            </p>
-            <p>
-              바이브코딩을 적극 활용해 실제 구현 흐름을 함께 따라가고, 만든 아이디어를 서로 나눠보는 자리로 준비하고 있습니다.
-              지금은 먼저 같이 해보고 싶은 사람과 가능한 일정을 모으는 단계입니다.
-            </p>
+    <div className="space-y-5 p-5 sm:p-8">
+      <div>
+        <h2 className="text-xl font-bold">관심 투표</h2>
+        <p className="mt-2 text-sm leading-6 text-surface-200">
+          가능한 일정과 듣고 싶은 주제를 알려 주세요. 투표만으로 참가가 확정되지는 않아요.
+        </p>
+      </div>
+      {summary && (
+        <dl className="flex flex-wrap gap-x-8 gap-y-3">
+          <div>
+            <dt className="text-sm text-surface-200">전체</dt>
+            <dd className="mt-1 text-xl font-bold">{summary.totalVotes}명</dd>
           </div>
-          <div className="flex flex-wrap gap-3">
-            <Link
-              href={AI_AGENT_BLOOM_DETAIL_PATH}
-              className="inline-flex rounded-2xl bg-white px-5 py-3 text-sm font-black text-surface-950 transition-colors hover:bg-cyan-50"
-            >
-              공유용 강의 페이지 보기
-            </Link>
-            <a
-              href="#ai-agent-bloom"
-              className="inline-flex rounded-2xl border border-white/15 bg-white/10 px-5 py-3 text-sm font-black text-white transition-colors hover:bg-white/15"
-            >
-              바로 투표하기
-            </a>
+          <div>
+            <dt className="text-sm text-surface-200">일정이 맞으면 참여</dt>
+            <dd className="mt-1 text-xl font-bold">{readyCount}명</dd>
           </div>
-        </div>
-      </div>
-
-      <div className="grid gap-3 md:grid-cols-3">
-        {AI_AGENT_BLOOM_PHASES.map(phase => (
-          <article
-            key={phase.id}
-            className={`rounded-[24px] border p-4 ${
-              phase.state === 'active'
-                ? 'border-cyan-300/60 bg-cyan-300/10'
-                : 'border-white/10 bg-white/4'
-            }`}
-          >
-            <p className="text-[11px] font-black uppercase tracking-[0.24em] text-white/45">{phase.label}</p>
-            <h3 className="mt-2 text-lg font-black tracking-tight break-keep">{phase.title}</h3>
-            <p className="mt-2 text-xs leading-6 text-white/58 break-keep">{phase.description}</p>
-          </article>
-        ))}
-      </div>
-
-      <div className="grid gap-4">
-        <article className="rounded-[28px] border border-white/10 bg-white/4 p-5">
-          <p className="text-[11px] font-black uppercase tracking-[0.24em] text-cyan-200">Current Signal</p>
-          <div className="mt-4 grid grid-cols-2 gap-3">
-            <div>
-              <p className="text-4xl font-black">{summary?.totalVotes ?? 0}</p>
-              <p className="mt-1 text-xs font-bold uppercase tracking-[0.18em] text-white/45">votes</p>
-            </div>
-            <div>
-              <p className="text-4xl font-black">{readyCount}</p>
-              <p className="mt-1 text-xs font-bold uppercase tracking-[0.18em] text-white/45">ready</p>
-            </div>
-          </div>
-          <p className="mt-4 text-xs leading-6 text-white/55 break-keep">
-            ready는 “일정 맞으면 참여”를 고른 사람입니다. 숫자가 쌓이면 실제 날짜와 장소,
-            참가비 범위를 따로 안내하겠습니다.
-          </p>
-        </article>
-      </div>
-
-      <div className="rounded-[28px] border border-white/10 bg-white/4 p-5">
-        <p className="text-[11px] font-black uppercase tracking-[0.24em] text-white/45">Hot Topics</p>
-        <div className="mt-3 flex flex-wrap gap-2">
-          {topEntries(summary?.interestedTopicCounts, 5).length > 0 ? (
-            topEntries(summary?.interestedTopicCounts, 5).map(([topic, count]) => (
-              <span key={topic} className="rounded-full border border-white/10 bg-white/10 px-3 py-2 text-xs font-bold">
-                {optionLabel(AI_AGENT_BLOOM_TOPIC_OPTIONS, topic)} · {count}
-              </span>
-            ))
-          ) : (
-            <span className="text-sm text-white/50">아직 투표 데이터가 없습니다. 첫 시그널을 남겨주세요.</span>
-          )}
-        </div>
-      </div>
+        </dl>
+      )}
+      {topics.length > 0 && (
+        <ul className="space-y-2 border-t border-white/20 pt-4 text-sm">
+          {topics.map(([topic, count]) => (
+            <li className="flex justify-between gap-2" key={topic}>
+              <span>{optionLabel(AI_AGENT_BLOOM_TOPIC_OPTIONS, topic)}</span>
+              <span>{count}명</span>
+            </li>
+          ))}
+        </ul>
+      )}
+      <details className="group border-t border-white/20">
+        <summary className="min-h-11 cursor-pointer py-3 text-sm font-semibold">
+          일정 확정 절차
+        </summary>
+        <ol className="space-y-3 text-sm leading-6">
+          {AI_AGENT_BLOOM_PHASES.map(phase => (
+            <li key={phase.id}>
+              <p className="font-semibold">{phase.title}</p>
+              <p className="text-surface-200">{phase.description}</p>
+            </li>
+          ))}
+        </ol>
+      </details>
     </div>
   );
 }

@@ -18,7 +18,7 @@ function statusTone(status: AdminNightRequest['status']) {
 }
 
 function statusLabel(status: AdminNightRequest['status']) {
-  if (status === 'APPROVED') return 'Merge 완료';
+  if (status === 'APPROVED') return '승인 완료';
   if (status === 'INFO_REQUESTED') return '추가 정보 요청됨';
   if (status === 'REJECTED') return '보류';
   return '대기 중';
@@ -35,52 +35,48 @@ export function AdminNightMyRequests({
   }
 
   return (
-    <section className="rounded-[28px] border border-surface-200 bg-white p-6">
-      <div className="space-y-1">
-        <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-surface-400">
-          My Requests
-        </p>
-        <h2 className="text-2xl font-black tracking-tight text-surface-900">
-          내 신청 흐름
-        </h2>
-      </div>
+    <section className="min-w-0 wrap-anywhere rounded-3xl border border-surface-200 bg-white p-6">
+      <h2 className="text-xl font-bold text-surface-900">내 신청 내역</h2>
 
-      <div className="mt-4 space-y-3">
+      <div className="mt-4 divide-y divide-surface-200">
         {requests.slice(0, 3).map(request => (
-          <article key={request.id} className="rounded-[24px] border border-surface-200 bg-surface-50 p-4">
+          <article key={request.id} className="py-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h3 className="text-base font-black tracking-tight text-surface-900">{request.taskTitle}</h3>
-                <p className="mt-1 text-sm leading-6 text-surface-500">
-                  실명: {request.requesterName} · {describeParticipationMode(request.participationMode)}
+                <h3 className="text-base font-bold text-surface-900">{request.taskTitle}</h3>
+                <p className="mt-1 text-sm leading-6 text-surface-600">
+                  실명: {request.requesterName} ·{' '}
+                  {describeParticipationMode(request.participationMode)}
                 </p>
-                <p className="mt-1 text-sm leading-6 text-surface-500">
+                <p className="mt-1 text-sm leading-6 text-surface-600">
                   희망 시간: {request.preferredSlot.date} {request.preferredSlot.weekday} ·{' '}
                   {request.preferredSlot.timeLabel} · {request.preferredSlot.focus}
                 </p>
               </div>
-              <span className={`rounded-full border px-3 py-1 text-xs font-bold ${statusTone(request.status)}`}>
+              <span
+                className={`rounded-full border px-3 py-1 text-xs font-bold ${statusTone(request.status)}`}
+              >
                 {statusLabel(request.status)}
               </span>
             </div>
 
             {request.status === 'INFO_REQUESTED' && request.reviewNote && (
               <div className="mt-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3">
-                <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-amber-700">
-                  관리자 메모
-                </p>
+                <p className="text-xs font-semibold text-amber-700">관리자 메모</p>
                 <p className="mt-2 text-sm leading-7 text-amber-900">{request.reviewNote}</p>
               </div>
             )}
 
             {request.status === 'APPROVED' && request.scheduledSlot && (
               <p className="mt-3 text-sm leading-6 text-surface-600">
-                merge 된 일정: {request.scheduledSlot.date} {request.scheduledSlot.weekday} ·{' '}
+                확정 일정: {request.scheduledSlot.date} {request.scheduledSlot.weekday} ·{' '}
                 {request.scheduledSlot.timeLabel} · {request.scheduledSlot.focus}
               </p>
             )}
 
-            {request.message && <p className="mt-3 text-sm leading-7 text-surface-500">{request.message}</p>}
+            {request.message && (
+              <p className="mt-3 text-sm leading-7 text-surface-600">{request.message}</p>
+            )}
 
             {request.status === 'INFO_REQUESTED' && (
               <div className="mt-4 flex flex-wrap gap-3">
@@ -97,7 +93,7 @@ export function AdminNightMyRequests({
                     type="button"
                     data-testid={`admin-night-resubmit-start-${request.id}`}
                     onClick={() => onStartResubmit(request)}
-                    className="inline-flex items-center justify-center rounded-2xl bg-surface-900 px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-surface-800"
+                    className="inline-flex items-center justify-center rounded-full bg-surface-900 px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-surface-800"
                   >
                     보완해서 다시 보내기
                   </button>

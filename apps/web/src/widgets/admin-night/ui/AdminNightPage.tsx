@@ -1,16 +1,11 @@
 'use client';
 
 import Link from 'next/link';
-import {
-  ADMIN_NIGHT_CALENDAR_DESCRIPTION,
-  ADMIN_NIGHT_CULTURE_PARAGRAPHS,
-  ADMIN_NIGHT_CULTURE_TITLE,
-  AI_AGENT_BLOOM_DETAIL_PATH,
-} from '@/widgets/admin-night/lib/adminNight';
+import { ArrowUpRight } from 'lucide-react';
+import { AI_AGENT_BLOOM_DETAIL_PATH } from '@/widgets/admin-night/lib/adminNight';
 import { useAdminNightPage } from '@/widgets/admin-night/model/useAdminNightPage';
 import { AdminNightCalendar } from './AdminNightCalendar';
 import { AdminNightHeroSection } from './AdminNightHeroSection';
-import { AdminNightProcessSection } from './AdminNightProcessSection';
 import { AdminNightRequestPanel } from './AdminNightRequestPanel';
 
 interface AdminNightPageProps {
@@ -21,97 +16,55 @@ export function AdminNightPage({ initialDateKey }: AdminNightPageProps) {
   const state = useAdminNightPage(initialDateKey);
 
   return (
-    <main className="min-h-screen px-4 pb-20 pt-28 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-6xl space-y-8">
-        <AdminNightHeroSection />
-
-        <UpcomingOfflineSessionCard />
-
-        <div className="grid gap-6 xl:grid-cols-[minmax(0,1.05fr)_minmax(360px,0.95fr)]">
-          <AdminNightProcessSection />
-
-          <div className="xl:pt-2">
-            <AdminNightRequestPanel
-              isAuthenticated={state.isAuthenticated}
-              activeEditingRequestId={state.editingRequestId}
-              requesterName={state.requesterName}
-              taskTitle={state.taskTitle}
-              message={state.message}
-              participationMode={state.participationMode}
-              selectedDate={state.selectedDate}
-              startMinutes={state.timeRange.startMinutes}
-              endMinutes={state.timeRange.endMinutes}
-              dateOptions={state.upcomingSlots}
-              isSubmitting={state.isSubmitting}
-              canSubmit={state.canSubmitRequest}
-              statusMessage={state.statusMessage}
-              requests={state.myRequests}
-              onRequesterNameChange={state.setRequesterName}
-              onTaskTitleChange={state.setTaskTitle}
-              onMessageChange={state.setMessage}
-              onParticipationModeChange={state.setParticipationMode}
-              onStartResubmit={state.handleStartResubmit}
-              onCancelResubmit={state.handleCancelResubmit}
-              onSelectDate={state.handleSelectDate}
-              onTimeRangeChange={state.setTimeRange}
-              onSubmit={state.handleSubmit}
-            />
-          </div>
-        </div>
-
-        <AdminNightCalendar slots={state.weekSlots} entries={state.calendarEntries} />
-
-        <section className="rounded-[28px] border border-surface-200 bg-white p-6 sm:p-8">
-          <div className="max-w-4xl space-y-3">
-            <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-surface-400">Culture Note</p>
-            <h2 className="text-3xl font-black tracking-tight text-surface-900">{ADMIN_NIGHT_CULTURE_TITLE}</h2>
-            <p className="text-sm leading-8 text-surface-500 sm:text-[15px]">{ADMIN_NIGHT_CALENDAR_DESCRIPTION}</p>
-            {ADMIN_NIGHT_CULTURE_PARAGRAPHS.map(paragraph => (
-              <p key={paragraph} className="text-sm leading-8 text-surface-500 sm:text-[15px]">
-                {paragraph}
-              </p>
-            ))}
-          </div>
-        </section>
-      </div>
-    </main>
-  );
-}
-
-function UpcomingOfflineSessionCard() {
-  return (
-    <section className="overflow-hidden rounded-[28px] border border-surface-200 bg-surface-950 text-white shadow-soft">
-      <div className="grid gap-0 lg:grid-cols-[minmax(0,1fr)_300px]">
-        <div className="space-y-4 p-6 sm:p-8">
-          <p className="text-[11px] font-black uppercase tracking-[0.28em] text-cyan-200">
-            Upcoming Offline Session
-          </p>
-          <div className="max-w-3xl space-y-3">
-            <h2 className="text-2xl font-black tracking-tight sm:text-4xl">
-              진행 예정인 오프라인 세션을 준비 중입니다.
-            </h2>
-            <p className="text-sm leading-8 text-white/65">
-              AI Agent Bloom은 LangGraph 기반 Agent 흐름을 함께 따라가 보는 오프라인 공유 세션입니다.
-              바이브코딩을 적극 활용하며, 장소 대관·음식/음료·강의 준비를 포함한 예상 참가비는 2만~3만 원 사이입니다.
-            </p>
-          </div>
-        </div>
-        <div className="flex flex-col justify-center gap-3 border-t border-white/10 bg-white/4 p-6 sm:p-8 lg:border-l lg:border-t-0">
-          <div className="flex flex-wrap gap-2">
-            {['오프라인 고정', '바이브코딩 활용', '예상 2만~3만 원'].map(label => (
-              <span key={label} className="rounded-full border border-white/10 bg-white/10 px-3 py-2 text-xs font-black text-white/75">
-                {label}
-              </span>
-            ))}
-          </div>
+    <div className="mx-auto w-full max-w-6xl space-y-4 px-4 py-6 **:focus-visible:outline-2 **:focus-visible:outline-offset-2 **:focus-visible:outline-sky-700 sm:space-y-6 sm:px-6 sm:py-8 lg:px-8">
+      <AdminNightHeroSection />
+      <div className="grid items-start gap-4 sm:gap-6 xl:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+        <AdminNightRequestPanel
+          isAuthenticated={state.isAuthenticated}
+          activeEditingRequestId={state.editingRequestId}
+          requesterName={state.requesterName}
+          taskTitle={state.taskTitle}
+          message={state.message}
+          participationMode={state.participationMode}
+          selectedDate={state.selectedDate}
+          startMinutes={state.timeRange.startMinutes}
+          endMinutes={state.timeRange.endMinutes}
+          dateOptions={state.upcomingSlots}
+          isSubmitting={state.isSubmitting}
+          canSubmit={state.canSubmitRequest}
+          statusMessage={state.statusMessage}
+          requests={state.myRequests}
+          onRequesterNameChange={state.setRequesterName}
+          onTaskTitleChange={state.setTaskTitle}
+          onMessageChange={state.setMessage}
+          onParticipationModeChange={state.setParticipationMode}
+          onStartResubmit={state.handleStartResubmit}
+          onCancelResubmit={state.handleCancelResubmit}
+          onSelectDate={state.handleSelectDate}
+          onTimeRangeChange={state.setTimeRange}
+          onSubmit={state.handleSubmit}
+        />
+        <div className="min-w-0 space-y-4 sm:space-y-6">
+          <AdminNightCalendar
+            slots={state.weekSlots}
+            entries={state.calendarEntries}
+            loading={state.calendarLoading}
+            onRetry={state.retryCalendar}
+          />
           <Link
             href={AI_AGENT_BLOOM_DETAIL_PATH}
-            className="inline-flex justify-center rounded-2xl bg-white px-5 py-3 text-sm font-black text-surface-950 transition-colors hover:bg-cyan-50"
+            className="flex items-center justify-between gap-3 rounded-3xl bg-surface-900 p-5 text-white transition-colors hover:bg-surface-800 sm:p-6"
           >
-            오프라인 세션 보러가기
+            <div>
+              <h2 className="text-lg font-semibold">AI Agent Bloom</h2>
+              <p className="mt-1 break-keep text-sm leading-6 text-surface-200">
+                LangGraph로 AI Agent를 만드는 오프라인 실습
+              </p>
+            </div>
+            <ArrowUpRight size={20} aria-hidden="true" className="shrink-0" />
           </Link>
         </div>
       </div>
-    </section>
+    </div>
   );
 }

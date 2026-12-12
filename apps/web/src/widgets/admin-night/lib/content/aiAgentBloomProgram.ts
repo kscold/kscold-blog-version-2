@@ -12,22 +12,22 @@ export const AI_AGENT_BLOOM_PHASES: AdminNightProgramPhase[] = [
   {
     id: 'outline',
     label: '01',
-    title: '어젠다 공개',
-    description: '어떤 흐름으로 볼지, 어느 정도까지 실습할지 먼저 열어둡니다.',
+    title: '실습 내용 공개',
+    description: '주제와 시간표를 먼저 공개합니다.',
     state: 'next',
   },
   {
     id: 'vote',
     label: '02',
     title: '관심 투표',
-    description: '듣고 싶은 사람과 가능한 요일, 원하는 진행 방식을 먼저 모읍니다.',
+    description: '가능한 요일과 선호하는 진행 방식을 조사합니다.',
     state: 'active',
   },
   {
     id: 'schedule',
     label: '03',
     title: '일정 확정',
-    description: '관심이 충분히 모이면 날짜, 장소, 준비물, 참가비를 따로 안내합니다.',
+    description: '참여 인원에 맞춰 날짜와 장소, 준비물을 안내합니다.',
     state: 'later',
   },
 ];
@@ -58,28 +58,29 @@ export const AI_AGENT_BLOOM_FORMAT_OPTIONS: AdminNightOption<AdminNightProgramPr
   },
 ];
 
-export const AI_AGENT_BLOOM_EXPERIENCE_OPTIONS: AdminNightOption<AdminNightProgramExperienceLevel>[] = [
-  {
-    value: 'NEW_TO_AGENT',
-    label: '처음이에요',
-    description: 'AI Agent 개념과 구조부터 잡고 싶어요.',
-  },
-  {
-    value: 'BUILT_TOY',
-    label: '토이 경험',
-    description: 'LangChain, LangGraph, RAG 등을 가볍게 써봤어요.',
-  },
-  {
-    value: 'BUILDING_PRODUCT',
-    label: '제품화 중',
-    description: '실제 서비스나 업무 자동화에 붙이고 있어요.',
-  },
-  {
-    value: 'OPERATING_SERVICE',
-    label: '실전 적용 경험',
-    description: '평가, 관측, 장애 대응까지 실제 흐름을 고민하고 있어요.',
-  },
-];
+export const AI_AGENT_BLOOM_EXPERIENCE_OPTIONS: AdminNightOption<AdminNightProgramExperienceLevel>[] =
+  [
+    {
+      value: 'NEW_TO_AGENT',
+      label: '처음이에요',
+      description: 'AI Agent 개념과 구조부터 잡고 싶어요.',
+    },
+    {
+      value: 'BUILT_TOY',
+      label: '토이 경험',
+      description: 'LangChain, LangGraph, RAG 등을 가볍게 써봤어요.',
+    },
+    {
+      value: 'BUILDING_PRODUCT',
+      label: '제품화 중',
+      description: '실제 서비스나 업무 자동화에 붙이고 있어요.',
+    },
+    {
+      value: 'OPERATING_SERVICE',
+      label: '실전 적용 경험',
+      description: '평가, 관측, 장애 대응까지 실제 흐름을 고민하고 있어요.',
+    },
+  ];
 
 export const AI_AGENT_BLOOM_DAY_OPTIONS: AdminNightOption<AdminNightProgramPreferredDay>[] = [
   {

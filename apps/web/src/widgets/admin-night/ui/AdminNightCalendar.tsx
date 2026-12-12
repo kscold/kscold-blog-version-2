@@ -1,131 +1,102 @@
 import type { AdminNightCalendarEntry } from '@/entities/admin-night';
 import {
-  ADMIN_NIGHT_CALENDAR_DESCRIPTION,
-  AdminNightSlot,
+  type AdminNightSlot,
   describeParticipationMode,
 } from '@/widgets/admin-night/lib/adminNight';
 
 interface AdminNightCalendarProps {
   slots: AdminNightSlot[];
-  entries?: AdminNightCalendarEntry[];
+  entries: AdminNightCalendarEntry[];
+  loading: boolean;
+  onRetry?: () => void;
 }
 
-function cardTone(state: AdminNightSlot['state']) {
-  if (state === 'tonight') {
-    return 'border-surface-900 bg-surface-900 text-white shadow-lg shadow-surface-900/10';
-  }
-
-  if (state === 'weekend') {
-    return 'border-blue-100 bg-blue-50/80 text-surface-900';
-  }
-
-  return 'border-surface-200 bg-white text-surface-900';
-}
-
-function badgeTone(state: AdminNightSlot['state']) {
-  if (state === 'tonight') return 'bg-white/15 text-white';
-  if (state === 'weekend') return 'bg-blue-100 text-blue-700';
-  return 'bg-surface-100 text-surface-500';
-}
-
-function schedulePanelTone(state: AdminNightSlot['state']) {
-  if (state === 'tonight') return 'border-white/10 bg-white/10';
-  if (state === 'weekend') return 'border-blue-200 bg-white/80';
-  return 'border-surface-200 bg-surface-100';
-}
-
-function scheduleItemTone(state: AdminNightSlot['state']) {
-  if (state === 'tonight') return 'border-white/10 bg-white/5';
-  if (state === 'weekend') return 'border-blue-200 bg-blue-50/80';
-  return 'border-surface-200 bg-white';
-}
-
-export function AdminNightCalendar({ slots, entries = [] }: AdminNightCalendarProps) {
+export function AdminNightCalendar({ slots, entries, loading, onRetry }: AdminNightCalendarProps) {
   return (
-    <section className="rounded-[28px] border border-surface-200 bg-surface-50/80 p-4 sm:p-5">
-      <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-        <div className="space-y-1">
-          <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-surface-400">
-            Night Calendar
-          </p>
-          <h2 className="text-xl font-black tracking-tight text-surface-900">
-            이번 주 Admin Night 보드
-          </h2>
-        </div>
-        <p className="max-w-2xl text-sm leading-6 text-surface-500">
-          {ADMIN_NIGHT_CALENDAR_DESCRIPTION}
-        </p>
+    <section
+      id="admin-night-calendar"
+      aria-labelledby="admin-night-week"
+      className="scroll-mt-20 rounded-3xl border border-surface-200 bg-white p-5 shadow-xs sm:p-6"
+    >
+      <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+        <h2 id="admin-night-week" className="text-xl font-bold text-surface-900">
+          이번 주 일정
+        </h2>
+        <span className="text-xs tabular-nums text-surface-600">
+          {slots[0].dateLabel} ~ {slots[slots.length - 1].dateLabel}
+        </span>
       </div>
-
-      <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+      {onRetry && (
+        <div
+          role="alert"
+          className="flex flex-wrap items-center justify-between gap-2 text-sm text-surface-700"
+        >
+          일정을 불러오지 못했어요.
+          <button
+            type="button"
+            disabled={loading}
+            onClick={onRetry}
+            className="min-h-11 font-semibold underline active:text-sky-800 disabled:opacity-50"
+          >
+            다시 불러오기
+          </button>
+        </div>
+      )}
+      {loading && !entries.length && (
+        <p role="status" className="text-sm text-surface-600">
+          일정 확인 중
+        </p>
+      )}
+      <div className="grid grid-cols-7 gap-1">
         {slots.map(slot => {
-          const slotEntries = entries.filter(entry => entry.scheduledSlot?.date === slot.date);
-
+          const today = slot.state === 'tonight';
           return (
-            <article
-              key={slot.slotKey}
-              data-testid={slot.state === 'tonight' ? 'admin-night-slot-tonight' : undefined}
+            <time
+              key={slot.date}
+              dateTime={slot.date}
+              data-testid={today ? 'admin-night-slot-tonight' : undefined}
               data-date={slot.date}
-              className={`rounded-3xl border p-4 transition-colors ${cardTone(slot.state)}`}
+              aria-current={today ? 'date' : undefined}
+              className={`flex flex-col items-center gap-1 rounded-2xl py-2 tabular-nums ${today ? 'bg-surface-900 text-white' : 'text-surface-600'}`}
             >
-              <div className="mb-3 flex items-start justify-between gap-3">
-                <div>
-                  <p className="text-xs font-bold uppercase tracking-[0.22em] opacity-70">
-                    {slot.weekday}
-                  </p>
-                  <p className="mt-1 text-sm font-semibold">{slot.dateLabel}</p>
-                </div>
-                <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${badgeTone(slot.state)}`}>
-                  {slot.badgeLabel}
-                </span>
-              </div>
-
-              <div className="space-y-2">
-                <p className="text-sm font-black leading-5 tracking-tight">
-                  {slot.focus}
-                </p>
-                <p className="text-xs font-medium leading-5 opacity-70">
-                  {slot.timeLabel}
-                </p>
-                <p className="text-xs leading-5 opacity-80 wrap-anywhere">
-                  {slot.description}
-                </p>
-              </div>
-
-              {slotEntries.length > 0 && (
-                <div className={`mt-4 space-y-2 rounded-2xl border p-3 text-xs ${schedulePanelTone(slot.state)}`}>
-                  <div className="flex items-center justify-between gap-3">
-                    <p className="font-bold leading-5">
-                      Merge 된 신청 {slotEntries.length}건
-                    </p>
-                    <span className={`rounded-full px-2 py-1 text-[11px] font-bold ${badgeTone(slot.state)}`}>
-                      Scheduled
-                    </span>
-                  </div>
-                  <div className="space-y-2">
-                    {slotEntries.slice(0, 2).map(entry => (
-                      <div key={entry.id} className={`rounded-2xl border px-3 py-2 ${scheduleItemTone(slot.state)}`}>
-                        <div className="flex items-center justify-between gap-2">
-                          <p className="font-semibold leading-5">{entry.requesterLabel}</p>
-                          <span className="rounded-full border border-surface-200/80 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.18em] opacity-80">
-                            {describeParticipationMode(entry.participationMode)}
-                          </span>
-                        </div>
-                        <p className="mt-1 leading-5 opacity-80">{entry.taskTitle}</p>
-                      </div>
-                    ))}
-                    {slotEntries.length > 2 && (
-                      <p className="leading-5 opacity-75">
-                        + {slotEntries.length - 2}건 더 일정에 올라와 있습니다.
-                      </p>
-                    )}
-                  </div>
-                </div>
-              )}
-            </article>
+              <span className="text-xs">{slot.weekday}</span>
+              <span className="text-sm font-semibold">{Number(slot.date.slice(8))}</span>
+            </time>
           );
         })}
       </div>
+      {!onRetry && !loading && entries.length === 0 && (
+        <p className="mt-4 border-t border-surface-100 pt-4 text-sm text-surface-600">
+          이번 주에 확정된 일정이 없어요.
+        </p>
+      )}
+      {slots.map(slot => {
+        const dayEntries = entries.filter(entry => entry.scheduledSlot?.date === slot.date);
+        if (!dayEntries.length) return null;
+        return (
+          <article
+            key={slot.slotKey}
+            data-date={slot.date}
+            className="mt-4 space-y-2 border-t border-surface-100 pt-4 text-sm text-surface-700"
+          >
+            <h3 className="font-semibold text-sky-800">
+              {slot.dateLabel} ({slot.weekday})
+            </h3>
+            <ul className="w-full space-y-3 wrap-anywhere">
+              {dayEntries.map(entry => (
+                <li key={entry.id}>
+                  <p className="font-semibold">{entry.taskTitle}</p>
+                  <p className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs">
+                    <span>{entry.scheduledSlot?.timeLabel}</span>
+                    <span>{entry.requesterLabel}</span>
+                    <span>{describeParticipationMode(entry.participationMode)}</span>
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </article>
+        );
+      })}
     </section>
   );
 }

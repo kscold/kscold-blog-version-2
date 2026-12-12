@@ -108,7 +108,7 @@ export function validateBloomVoteForm(form: BloomVoteFormState) {
   const contactEmail = form.contactEmail.trim();
 
   if (!requesterName) {
-    errors.requesterName = '실제 본명을 적어주세요.';
+    errors.requesterName = '이름을 적어주세요.';
   } else if (!NAME_PATTERN.test(requesterName)) {
     errors.requesterName = '본명은 한글/영문 기준 2~40자로 적어주세요.';
   }
@@ -132,10 +132,10 @@ export function validateBloomVoteForm(form: BloomVoteFormState) {
     errors.experienceLevel = '현재 경험 수준을 골라주세요.';
   }
   if (!form.sessionStyle) {
-    errors.sessionStyle = '선호 Bloom 형식을 골라주세요.';
+    errors.sessionStyle = '진행 방식을 골라주세요.';
   }
   if (!form.sessionLength) {
-    errors.sessionLength = '좋은 Bloom 시간을 골라주세요.';
+    errors.sessionLength = '실습 시간을 골라주세요.';
   }
   if (!form.foodPreference) {
     errors.foodPreference = '음식/음료 선호를 골라주세요.';
@@ -168,5 +168,5 @@ export function firstFormError(errors: BloomVoteFormErrors) {
     'interestedTopics',
   ];
   const firstKey = order.find(key => errors[key]);
-  return firstKey ? errors[firstKey] ?? null : null;
+  return firstKey ? (errors[firstKey] ?? null) : null;
 }

@@ -34,7 +34,10 @@ export function AdminNightBloomSection() {
   const voteMutation = useUpsertAdminNightProgramVote(AI_AGENT_BLOOM_PROGRAM_KEY);
 
   const identity = `${user?.displayName ?? ''}:${user?.email ?? ''}`;
-  const [source, setSource] = useState<{ vote: typeof myVote; identity: string }>({ vote: undefined, identity: '' });
+  const [source, setSource] = useState<{ vote: typeof myVote; identity: string }>({
+    vote: undefined,
+    identity: '',
+  });
   if (source.vote !== myVote || source.identity !== identity) {
     setSource({ vote: myVote, identity });
     if (myVote) {
@@ -47,10 +50,16 @@ export function AdminNightBloomSection() {
         sessionStyle: myVote.sessionStyle ?? initialFormState.sessionStyle,
         sessionLength: myVote.sessionLength ?? initialFormState.sessionLength,
         foodPreference: myVote.foodPreference ?? initialFormState.foodPreference,
-        preferredDays: myVote.preferredDays.length > 0 ? myVote.preferredDays : initialFormState.preferredDays,
-        preferredTimes: myVote.preferredTimes.length > 0 ? myVote.preferredTimes : initialFormState.preferredTimes,
+        preferredDays:
+          myVote.preferredDays.length > 0 ? myVote.preferredDays : initialFormState.preferredDays,
+        preferredTimes:
+          myVote.preferredTimes.length > 0
+            ? myVote.preferredTimes
+            : initialFormState.preferredTimes,
         interestedTopics:
-          myVote.interestedTopics.length > 0 ? myVote.interestedTopics : initialFormState.interestedTopics,
+          myVote.interestedTopics.length > 0
+            ? myVote.interestedTopics
+            : initialFormState.interestedTopics,
         desiredTakeaways: myVote.desiredTakeaways ?? '',
         message: myVote.message ?? '',
       });
@@ -64,11 +73,14 @@ export function AdminNightBloomSection() {
   }
 
   const readyCount = useMemo(
-    () => summary?.interestLevelCounts.READY_IF_SCHEDULE_FITS ?? 0,
-    [summary?.interestLevelCounts.READY_IF_SCHEDULE_FITS]
+    () => summary?.interestLevelCounts?.READY_IF_SCHEDULE_FITS ?? 0,
+    [summary?.interestLevelCounts?.READY_IF_SCHEDULE_FITS]
   );
 
-  const updateForm = <TKey extends keyof BloomVoteFormState>(key: TKey, value: BloomVoteFormState[TKey]) => {
+  const updateForm = <TKey extends keyof BloomVoteFormState>(
+    key: TKey,
+    value: BloomVoteFormState[TKey]
+  ) => {
     setForm(prev => ({ ...prev, [key]: value }));
     setFormErrors(prev => {
       if (!prev[key]) {
@@ -87,7 +99,14 @@ export function AdminNightBloomSection() {
     setFormErrors(nextErrors);
 
     if (firstError) {
-      setStatusMessage(firstError);
+      setStatusMessage(null);
+      requestAnimationFrame(() => {
+        const invalid = document.querySelector<HTMLElement>(
+          '#ai-agent-bloom [aria-invalid="true"], #ai-agent-bloom [data-invalid="true"] button'
+        );
+        invalid?.focus({ preventScroll: true });
+        invalid?.scrollIntoView({ block: 'center' });
+      });
       return;
     }
 
@@ -108,15 +127,22 @@ export function AdminNightBloomSection() {
         desiredTakeaways: form.desiredTakeaways,
         message: form.message,
       });
-      setStatusMessage('관심 투표를 저장했고, 입력한 이메일로 감사 메일을 보냈습니다. 실제 일정이 잡히면 같은 메일로 안내할게요.');
+      setStatusMessage('투표를 저장했어요. 일정이 정해지면 이메일로 알려드릴게요.');
     } catch (error) {
-      setStatusMessage(error instanceof Error ? error.message : '투표를 저장하지 못했습니다. 잠시 후 다시 시도해주세요.');
+      setStatusMessage(
+        error instanceof Error
+          ? error.message
+          : '투표를 저장하지 못했습니다. 잠시 후 다시 시도해주세요.'
+      );
     }
   };
 
   return (
-    <section id="ai-agent-bloom" className="overflow-hidden rounded-[36px] border border-surface-200 bg-surface-950 text-white shadow-soft">
-      <div className="grid gap-0 xl:grid-cols-[minmax(0,1fr)_minmax(420px,0.85fr)]">
+    <section
+      id="ai-agent-bloom"
+      className="scroll-mt-20 overflow-clip rounded-3xl border border-surface-200 bg-surface-950 text-white shadow-soft"
+    >
+      <div className="grid gap-0 xl:grid-cols-[minmax(0,0.65fr)_minmax(420px,1.35fr)]">
         <BloomInfoColumn summary={summary} readyCount={readyCount} />
 
         <BloomVoteForm

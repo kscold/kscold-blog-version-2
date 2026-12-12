@@ -12,7 +12,9 @@ export function resolveSafeRedirect(requestedPath: string, role: User['role']): 
     }
 
     const internalPath = `${target.pathname}${target.search}${target.hash}`;
-    if (target.pathname.startsWith('/admin') && role !== 'ADMIN') {
+    const publicNight =
+      target.pathname === '/admin-night' || target.pathname.startsWith('/admin-night/');
+    if (target.pathname.startsWith('/admin') && !publicNight && role !== 'ADMIN') {
       return '/';
     }
 

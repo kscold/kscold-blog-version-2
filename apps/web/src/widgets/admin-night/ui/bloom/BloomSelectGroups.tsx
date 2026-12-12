@@ -1,5 +1,6 @@
 'use client';
 
+import { useId } from 'react';
 import { type AdminNightOption } from '@/widgets/admin-night/lib/adminNight';
 
 export function OptionButtonGroup({
@@ -17,32 +18,48 @@ export function OptionButtonGroup({
   error?: string;
   required?: boolean;
 }) {
+  const errorId = useId();
   return (
-    <div className="space-y-2">
+    <div
+      role="group"
+      aria-label={title}
+      aria-describedby={error ? errorId : undefined}
+      data-invalid={error ? 'true' : undefined}
+      className="scroll-mt-24 space-y-2"
+    >
       <p className="text-sm font-bold text-surface-900">
-        {title} {required && <span className="text-cyan-600">*</span>}
+        {title} {required && <span className="text-primary-800">*</span>}
       </p>
-      <div className="grid gap-2 sm:grid-cols-2">
+      <div className="flex flex-wrap gap-2">
         {options.map(option => (
           <button
             key={option.value}
             type="button"
+            title={option.description}
             onClick={() => onChange(option.value)}
             aria-pressed={value === option.value}
-            className={`rounded-2xl border px-4 py-3 text-left transition-colors ${
+            className={`min-h-11 rounded-full border px-3 py-2 text-sm font-semibold transition-colors active:opacity-75 focus-visible:outline-2 focus-visible:outline-primary-700 ${
               value === option.value
                 ? 'border-surface-900 bg-surface-900 text-white'
                 : error
-                  ? 'border-rose-200 bg-rose-50 text-surface-900 hover:border-rose-300'
-                  : 'border-surface-200 bg-surface-50 text-surface-900 hover:border-surface-300'
+                  ? 'border-rose-500 bg-rose-50 text-surface-900 hover:border-rose-600'
+                  : 'border-surface-200 bg-surface-50 text-surface-900 hover:border-surface-500/85'
             }`}
           >
-            <p className="text-sm font-black">{option.label}</p>
-            <p className="mt-1 text-xs leading-5 opacity-75">{option.description}</p>
+            {option.label}
           </button>
         ))}
       </div>
-      {error && <p className="text-xs font-bold text-rose-500">{error}</p>}
+      {value && (
+        <p className="text-xs leading-5 text-surface-600">
+          {options.find(option => option.value === value)?.description}
+        </p>
+      )}
+      {error && (
+        <p id={errorId} className="text-xs font-bold text-rose-700">
+          {error}
+        </p>
+      )}
     </div>
   );
 }
@@ -62,35 +79,46 @@ export function MultiSelectGrid({
   error?: string;
   required?: boolean;
 }) {
+  const errorId = useId();
   return (
-    <div className="space-y-2">
+    <div
+      role="group"
+      aria-label={title}
+      aria-describedby={error ? errorId : undefined}
+      data-invalid={error ? 'true' : undefined}
+      className="scroll-mt-24 space-y-2"
+    >
       <p className="text-sm font-bold text-surface-900">
-        {title} {required && <span className="text-cyan-600">*</span>}
+        {title} {required && <span className="text-primary-800">*</span>}
       </p>
-      <div className="grid gap-2 sm:grid-cols-2">
+      <div className="flex flex-wrap gap-2">
         {options.map(option => {
           const selected = values.includes(option.value);
           return (
             <button
               key={option.value}
               type="button"
+              title={option.description}
               onClick={() => onToggle(option.value)}
               aria-pressed={selected}
-              className={`rounded-2xl border px-4 py-3 text-left transition-colors ${
+              className={`min-h-11 rounded-full border px-3 py-2 text-sm font-semibold transition-colors active:opacity-75 focus-visible:outline-2 focus-visible:outline-primary-700 ${
                 selected
-                  ? 'border-cyan-500 bg-cyan-50 text-surface-900'
+                  ? 'border-primary-800 bg-primary-50 text-primary-900'
                   : error
-                    ? 'border-rose-200 bg-rose-50 text-surface-900 hover:border-rose-300'
-                    : 'border-surface-200 bg-surface-50 text-surface-900 hover:border-surface-300'
+                    ? 'border-rose-500 bg-rose-50 text-surface-900 hover:border-rose-600'
+                    : 'border-surface-200 bg-surface-50 text-surface-900 hover:border-surface-500/85'
               }`}
             >
-              <p className="text-sm font-black">{option.label}</p>
-              <p className="mt-1 text-xs leading-5 text-surface-500">{option.description}</p>
+              {option.label}
             </button>
           );
         })}
       </div>
-      {error && <p className="text-xs font-bold text-rose-500">{error}</p>}
+      {error && (
+        <p id={errorId} className="text-xs font-bold text-rose-700">
+          {error}
+        </p>
+      )}
     </div>
   );
 }

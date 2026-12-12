@@ -25,7 +25,11 @@ test.describe('Admin Night 공개 페이지 시나리오', () => {
     await expect(
       page.getByRole('heading', { level: 1, name: '퇴근 후, 각자 할 일을 끝내는 밤', exact: true })
     ).toBeVisible();
-    await expect(page.getByText('신청 PR ➔ Merge / Meet')).toBeVisible();
+    await expect(page.getByRole('heading', { name: '이번 주 일정', exact: true })).toBeVisible();
+    await expect(page.getByTestId('admin-night-request-login')).toHaveAttribute(
+      'href',
+      '/login?redirect=%2Fadmin-night%23admin-night-request'
+    );
     await expect(page.locator('[data-testid="admin-night-hero-primary"]')).toHaveAttribute(
       'href',
       '#admin-night-request'
@@ -50,6 +54,64 @@ test.describe('Admin Night 공개 페이지 시나리오', () => {
     expect(scrollWidth).toBeLessThanOrEqual(390);
 
     await page.screenshot({ path: 'test-results/screenshots/admin-night-page-mobile.png' });
+  });
+
+  test('종료 시간은 키보드로 조절할 수 있고 날짜를 바꿔도 유지된다', async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2026-09-06T15:30:00.000Z'));
+    await seedSession(page, DATE_TEST_USER);
+    await mockApi(page, 'GET', '**/api/admin-night/requests/me', success([]));
+    await page.goto('/admin-night');
+    const end = page.getByRole('slider', { name: '종료 시간' });
+    await end.press('Home');
+    await expect(end).toHaveValue('1200');
+    await end.press('End');
+    await expect(end).toHaveValue('1380');
+    await end.press('ArrowLeft');
+    await expect(end).toHaveAttribute('aria-valuetext', '22:50');
+    const next = page
+      .locator('[data-testid^="admin-night-date-option-"][aria-pressed="false"]')
+      .last();
+    const id = await next.getAttribute('data-testid');
+    await next.click();
+    await expect(page.getByTestId(id!)).toHaveAttribute('aria-pressed', 'true');
+    await expect(end).toHaveValue('1370');
+    await expect(page.getByTestId('admin-night-request-submit')).toBeDisabled();
+  });
+
+  test('일정 조회 실패는 빈 일정과 구분하고 다시 불러올 수 있다', async ({ page }) => {
+    let failed = true;
+    await page.route('**/api/admin-night/calendar*', route =>
+      failed
+        ? route.fulfill({ status: 503, json: { message: '일정 조회 오류' } })
+        : route.fallback()
+    );
+    await page.goto('/admin-night');
+    const retry = page.getByRole('button', { name: '다시 불러오기' });
+    await expect(retry).toBeVisible({ timeout: 15000 });
+    const empty = page.getByText('이번 주에 확정된 일정이 없어요.');
+    await expect(empty).not.toBeVisible();
+    failed = false;
+    await retry.click();
+    await expect(empty).toBeVisible();
+    await expect(retry).not.toBeVisible();
+  });
+
+  test('모바일 관심 투표에서 빠진 항목으로 초점이 이동한다', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 680 });
+    await mockApi(
+      page,
+      'GET',
+      '**/api/admin-night/programs/*/summary',
+      success({ totalVotes: 0, interestLevelCounts: {}, interestedTopicCounts: {} })
+    );
+    await page.goto('/admin-night/ai-agent-bloom');
+    await page.getByRole('button', { name: '관심 투표 남기기' }).click();
+    const name = page.getByRole('textbox', { name: /^이름/ });
+    await expect(name).toBeFocused();
+    await expect(name).toHaveAttribute('aria-invalid', 'true');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      320
+    );
   });
 
   test('서버 날짜와 브라우저 날짜가 달라도 수화 뒤 서울 날짜로 안전하게 맞춘다', async ({

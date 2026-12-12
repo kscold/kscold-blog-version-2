@@ -1,44 +1,37 @@
-import Link from 'next/link';
-import { ADMIN_NIGHT_HERO_PARAGRAPHS, ADMIN_NIGHT_HERO_TITLE, ADMIN_NIGHT_KEYWORDS } from '@/widgets/admin-night/lib/adminNight';
+import { CalendarDays, Moon } from 'lucide-react';
+import { ADMIN_NIGHT_HERO_TITLE } from '@/widgets/admin-night/lib/adminNight';
 
 export function AdminNightHeroSection() {
   return (
-    <section className="rounded-[32px] border border-surface-200 bg-white px-6 py-8 shadow-xs sm:px-8 sm:py-10">
-      <div className="max-w-4xl space-y-5">
-        <p className="text-[11px] font-bold uppercase tracking-[0.32em] text-surface-400">Admin Night</p>
-        <h1 className="text-4xl font-black tracking-tight text-surface-900 sm:text-5xl">{ADMIN_NIGHT_HERO_TITLE}</h1>
-        <div className="space-y-3 text-base leading-8 text-surface-500 sm:text-lg">
-          {ADMIN_NIGHT_HERO_PARAGRAPHS.map(paragraph => (
-            <p key={paragraph}>{paragraph}</p>
-          ))}
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {ADMIN_NIGHT_KEYWORDS.map(keyword => (
-            <span
-              key={keyword}
-              className="rounded-full border border-surface-200 bg-surface-50 px-3 py-1.5 text-xs font-bold text-surface-600"
-            >
-              {keyword}
-            </span>
-          ))}
-        </div>
-        <div className="flex flex-col gap-3 sm:flex-row">
-          <Link
-            href="#admin-night-request"
-            data-testid="admin-night-hero-primary"
-            className="inline-flex items-center justify-center rounded-2xl bg-surface-900 px-6 py-3 text-sm font-bold text-white transition-colors hover:bg-surface-800"
-          >
-            Admin Night 신청 보내기
-          </Link>
-          <Link
-            href="/guestbook"
-            data-testid="admin-night-hero-secondary"
-            className="inline-flex items-center justify-center rounded-2xl border border-surface-200 bg-white px-6 py-3 text-sm font-bold text-surface-900 transition-colors hover:bg-surface-50"
-          >
-            방명록에 한 줄 남기기
-          </Link>
-        </div>
+    <header className="flex flex-wrap items-center justify-between gap-5 rounded-3xl border border-surface-200 bg-white p-5 shadow-xs sm:rounded-4xl sm:p-8">
+      <div className="min-w-0">
+        <p className="flex items-center gap-2 text-sm font-semibold text-sky-800">
+          <Moon size={17} aria-hidden="true" />
+          Admin Night
+        </p>
+        <h1 className="mt-3 text-balance break-keep text-2xl font-bold leading-snug text-surface-900 sm:text-4xl sm:leading-tight">
+          {ADMIN_NIGHT_HERO_TITLE}
+        </h1>
+        <p className="mt-2 break-keep text-sm leading-6 text-surface-600 sm:text-base">
+          밀린 메일 답장이나 블로그 초안처럼, 미뤄 둔 일 하나를 가져와 각자 작업해요.
+        </p>
       </div>
-    </section>
+      <div className="flex flex-wrap gap-2">
+        <a
+          href="#admin-night-request"
+          data-testid="admin-night-hero-primary"
+          className="inline-flex min-h-11 items-center justify-center rounded-full bg-surface-900 px-5 text-sm font-semibold text-white hover:bg-surface-800"
+        >
+          참여 신청
+        </a>
+        <a
+          href="#admin-night-calendar"
+          className="inline-flex min-h-11 items-center gap-2 rounded-full border border-surface-200 px-4 text-sm font-semibold text-surface-800 hover:bg-surface-50"
+        >
+          <CalendarDays aria-hidden="true" size={16} />
+          이번 주 일정
+        </a>
+      </div>
+    </header>
   );
 }

@@ -1,9 +1,3 @@
-export interface AdminNightStep {
-  id: string;
-  title: string;
-  description: string;
-}
-
 export interface AdminNightOption<TValue extends string = string> {
   value: TValue;
   label: string;

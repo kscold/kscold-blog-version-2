@@ -8,6 +8,14 @@ test.describe('로그인 이동 경로 보안 정책', () => {
     );
   });
 
+  test('일반 회원도 공개 모임의 신청 위치로 복귀한다', () => {
+    for (const path of ['/admin-night#admin-night-request', '/admin-night/ai-agent-bloom']) {
+      expect(resolveSafeRedirect(path, 'USER')).toBe(path);
+    }
+    expect(resolveSafeRedirect('/admin/admin-night', 'USER')).toBe('/');
+    expect(resolveSafeRedirect('/admin-night/../admin', 'USER')).toBe('/');
+  });
+
   test('일반 사용자는 관리자 경로로 이동할 수 없다', () => {
     expect(resolveSafeRedirect('/admin/users', 'USER')).toBe('/');
     expect(resolveSafeRedirect('/admin/users', 'ADMIN')).toBe('/admin/users');

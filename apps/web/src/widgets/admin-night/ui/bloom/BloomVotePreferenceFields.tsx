@@ -58,7 +58,7 @@ export function BloomVotePreferenceFields({
       />
 
       <OptionButtonGroup
-        title="선호 Bloom 형식"
+        title="진행 방식"
         options={AI_AGENT_BLOOM_SESSION_STYLE_OPTIONS}
         value={form.sessionStyle}
         onChange={value => updateForm('sessionStyle', value as AdminNightProgramSessionStyle)}
@@ -67,7 +67,7 @@ export function BloomVotePreferenceFields({
       />
 
       <OptionButtonGroup
-        title="좋은 Bloom 시간"
+        title="실습 시간"
         options={AI_AGENT_BLOOM_SESSION_LENGTH_OPTIONS}
         value={form.sessionLength}
         onChange={value => updateForm('sessionLength', value as AdminNightProgramSessionLength)}
@@ -89,7 +89,10 @@ export function BloomVotePreferenceFields({
         options={AI_AGENT_BLOOM_DAY_OPTIONS}
         values={form.preferredDays}
         onToggle={value =>
-          updateForm('preferredDays', toggleValue(form.preferredDays, value) as AdminNightProgramPreferredDay[])
+          updateForm(
+            'preferredDays',
+            toggleValue(form.preferredDays, value) as AdminNightProgramPreferredDay[]
+          )
         }
         error={formErrors.preferredDays}
         required
@@ -108,34 +111,35 @@ export function BloomVotePreferenceFields({
         title="듣고 싶은 주제"
         options={AI_AGENT_BLOOM_TOPIC_OPTIONS}
         values={form.interestedTopics}
-        onToggle={value => updateForm('interestedTopics', toggleValue(form.interestedTopics, value))}
+        onToggle={value =>
+          updateForm('interestedTopics', toggleValue(form.interestedTopics, value))
+        }
         error={formErrors.interestedTopics}
         required
       />
 
       <div className="space-y-2">
         <label htmlFor="ai-agent-bloom-takeaways" className="text-sm font-bold text-surface-900">
-          얻어가고 싶은 것 <span className="text-surface-400">(선택)</span>
+          기대하는 점 <span className="text-surface-600">(선택)</span>
         </label>
         <textarea
           id="ai-agent-bloom-takeaways"
           value={form.desiredTakeaways}
           onChange={event => updateForm('desiredTakeaways', event.target.value)}
-          placeholder="예: LangGraph 흐름을 감으로 잡고 싶어요. 실제 업무에 붙일 때 기준이 궁금해요."
-          className="min-h-28 w-full rounded-2xl border border-surface-200 bg-surface-50 px-4 py-3 text-sm leading-7 outline-hidden transition-colors placeholder:text-surface-300 focus:border-surface-900"
+          placeholder="예: LangGraph의 분기 처리"
+          className="min-h-20 w-full rounded-2xl border border-surface-500/85 bg-surface-50 px-4 py-3 text-base leading-6 transition-colors placeholder:text-surface-500 focus:border-surface-900"
         />
       </div>
 
       <div className="space-y-2">
         <label htmlFor="ai-agent-bloom-message" className="text-sm font-bold text-surface-900">
-          추가로 남길 말 <span className="text-surface-400">(선택)</span>
+          추가로 남길 말 <span className="text-surface-600">(선택)</span>
         </label>
         <textarea
           id="ai-agent-bloom-message"
           value={form.message}
           onChange={event => updateForm('message', event.target.value)}
-          placeholder="목차에 들어가면 좋을 내용이나 지금 궁금한 점이 있다면 편하게 남겨주세요."
-          className="min-h-28 w-full rounded-2xl border border-surface-200 bg-surface-50 px-4 py-3 text-sm leading-7 outline-hidden transition-colors placeholder:text-surface-300 focus:border-surface-900"
+          className="min-h-20 w-full rounded-2xl border border-surface-500/85 bg-surface-50 px-4 py-3 text-base leading-6 transition-colors placeholder:text-surface-500 focus:border-surface-900"
         />
       </div>
     </>
