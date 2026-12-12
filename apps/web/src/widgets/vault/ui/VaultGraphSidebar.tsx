@@ -55,7 +55,11 @@ export function VaultGraphSidebar({
                 stroke="currentColor"
                 strokeWidth="2"
               >
-                <path strokeLinecap="round" strokeLinejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M10 19l-7-7m0 0l7-7m-7 7h18"
+                />
               </svg>
               <span>상위 폴더로</span>
             </button>
@@ -63,13 +67,13 @@ export function VaultGraphSidebar({
         )}
         <div>
           <div className="mb-5 flex items-center justify-between">
-            <h2 className="text-[10px] font-black text-surface-400 tracking-[0.25em] uppercase">
+            <h2 className="text-sm font-semibold text-surface-700 dark:text-surface-200">
               Vault 목록
             </h2>
             <button
               onClick={onClose}
               aria-label="폴더 닫기"
-              className="lg:hidden flex h-8 w-8 items-center justify-center rounded-lg text-surface-400 transition hover:bg-surface-100 dark:hover:bg-surface-800 hover:text-surface-900 dark:hover:text-white"
+              className="lg:hidden flex size-11 items-center justify-center rounded-lg text-surface-600 dark:text-surface-300 transition hover:bg-surface-100 dark:hover:bg-surface-800 hover:text-surface-900 dark:hover:text-white"
             >
               <svg
                 className="h-5 w-5"

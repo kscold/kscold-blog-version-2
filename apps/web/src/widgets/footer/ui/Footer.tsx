@@ -23,34 +23,35 @@ export function Footer() {
   };
 
   return (
-    <footer className="relative mt-20 bg-white border border-surface-200 lg:rounded-tl-3xl lg:border-b-0 lg:border-r-0">
-      <div className="max-w-7xl mx-auto px-6 py-16 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-12 lg:gap-24">
+    <footer className="mt-12 border-t border-surface-200 bg-white sm:mt-16 **:focus-visible:outline-2 **:focus-visible:outline-sky-700 **:focus-visible:outline-offset-2">
+      <div className="max-w-7xl mx-auto px-5 py-9 sm:py-12 lg:px-8">
+        <div className="grid grid-cols-2 gap-x-5 gap-y-8 md:grid-cols-4 md:gap-8">
           {/* 브랜드 영역 */}
-          <div className="col-span-1 md:col-span-2">
+          <div className="col-span-2">
             <Link href="/" className="inline-flex items-center gap-3 group">
               <Image
                 src="/logo.svg"
-                alt="KSCOLD Logo"
+                alt=""
                 width={28}
                 height={28}
-                className="group-hover:scale-110 transition-transform duration-500 grayscale opacity-80 group-hover:grayscale-0 group-hover:opacity-100 will-change-transform"
+                className="opacity-90 group-hover:opacity-100"
               />
-              <span className="text-2xl font-sans font-black tracking-tighter text-surface-900 group-hover:text-surface-600 transition-colors">
+              <span className="text-2xl font-sans font-bold text-surface-900 group-underline underline-offset-2 hover:text-surface-900">
                 KSCOLD
               </span>
             </Link>
-            <p className="mt-1 text-xs font-mono text-surface-500 tracking-wider uppercase">
-              by Colding
-            </p>
-            <p className="mt-4 text-sm text-surface-500 font-light leading-relaxed max-w-sm text-balance">
+            <p className="mt-1 text-xs text-surface-600">by Colding</p>
+            <p className="mt-4 text-sm text-surface-700 leading-relaxed max-w-sm text-balance">
               지식을 기록하고, 기록을 연결하고,
               <br />
               <span className="text-surface-700 font-medium">연결을 공유합니다.</span>
             </p>
-            <p className="mt-3 text-xs text-surface-500 font-light leading-relaxed max-w-sm">
+            <p className="mt-3 text-sm text-surface-600 leading-relaxed max-w-sm">
               AI Agent·백엔드·프론트엔드 개발자{' '}
-              <Link href="/info" className="text-surface-600 underline underline-offset-4 hover:text-surface-800">
+              <Link
+                href="/info"
+                className="text-surface-600 underline underline-offset-4 hover:text-surface-800"
+              >
                 김승찬
               </Link>
               이 운영하는 기술 블로그입니다.
@@ -59,15 +60,13 @@ export function Footer() {
 
           {/* 네비게이션 */}
           <div>
-            <h2 className="font-mono text-xs font-bold text-surface-500 uppercase tracking-[0.2em] mb-6">
-              Navigation
-            </h2>
-            <ul className="space-y-3">
+            <h2 className="mb-2 text-sm font-semibold text-surface-900">둘러보기</h2>
+            <ul className="space-y-0">
               {links.quick.map(link => (
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className="text-sm text-surface-500 hover:text-surface-900 transition-colors duration-300"
+                    className="inline-flex min-h-11 items-center text-sm text-surface-600 hover:text-surface-950 hover:underline active:text-sky-800"
                   >
                     {link.label}
                   </Link>
@@ -78,17 +77,15 @@ export function Footer() {
 
           {/* 연결 정보 */}
           <div>
-            <h2 className="font-mono text-xs font-bold text-surface-500 uppercase tracking-[0.2em] mb-6">
-              Connect
-            </h2>
-            <ul className="space-y-3">
+            <h2 className="mb-2 text-sm font-semibold text-surface-900">연락처</h2>
+            <ul className="space-y-0">
               {links.social.map(link => (
                 <li key={link.href}>
                   <a
                     href={link.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-sm text-surface-500 hover:text-surface-900 transition-colors duration-300"
+                    className="inline-flex min-h-11 items-center text-sm text-surface-600 hover:text-surface-950 hover:underline active:text-sky-800"
                   >
                     {link.label}
                   </a>
@@ -99,30 +96,55 @@ export function Footer() {
         </div>
 
         {/* 사업자 정보 */}
-        <div className="mt-12 pt-8 border-t border-surface-100">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-[11px] text-surface-500 leading-relaxed">
+        <div className="mt-6 pt-6 border-t border-surface-100">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs text-surface-600 wrap-anywhere leading-relaxed">
             <div className="space-y-1">
-              <p><span className="text-surface-500 font-medium">상호</span> 콜딩(Colding)</p>
-              <p><span className="text-surface-500 font-medium">대표</span> 김승찬</p>
-              <p><span className="text-surface-500 font-medium">사업자등록번호</span> 457-49-00942</p>
+              <p>
+                <span className="text-surface-700 font-medium">상호</span> 콜딩(Colding)
+              </p>
+              <p>
+                <span className="text-surface-700 font-medium">대표</span> 김승찬
+              </p>
+              <p>
+                <span className="text-surface-700 font-medium">사업자등록번호</span> 457-49-00942
+              </p>
             </div>
             <div className="space-y-1">
-              <p><span className="text-surface-500 font-medium">주소</span> 경기도 김포시 김포한강9로75번길 66, 5층 (구래동, 국제프라자)</p>
-              <p><span className="text-surface-500 font-medium">개발자</span> <a href="mailto:developerkscold@gmail.com" className="hover:text-surface-600 transition-colors">developerkscold@gmail.com</a></p>
-              <p><span className="text-surface-500 font-medium">사업자</span> <a href="mailto:coldingcontact@gmail.com" className="hover:text-surface-600 transition-colors">coldingcontact@gmail.com</a></p>
+              <p>
+                <span className="text-surface-700 font-medium">주소</span> 경기도 김포시
+                김포한강9로75번길 66, 5층 (구래동, 국제프라자)
+              </p>
+              <p>
+                <span className="text-surface-700 font-medium">개발자</span>{' '}
+                <a
+                  href="mailto:developerkscold@gmail.com"
+                  className="hover:text-surface-600 transition-colors"
+                >
+                  developerkscold@gmail.com
+                </a>
+              </p>
+              <p>
+                <span className="text-surface-700 font-medium">사업자</span>{' '}
+                <a
+                  href="mailto:coldingcontact@gmail.com"
+                  className="hover:text-surface-600 transition-colors"
+                >
+                  coldingcontact@gmail.com
+                </a>
+              </p>
             </div>
           </div>
         </div>
 
         {/* 하단 줄 */}
         <div className="mt-8 pt-6 border-t border-surface-100 flex flex-col md:flex-row justify-between items-center gap-4">
-          <div className="flex items-center gap-4">
-            <p className="text-xs text-surface-500 font-mono tracking-wider">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <p className="text-xs text-surface-600">
               &copy; {currentYear} Colding. All rights reserved.
             </p>
             <Link
               href="/privacy"
-              className="text-xs text-surface-500 hover:text-surface-900 font-medium transition-colors"
+              className="inline-flex min-h-11 items-center text-sm text-surface-700 hover:text-surface-900 font-medium transition-colors"
             >
               개인정보 처리방침
             </Link>

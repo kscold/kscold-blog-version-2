@@ -10,32 +10,36 @@ export function useEditorProps(
   editorRef: RefObject<Editor | null>,
   uploadImage: UploadImage
 ) {
-  return useMemo(() => ({
-    attributes: {
-      class: editorSurfaceClassName,
-      style: `min-height: ${minHeight}`,
-    },
-    handlePaste(view: unknown, event: ClipboardEvent) {
-      const files = event.clipboardData?.files;
-      if (!files?.length) return false;
+  return useMemo(
+    () => ({
+      attributes: {
+        'aria-label': '본문',
+        class: editorSurfaceClassName,
+        style: `min-height: ${minHeight}`,
+      },
+      handlePaste(view: unknown, event: ClipboardEvent) {
+        const files = event.clipboardData?.files;
+        if (!files?.length) return false;
 
-      const imageFiles = Array.from(files).filter(file => file.type.startsWith('image/'));
-      if (!imageFiles.length) return false;
+        const imageFiles = Array.from(files).filter(file => file.type.startsWith('image/'));
+        if (!imageFiles.length) return false;
 
-      event.preventDefault();
-      void insertImageFiles(editorRef.current, imageFiles, uploadImage);
-      return true;
-    },
-    handleDrop(view: unknown, event: DragEvent) {
-      const files = event.dataTransfer?.files;
-      if (!files?.length) return false;
+        event.preventDefault();
+        void insertImageFiles(editorRef.current, imageFiles, uploadImage);
+        return true;
+      },
+      handleDrop(view: unknown, event: DragEvent) {
+        const files = event.dataTransfer?.files;
+        if (!files?.length) return false;
 
-      const imageFiles = Array.from(files).filter(file => file.type.startsWith('image/'));
-      if (!imageFiles.length) return false;
+        const imageFiles = Array.from(files).filter(file => file.type.startsWith('image/'));
+        if (!imageFiles.length) return false;
 
-      event.preventDefault();
-      void insertImageFiles(editorRef.current, imageFiles, uploadImage);
-      return true;
-    },
-  }), [minHeight, editorRef, uploadImage]);
+        event.preventDefault();
+        void insertImageFiles(editorRef.current, imageFiles, uploadImage);
+        return true;
+      },
+    }),
+    [minHeight, editorRef, uploadImage]
+  );
 }

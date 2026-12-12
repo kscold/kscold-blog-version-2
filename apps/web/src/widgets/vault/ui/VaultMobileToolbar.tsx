@@ -52,7 +52,7 @@ export function VaultMobileToolbar({
       <button
         type="button"
         onClick={onOpenChat}
-        aria-label="AI로 Vault Agent에게 묻기"
+        aria-label="AI Agent에게 Vault 질문하기"
         className="flex h-10 shrink-0 items-center justify-center rounded-xl bg-surface-900 px-3 text-white shadow-xs transition active:scale-95 dark:bg-white dark:text-surface-900"
       >
         <svg

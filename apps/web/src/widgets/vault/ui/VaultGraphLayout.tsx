@@ -39,7 +39,6 @@ export function VaultGraphLayout() {
     setActiveFolderId(null);
   }
 
-
   useEffect(() => {
     const onMouseMove = (e: MouseEvent) => {
       if (!isResizingRef.current) return;
@@ -162,7 +161,7 @@ export function VaultGraphLayout() {
               <p className="text-sm font-semibold text-surface-700 dark:text-surface-200">
                 표시할 노트가 없습니다.
               </p>
-              <p className="mt-2 text-center text-xs leading-5 text-surface-400">
+              <p className="mt-2 text-center text-sm leading-5 text-surface-600 dark:text-surface-300">
                 상위 폴더에서 다른 Vault 노트를 선택해 주세요.
               </p>
             </div>

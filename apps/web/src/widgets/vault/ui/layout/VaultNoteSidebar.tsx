@@ -40,14 +40,14 @@ export function VaultNoteSidebar({
       <div className="flex-1 space-y-6 p-5 pb-[calc(env(safe-area-inset-bottom,0px)+1.5rem)] lg:p-6 lg:pb-6">
         <div>
           <div className="mb-5 flex items-center justify-between">
-            <h2 className="text-[10px] font-black text-surface-400 tracking-[0.25em] uppercase">
+            <h2 className="text-sm font-semibold text-surface-700 dark:text-surface-200">
               Vault 목록
             </h2>
             <button
               type="button"
               onClick={onClose}
               aria-label="목록 닫기"
-              className="lg:hidden flex h-9 w-9 items-center justify-center rounded-xl text-surface-400 transition hover:bg-surface-100 hover:text-surface-900 dark:hover:bg-surface-800 dark:hover:text-white"
+              className="lg:hidden flex size-11 items-center justify-center rounded-lg text-surface-600 dark:text-surface-300 transition hover:bg-surface-100 hover:text-surface-900 dark:hover:bg-surface-800 dark:hover:text-white"
             >
               <svg
                 className="h-5 w-5"
