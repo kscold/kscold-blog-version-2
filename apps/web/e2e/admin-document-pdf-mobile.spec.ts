@@ -18,25 +18,31 @@ for (const width of [390, 440]) {
       await expect(page.locator(`[data-testid="pdf-viewer-${control}"]`)).toBeVisible();
     }
     await expect(page.locator('[data-testid="pdf-viewer-page-input"]')).toBeVisible();
-    await expect.poll(() => page.evaluate(() =>
-      document.documentElement.scrollWidth <= window.innerWidth
-    )).toBe(true);
+    await expect
+      .poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth))
+      .toBe(true);
     await page.locator('[data-testid="pdf-viewer-next"]').click();
     await expect(page.locator('[data-testid="pdf-viewer-page-input"]')).toHaveValue('2');
     await page.locator('[data-testid="pdf-viewer-zoom-in"]').click();
-    await expect.poll(() => page.evaluate(() =>
-      document.documentElement.scrollWidth <= window.innerWidth
-    )).toBe(true);
+    await expect
+      .poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth))
+      .toBe(true);
     await page.locator('[data-testid="pdf-viewer-fit"]').click();
     await page.locator('[data-testid="pdf-viewer-rotate"]').click();
-    await expect(page.locator('[data-testid="pdf-viewer-scroll"]')).toHaveAttribute('data-rotation', '90');
-    await expect.poll(() => page.evaluate(() =>
-      document.documentElement.scrollWidth <= window.innerWidth
-    )).toBe(true);
+    await expect(page.locator('[data-testid="pdf-viewer-scroll"]')).toHaveAttribute(
+      'data-rotation',
+      '90'
+    );
+    await expect
+      .poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth))
+      .toBe(true);
   });
 }
 
-test('모바일 두 손가락 확대는 페이지 안에서 적용하고 화면 맞춤으로 돌아간다', async ({ page }) => {
+test('모바일 두 손가락 확대는 페이지 안에서 적용하고 화면 맞춤으로 돌아간다', async ({
+  page,
+  browserName,
+}) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await mockShellApis(page);
   await seedAdminSession(page);
@@ -45,23 +51,39 @@ test('모바일 두 손가락 확대는 페이지 안에서 적용하고 화면 
   await expect(page.locator('[data-testid="pdf-page-1"] canvas')).toBeVisible();
   const scroll = page.locator('[data-testid="pdf-viewer-scroll"]');
   await expect(scroll).toHaveAttribute('data-scale', '1');
-  await scroll.evaluate(container => {
-    const touch = (identifier: number, clientX: number) => new Touch({
-      identifier, target: container, clientX, clientY: 200,
-    });
-    const start = [touch(1, 100), touch(2, 200)];
-    const expanded = [touch(1, 75), touch(2, 225)];
-    container.dispatchEvent(new TouchEvent('touchstart', { touches: start, bubbles: true }));
-    container.dispatchEvent(new TouchEvent('touchmove', {
-      touches: expanded, bubbles: true, cancelable: true,
-    }));
-    container.dispatchEvent(new TouchEvent('touchend', { touches: [], bubbles: true }));
-  });
+  const prevented = await scroll.evaluate((container, webkit) => {
+    const dispatch = (type: string, points: number[]) => {
+      const touches = points.map((clientX, index) => ({
+        identifier: index + 1,
+        target: container,
+        clientX,
+        clientY: 200,
+      }));
+      const options = { bubbles: true, cancelable: type === 'touchmove' };
+      // 데스크톱 WebKit에서는 Touch 생성자를 사용할 수 없다.
+      if (webkit) {
+        const event = new Event(type, options);
+        Object.defineProperty(event, 'touches', { value: touches });
+        return container.dispatchEvent(event);
+      }
+      return container.dispatchEvent(
+        new TouchEvent(type, {
+          ...options,
+          touches: touches.map(point => new Touch(point)),
+        })
+      );
+    };
+    dispatch('touchstart', [100, 200]);
+    const blocked = !dispatch('touchmove', [75, 225]);
+    dispatch('touchend', []);
+    return blocked;
+  }, browserName === 'webkit');
+  expect(prevented).toBe(true);
   await expect(scroll).toHaveAttribute('data-scale', '1.5');
   await expect(page.locator('[data-testid="pdf-page-1"] canvas')).toBeVisible();
-  await expect.poll(() => page.evaluate(() =>
-    document.documentElement.scrollWidth <= window.innerWidth
-  )).toBe(true);
+  await expect
+    .poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth))
+    .toBe(true);
   await page.locator('[data-testid="pdf-viewer-fit"]').click();
   await expect(scroll).toHaveAttribute('data-scale', '1');
 });
