@@ -23,6 +23,17 @@ class VaultSearchMixin:
         else:
             selected_types = options.content_types or intent.content_types
         options = replace(options, content_types=selected_types)
+        if intent.article_title:
+            if options.active_folder_name or options.limit < 1:
+                return []
+            # 관리자가 공개 화면에서 질문해도 같은 제목의 초안이나 보관 글을 섞지 않는다.
+            matches = list(self.posts.find({"$and": [
+                self._post_access_filter(options.scope),
+                {"status": "PUBLISHED", "title": intent.article_title},
+            ]}).limit(2))
+            if len(matches) != 1:
+                return []
+            return [SearchHit(note=self._to_post(matches[0]), score=1.0)]
         folder_ids = self.resolve_folder_scope(options.active_folder_name)
         if intent.recent or (intent.content_types and not intent.topic):
             if selected_types == frozenset({"profile"}) and not intent.recent:

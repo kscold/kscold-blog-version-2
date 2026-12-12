@@ -39,9 +39,19 @@ class QueryIntent:
     content_types: frozenset[str]
     recent: bool
     topic: str
+    article_title: str | None = None
 
 
 def query_intent(question: str) -> QueryIntent:
+    # 글 상세 버튼이 작성한 질문에서 제목 속 '최근', '피드' 등은 검색 조건이 아니다.
+    article = re.fullmatch(
+        r"(?:이전 질문의 주제: )?블로그 글 「([^\r\n]{1,180})」의 핵심 내용을 요약해줘\."
+        r"(?:\n현재 질문: .+)?",
+        question.strip(),
+        re.DOTALL,
+    )
+    if article and (title := article.group(1).strip()):
+        return QueryIntent(frozenset({"blog"}), False, title, article_title=title)
     recent = bool(re.search(_RECENT, question, re.I))
     content_types = {
         kind for kind, pattern in _SOURCES.items() if re.search(pattern, question, re.I)
@@ -72,6 +82,8 @@ def recent_fallback_notice(context: list[SearchHit]) -> str:
 def missing_records_answer(question: str) -> str:
     names = {"feed": "피드", "blog": "블로그 글", "vault": "Vault 노트", "profile": "소개"}
     intent = query_intent(question)
+    if intent.article_title:
+        return "이 제목으로 읽을 수 있는 글이 없거나 같은 제목의 글이 여러 개예요. 글에서 궁금한 내용을 키워드로 알려주세요."
     requested = "·".join(names[kind] for kind in sorted(intent.content_types)) or "기록"
     particle = "을" if (ord(requested[-1]) - ord('가')) % 28 else "를"
     return f"현재 열람 범위에서 질문에 맞는 {requested}{particle} 찾지 못했습니다. 기록이 없거나 열람할 수 없는 경우에는 내용을 확인할 수 없습니다."
