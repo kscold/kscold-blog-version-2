@@ -1,5 +1,6 @@
 'use client';
 
+import { VaultSidebarFrame } from '@/widgets/vault/ui/VaultSidebarFrame';
 import { VaultFolderTree } from '@/widgets/vault/ui/VaultFolderTree';
 import { VaultFolder } from '@/shared/model/types/vault';
 
@@ -11,10 +12,8 @@ interface VaultNoteSidebarProps {
   isFoldersLoading: boolean;
   isMobileOpen: boolean;
   isTouchDevice: boolean;
-  sidebarWidth: number;
   onFolderSelect: (folderId: string | null) => void;
   onClose: () => void;
-  onResizeStart: (event: React.MouseEvent) => void;
 }
 
 export function VaultNoteSidebar({
@@ -27,15 +26,14 @@ export function VaultNoteSidebar({
   isTouchDevice,
   onFolderSelect,
   onClose,
-  onResizeStart,
-  sidebarWidth,
 }: VaultNoteSidebarProps) {
   const shouldRenderFolderTree = isDesktop || isMobileOpen;
 
   return (
-    <aside
-      className={`fixed bottom-0 left-0 top-0 z-50 h-full w-[min(86vw,340px)] shrink-0 transform overflow-y-auto rounded-r-[28px] border-r transition-transform duration-300 lg:relative lg:inset-auto lg:z-10 lg:h-full lg:w-80 lg:translate-x-0 lg:rounded-3xl ${isMobileOpen ? 'translate-x-0' : '-translate-x-full'} ${isTouchDevice ? 'border-surface-200 bg-white shadow-xl dark:border-surface-800 dark:bg-surface-900' : 'border-surface-200/50 bg-white/95 shadow-2xl backdrop-blur-3xl dark:border-surface-800 dark:bg-surface-900/95 lg:shadow-xs'} custom-scrollbar flex flex-col`}
-      style={isDesktop ? { width: `${sidebarWidth}px` } : undefined}
+    <VaultSidebarFrame
+      isDesktop={isDesktop}
+      isMobileOpen={isMobileOpen}
+      isTouchDevice={isTouchDevice}
     >
       <div className="flex-1 space-y-6 p-5 pb-[calc(env(safe-area-inset-bottom,0px)+1.5rem)] lg:p-6 lg:pb-6">
         <div>
@@ -76,11 +74,6 @@ export function VaultNoteSidebar({
             ))}
         </div>
       </div>
-
-      <div
-        className="hidden lg:block absolute top-0 right-0 w-1.5 h-full cursor-col-resize hover:bg-surface-300/50 dark:hover:bg-surface-600/50 transition-colors rounded-r-3xl"
-        onMouseDown={onResizeStart}
-      />
-    </aside>
+    </VaultSidebarFrame>
   );
 }

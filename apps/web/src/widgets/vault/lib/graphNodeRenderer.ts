@@ -1,4 +1,5 @@
 import type { RenderNodeOptions, NodeRuntime } from './graphForceTypes';
+import { outsideNodeBounds } from './graphViewport';
 import { renderGraphLabel } from './graphForceLabels';
 import { getNodeRadius, isDarkGraphTheme } from './graphForceUtils';
 import { renderDetailedNode, renderReducedNode } from './graphNodeVariants';
@@ -22,10 +23,13 @@ export function renderNode(
       reducedEffects = false,
     } = options;
     const isFolder = Boolean(node.isFolder);
-    const focused = activeNodeSlug === node.slug || hoverNodeId === node.id;
+    const focused =
+      Boolean(activeNodeSlug && activeNodeSlug === node.slug) || hoverNodeId === node.id;
+    const radius = getNodeRadius(node);
+    const { viewport, sprites } = options;
+    if (viewport && outsideNodeBounds(viewport, node.x, node.y, radius, focused)) return;
     const isDark = isDarkGraphTheme(theme);
     const nodeColor = folderColorMap[node.folderId ?? ''] || '#6E93C4';
-    const radius = getNodeRadius(node);
 
     // 호버 포커스 모드: 호버 노드와 직접 연결되지 않은 노드는 흐린 원 하나로
     // 가라앉혀, 연결 관계만 또렷하게 떠오르도록 한다 (Obsidian 그래프 인터랙션).
@@ -52,7 +56,12 @@ export function renderNode(
 
     if (reducedEffects) {
       renderReducedNode(node, ctx, globalScale, focused, isFolder, nodeColor, radius);
-    } else {
+    } else if (
+      isFolder ||
+      focused ||
+      !viewport ||
+      !sprites?.draw(ctx, viewport, node.x, node.y, radius, nodeColor, isDark)
+    ) {
       renderDetailedNode(node, ctx, globalScale, focused, isFolder, isDark, nodeColor, radius);
     }
 

@@ -28,12 +28,10 @@ export function VaultNoteLayout({
   const {
     activeFolderId,
     handleFolderSelect,
-    handleResizeStart,
     isDesktop,
     isMobileOpen,
     setActiveFolderId,
     setIsMobileOpen,
-    sidebarWidth,
     slug,
   } = useVaultNoteLayout(initialSlug);
   const {
@@ -44,6 +42,7 @@ export function VaultNoteLayout({
     isFoldersLoading,
     isError,
     localGraph,
+    retryGraph,
     colorMap,
     titleSlugMap,
   } = useVaultNoteData(slug, { initialNote, initialTitleSlugMap, shouldLoadGraph });
@@ -62,8 +61,8 @@ export function VaultNoteLayout({
     return (
       <div className="flex-1 flex items-center justify-center">
         <div className="text-center space-y-4">
-          <h1 className="text-4xl font-black text-surface-300">404</h1>
-          <p className="text-surface-500">Memory not found in the neural network.</p>
+          <h1 className="text-xl font-bold text-surface-700 dark:text-surface-200">Vault</h1>
+          <p className="text-surface-500">노트를 불러오지 못했어요.</p>
         </div>
       </div>
     );
@@ -88,8 +87,6 @@ export function VaultNoteLayout({
         activeNoteSlug={note?.slug}
         onFolderSelect={handleFolderSelect}
         onClose={() => setIsMobileOpen(false)}
-        onResizeStart={handleResizeStart}
-        sidebarWidth={sidebarWidth}
       />
       <VaultNoteMainPanel
         backlinks={backlinks}
@@ -97,6 +94,7 @@ export function VaultNoteLayout({
         isNoteLoading={isNoteLoading}
         isTouchDevice={useSolidSurface}
         localGraph={localGraph}
+        retryGraph={retryGraph}
         note={note}
         onOpenFolders={() => setIsMobileOpen(true)}
         onFolderClick={setActiveFolderId}

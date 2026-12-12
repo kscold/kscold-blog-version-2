@@ -1,9 +1,12 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { VaultGraphError } from './graph/VaultGraphError';
+import { ArrowLeft } from 'lucide-react';
+import { useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useUiStore } from '@/shared/model/uiStore';
 import { usePerformanceMode } from '@/shared/model/usePerformanceMode';
+import { graphCounts } from '../lib/graphCounts';
 import { ClientVaultGraph } from './ClientVaultGraph';
 import { VaultGraphSidebar } from './VaultGraphSidebar';
 import { VaultMobileListButton } from './VaultMobileListButton';
@@ -11,10 +14,6 @@ import { VaultMobileToolbar } from './VaultMobileToolbar';
 import { useVaultGraphData } from '@/features/vault';
 import { findFolderById } from '@/entities/vault';
 import { GraphPanelSkeleton } from '@/shared/ui/RouteSkeletons';
-
-const MIN_SIDEBAR_WIDTH = 200;
-const MAX_SIDEBAR_WIDTH = 560;
-const DEFAULT_SIDEBAR_WIDTH = 320;
 
 export function VaultGraphLayout() {
   const { theme } = useUiStore();
@@ -25,52 +24,17 @@ export function VaultGraphLayout() {
   const [activeFolderId, setActiveFolderId] = useState<string | null>(initialFolder);
   const [hoverFolderId, setHoverFolderId] = useState<string | null>(null);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
-  const [sidebarWidth, setSidebarWidth] = useState(DEFAULT_SIDEBAR_WIDTH);
-
-  const isResizingRef = useRef(false);
-  const startXRef = useRef(0);
-  const startWidthRef = useRef(DEFAULT_SIDEBAR_WIDTH);
-
-  const { folders, isFoldersLoading, isGraphLoading, filteredGraph, colorMap } =
+  const { folders, isFoldersLoading, isGraphLoading, retryGraph, filteredGraph, colorMap } =
     useVaultGraphData(activeFolderId);
+  const meta = useMemo(
+    () => (filteredGraph?.nodes.length ? graphCounts(filteredGraph) : undefined),
+    [filteredGraph]
+  );
   const activeFolder = activeFolderId ? findFolderById(folders, activeFolderId) : null;
 
-  if (!isFoldersLoading && activeFolderId && !activeFolder) {
+  if (!retryGraph && !isFoldersLoading && activeFolderId && !activeFolder) {
     setActiveFolderId(null);
   }
-
-  useEffect(() => {
-    const onMouseMove = (e: MouseEvent) => {
-      if (!isResizingRef.current) return;
-      const delta = e.clientX - startXRef.current;
-      const newWidth = Math.min(
-        MAX_SIDEBAR_WIDTH,
-        Math.max(MIN_SIDEBAR_WIDTH, startWidthRef.current + delta)
-      );
-      setSidebarWidth(newWidth);
-    };
-
-    const onMouseUp = () => {
-      isResizingRef.current = false;
-      document.body.style.cursor = '';
-      document.body.style.userSelect = '';
-    };
-
-    document.addEventListener('mousemove', onMouseMove);
-    document.addEventListener('mouseup', onMouseUp);
-    return () => {
-      document.removeEventListener('mousemove', onMouseMove);
-      document.removeEventListener('mouseup', onMouseUp);
-    };
-  }, []);
-
-  const handleResizeStart = (e: React.MouseEvent) => {
-    isResizingRef.current = true;
-    startXRef.current = e.clientX;
-    startWidthRef.current = sidebarWidth;
-    document.body.style.cursor = 'col-resize';
-    document.body.style.userSelect = 'none';
-  };
 
   return (
     <div className="absolute inset-0 flex overflow-hidden bg-transparent lg:p-4 lg:gap-4">
@@ -85,7 +49,6 @@ export function VaultGraphLayout() {
         isMobileOpen={isMobileOpen}
         isDesktop={isDesktop}
         isTouchDevice={useSolidSurface}
-        sidebarWidth={sidebarWidth}
         folders={folders}
         isFoldersLoading={isFoldersLoading}
         activeFolderId={activeFolderId}
@@ -97,13 +60,12 @@ export function VaultGraphLayout() {
         }}
         onFolderHover={isTouchDevice ? undefined : setHoverFolderId}
         onClose={() => setIsMobileOpen(false)}
-        onResizeStart={handleResizeStart}
       />
 
-      <main className="flex-1 relative w-full h-full min-w-0 flex flex-col">
+      <div className="flex-1 relative w-full h-full min-w-0 flex flex-col">
         <VaultMobileToolbar
           label={activeFolderId ? (activeFolder?.name ?? '폴더') : '전체 Vault'}
-          meta={`${filteredGraph?.nodes.length ?? 0}개 노트 · ${filteredGraph?.links.length ?? 0}개 연결`}
+          meta={meta}
           showFolderButton={false}
           onOpenFolders={() => setIsMobileOpen(true)}
         />
@@ -116,19 +78,7 @@ export function VaultGraphLayout() {
               }}
               className={`px-4 py-2 rounded-full border text-surface-600 dark:text-surface-300 hover:text-surface-900 dark:hover:text-white text-sm font-bold flex items-center gap-2 shadow-xs transition-all ${useSolidSurface ? 'bg-white dark:bg-surface-900 border-surface-200 dark:border-surface-800' : 'bg-surface-50/80 dark:bg-surface-900/80 border-surface-200 dark:border-surface-800 backdrop-blur-xl hover:scale-105'}`}
             >
-              <svg
-                className="w-4 h-4"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                strokeWidth="2"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M10 19l-7-7m0 0l7-7m-7 7h18"
-                />
-              </svg>
+              <ArrowLeft size={16} aria-hidden />
               <span>상위 폴더로</span>
             </button>
           </div>
@@ -137,6 +87,8 @@ export function VaultGraphLayout() {
         <div className="relative min-h-0 flex-1">
           {isGraphLoading || isFoldersLoading ? (
             <GraphPanelSkeleton />
+          ) : retryGraph ? (
+            <VaultGraphError onRetry={retryGraph} />
           ) : filteredGraph && filteredGraph.nodes.length > 0 ? (
             <div
               className={`w-full h-full flex flex-col overflow-hidden lg:rounded-3xl border-0 lg:border ${useSolidSurface ? 'bg-white dark:bg-surface-950 lg:shadow-xs border-surface-200 dark:border-surface-800' : 'bg-white/40 dark:bg-surface-950/40 backdrop-blur-md lg:shadow-xs border-surface-200/50 dark:border-surface-800/50'}`}
@@ -162,7 +114,7 @@ export function VaultGraphLayout() {
             </div>
           )}
         </div>
-      </main>
+      </div>
       <VaultMobileListButton onClick={() => setIsMobileOpen(true)} />
     </div>
   );

@@ -1,13 +1,18 @@
 'use client';
 
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import ForceGraph2D, { NodeObject } from 'react-force-graph-2d';
 import { GraphNode, GraphData, GraphLink } from '@/shared/model/types/vault';
+import { graphCounts } from '../lib/graphCounts';
 import { resolveLinkParticleColor } from '../lib/graphLinkRenderer';
 import { VaultGraphBackdrop } from './graph/VaultGraphBackdrop';
 import { VaultGraphRipples } from './graph/VaultGraphRipples';
 import { VaultGraphStatsHud } from './graph/VaultGraphStatsHud';
 import { VaultGraphZoomControls } from './graph/VaultGraphZoomControls';
 import { useVaultForceGraph } from '../model/useVaultForceGraph';
+
+// 링크는 클릭 대상이 아니다. 히트 테스트 캔버스에는 노드만 그린다.
+const skipLinkHitArea = () => undefined;
 
 interface VaultGraphViewProps {
   graphData: GraphData;
@@ -23,16 +28,45 @@ interface VaultGraphViewProps {
 export function VaultGraphView(props: VaultGraphViewProps) {
   const { containerRef, fgRef, ...g } = useVaultForceGraph(props);
 
+  const counts = useMemo(() => graphCounts(props.graphData), [props.graphData]);
+  const host = useRef<HTMLDivElement | null>(null);
+  const attach = useCallback(
+    (element: HTMLDivElement | null) => {
+      host.current = element;
+      if (element) containerRef(element);
+    },
+    [containerRef]
+  );
+
+  useEffect(() => {
+    const element = host.current;
+    const graph = fgRef.current;
+    if (!element || !graph || !('IntersectionObserver' in window)) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry?.isIntersecting) graph.resumeAnimation();
+      else graph.pauseAnimation();
+    });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [fgRef]);
+
   return (
     <div
-      ref={containerRef}
+      ref={attach}
       data-vault-graph
+      onWheelCapture={g.keepUserView}
+      onPointerMoveCapture={event => {
+        if (event.buttons || event.pointerType === 'touch') g.keepUserView();
+      }}
       onMouseEnter={g.handleGraphMouseEnter}
       onMouseLeave={g.handleGraphMouseLeave}
       onMouseMove={g.supportsHover ? g.handleParallaxMouse : undefined}
       className={`w-full h-full relative overflow-hidden rounded-xl gallery-card select-none touch-none transition-[opacity,transform] duration-700 ease-out ${g.entered ? 'opacity-100 scale-100' : 'opacity-0 scale-[0.985]'}`}
     >
-      <VaultGraphBackdrop reducedGraphEffects={g.reducedGraphEffects} isGraphHovered={g.isGraphHovered} />
+      <VaultGraphBackdrop
+        reducedGraphEffects={g.reducedGraphEffects}
+        isGraphHovered={g.isGraphHovered}
+      />
 
       <ForceGraph2D
         ref={fgRef}
@@ -40,7 +74,9 @@ export function VaultGraphView(props: VaultGraphViewProps) {
         width={g.width > 0 ? g.width : 100}
         height={g.height > 0 ? g.height : 100}
         nodeLabel={() => ''}
-        nodeColor={(node: NodeObject) => g.folderColorMap[(node as unknown as GraphNode).folderId ?? ''] || '#6E93C4'}
+        nodeColor={(node: NodeObject) =>
+          g.folderColorMap[(node as unknown as GraphNode).folderId ?? ''] || '#6E93C4'
+        }
         nodeRelSize={4}
         linkWidth={() => 0}
         linkColor={() => 'transparent'}
@@ -53,6 +89,7 @@ export function VaultGraphView(props: VaultGraphViewProps) {
           resolveLinkParticleColor(link, g.gData.nodes, g.folderColorMap)
         }
         linkCanvasObjectMode={() => 'replace'}
+        linkPointerAreaPaint={skipLinkHitArea}
         linkCanvasObject={g.linkCanvasObject}
         onNodeClick={g.handleNodeClick}
         onNodeDrag={g.handleNodeDrag}
@@ -68,7 +105,7 @@ export function VaultGraphView(props: VaultGraphViewProps) {
         nodePointerAreaPaint={g.renderNodeHitArea}
         onNodeHover={node => {
           g.setHoverNode((node as GraphNode) || null);
-          const el = document.querySelector<HTMLCanvasElement>('[data-vault-graph] canvas');
+          const el = host.current?.querySelector('canvas');
           if (el) el.style.cursor = node ? 'pointer' : 'default';
         }}
         onRenderFramePre={g.handleRenderStarfield}
@@ -79,11 +116,7 @@ export function VaultGraphView(props: VaultGraphViewProps) {
 
       <VaultGraphRipples ripples={g.ripples} />
 
-      <VaultGraphStatsHud
-        nodeCount={g.gData.nodes.length}
-        linkCount={g.gData.links.length}
-        zoomPct={g.zoomPct}
-      />
+      <VaultGraphStatsHud counts={counts} zoomPct={g.zoomPct} />
 
       <VaultGraphZoomControls
         onZoomIn={() => g.zoomBy(1.45)}

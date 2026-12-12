@@ -9,9 +9,19 @@ export * from './ui/VaultNoteContent';
 export * from './ui/BacklinkList';
 
 // FSD public API 보강
-export { useAllVaultNotes, useVaultBacklinks, useVaultFolders, useVaultGraph, useVaultNote, useVaultNoteById, useVaultNotes, useVaultStats, useVaultTitleIndex } from './api/useVault';
+export {
+  useAllVaultNotes,
+  useVaultBacklinks,
+  useVaultFolders,
+  useVaultGraph,
+  useVaultNote,
+  useVaultNoteById,
+  useVaultNotes,
+  useVaultStats,
+  useVaultTitleIndex,
+} from './api/useVault';
 export { useVaultComments } from './api/useVaultComments';
-export { buildFolderColorMap, getAggregatedGraph, getLocalGraph } from './lib/vault-utils';
+export { buildFolderColorMap, createVaultGraphSelector, getLocalGraph } from './lib/vault-utils';
 export { findCurrentVaultSlug } from './lib/vaultLegacySlug';
 export { findMergedVaultNoteTarget } from './lib/vaultMergedNotes';
 export {

@@ -1,6 +1,9 @@
+import { memo } from 'react';
 import { VaultNote } from '@/shared/model/types/vault';
 import { MarkdownContent } from '@/shared/ui/MarkdownContent';
 import { processVaultNoteContent } from '../lib/vaultWikiLinks';
+
+const NoteMarkdown = memo(MarkdownContent);
 
 interface VaultNoteContentProps {
   note: VaultNote;
@@ -8,7 +11,11 @@ interface VaultNoteContentProps {
   titleSlugMap?: Record<string, string>;
 }
 
-export function VaultNoteContent({ note, theme = 'light', titleSlugMap = {} }: VaultNoteContentProps) {
+export function VaultNoteContent({
+  note,
+  theme = 'light',
+  titleSlugMap = {},
+}: VaultNoteContentProps) {
   const parsedContent = processVaultNoteContent(note.content, titleSlugMap);
 
   const formattedDate =
@@ -21,16 +28,20 @@ export function VaultNoteContent({ note, theme = 'light', titleSlugMap = {} }: V
       : '';
 
   // Tailwind 다크모드 기준으로 실제 테마 계산
-  const isDark = theme === 'dark' || (theme === 'system' && typeof document !== 'undefined' && document.documentElement.classList.contains('dark'));
+  const isDark =
+    theme === 'dark' ||
+    (theme === 'system' &&
+      typeof document !== 'undefined' &&
+      document.documentElement.classList.contains('dark'));
   const actualTheme = isDark ? 'dark' : 'light';
 
   return (
     <article className="max-w-none">
-      <header className="mb-16 relative">
+      <header className="mb-12 relative pt-4 lg:pt-0 lg:mb-16">
         <div className="absolute -inset-x-6 -inset-y-6 z-0 bg-linear-to-b from-surface-100 dark:from-surface-900/50 to-transparent blur-2xl opacity-50 pointer-events-none rounded-[3rem]" />
 
-        <div className="relative z-10 flex flex-col gap-6">
-          <h1 className="text-4xl sm:text-5xl font-sans font-black tracking-tighter text-surface-900 dark:text-transparent dark:bg-clip-text dark:bg-linear-to-r dark:from-white dark:via-white dark:to-surface-400">
+        <div className="relative z-10 flex flex-col gap-4 lg:gap-6">
+          <h1 className="text-3xl leading-snug break-keep wrap-anywhere sm:text-4xl lg:text-5xl font-sans font-bold text-surface-900 dark:text-transparent dark:bg-clip-text dark:bg-linear-to-r dark:from-white dark:via-white dark:to-surface-400">
             {note.title}
           </h1>
 
@@ -56,7 +67,7 @@ export function VaultNoteContent({ note, theme = 'light', titleSlugMap = {} }: V
               {note.tags.map(tag => (
                 <span
                   key={tag}
-                  className="px-3 py-1 rounded-full bg-surface-100 dark:bg-accent-light/10 text-surface-600 dark:text-accent-light text-xs font-bold border border-surface-200 dark:border-accent-light/20 backdrop-blur-md transition-all cursor-default"
+                  className="max-w-full wrap-anywhere px-3 py-1 rounded-full bg-surface-100 dark:bg-accent-light/10 text-surface-600 dark:text-accent-light text-xs font-bold border border-surface-200 dark:border-accent-light/20 backdrop-blur-md transition-all cursor-default"
                 >
                   #{tag}
                 </span>
@@ -68,7 +79,7 @@ export function VaultNoteContent({ note, theme = 'light', titleSlugMap = {} }: V
       </header>
 
       <div className="mt-8 font-sans">
-        <MarkdownContent
+        <NoteMarkdown
           content={parsedContent}
           theme={actualTheme}
           prioritizeFirstImage

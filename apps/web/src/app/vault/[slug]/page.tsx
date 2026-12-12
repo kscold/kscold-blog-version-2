@@ -92,17 +92,14 @@ export async function generateMetadata({
   });
 }
 
-export default async function VaultNotePage({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}) {
+export default async function VaultNotePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const note = await requireVaultNote(slug);
 
-  const titleIndex = await getVaultTitleIndex();
   const referencedTitles = extractVaultWikiLinkTitles(note.content);
-  const initialTitleSlugMap = buildVaultTitleSlugMap(titleIndex, referencedTitles);
+  const initialTitleSlugMap = referencedTitles.size
+    ? buildVaultTitleSlugMap(await getVaultTitleIndex(), referencedTitles)
+    : {};
 
   const canonicalPath = `/vault/${note.slug}`;
   const jsonLd = {

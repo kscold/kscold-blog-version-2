@@ -65,9 +65,10 @@ export function useVaultGraph(enabled = true) {
   });
 }
 
-export function useVaultTitleIndex() {
+export function useVaultTitleIndex(enabled = true) {
   return useQuery({
     queryKey: ['vault', 'title-index'],
+    enabled,
     queryFn: () => apiClient.get<VaultNoteTitle[]>('/vault/notes/title-index'),
     staleTime: 1000 * 60 * 5,
   });

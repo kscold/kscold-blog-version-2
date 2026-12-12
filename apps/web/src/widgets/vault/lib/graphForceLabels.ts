@@ -1,5 +1,7 @@
 import type { LabelOptions, NodeRuntime } from './graphForceTypes';
 
+const labelWidths = new WeakMap<NodeRuntime, { text: string; font: string; width: number }>();
+
 export function renderGraphLabel(
   node: NodeRuntime,
   ctx: CanvasRenderingContext2D,
@@ -10,14 +12,21 @@ export function renderGraphLabel(
   const rawSize = isFolder ? 12 / globalScale : 10 / globalScale;
   const clampedSize = Math.min(Math.max(rawSize, 8), 14);
   const maxChars = focused ? 30 : isFolder ? 20 : 14;
-  const displayLabel =
-    label.length > maxChars ? `${label.slice(0, maxChars - 1)}…` : label;
+  const displayLabel = label.length > maxChars ? `${label.slice(0, maxChars - 1)}…` : label;
 
-  ctx.font = `${isFolder ? '700' : '500'} ${clampedSize}px "Inter", "SF Pro Display", sans-serif`;
+  const font = `${isFolder ? '700' : '500'} ${clampedSize}px "Inter", "SF Pro Display", sans-serif`;
+  ctx.font = font;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
 
-  const textWidth = ctx.measureText(displayLabel).width;
+  const prev = labelWidths.get(node);
+  const textWidth =
+    prev?.text === displayLabel && prev.font === font
+      ? prev.width
+      : ctx.measureText(displayLabel).width;
+  if (prev?.text !== displayLabel || prev.font !== font) {
+    labelWidths.set(node, { text: displayLabel, font, width: textWidth });
+  }
   const textHeight = clampedSize;
   const paddingX = 7 / globalScale;
   const paddingY = 3.5 / globalScale;
@@ -74,9 +83,6 @@ export function renderGraphLabel(
       : isFolder
         ? '#1e293b'
         : '#475569';
-  ctx.font = `${isFolder ? '700' : '500'} ${clampedSize}px "Inter", "SF Pro Display", sans-serif`;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
   ctx.fillText(displayLabel, node.x!, textY);
   ctx.restore();
 }

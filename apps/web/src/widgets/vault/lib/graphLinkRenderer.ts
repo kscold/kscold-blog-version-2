@@ -1,6 +1,9 @@
 import type { GraphLink, GraphNode } from '@/shared/model/types/vault';
 
+import { outsideLinkBounds, type GraphViewport } from './graphViewport';
+
 interface RenderGraphLinkOptions {
+  viewport?: GraphViewport;
   hoverNode: GraphNode | null;
   /** 사이드바에서 호버 중인 폴더 id — 무관한 링크는 dim */
   highlightFolderId?: string | null;
@@ -8,10 +11,30 @@ interface RenderGraphLinkOptions {
   reducedEffects?: boolean;
 }
 
+// 좌표 또는 색이 바뀔 때만 다시 만든다. 확대와 이동은 캔버스 변환만 바뀐다.
+const lineGradients = new WeakMap<
+  GraphLink,
+  {
+    x1: number;
+    y1: number;
+    x2: number;
+    y2: number;
+    start: string;
+    end: string;
+    paint: CanvasGradient;
+  }
+>();
+
 export function renderGraphLink(
   link: GraphLink,
   ctx: CanvasRenderingContext2D,
-  { hoverNode, highlightFolderId, folderColorMap, reducedEffects = false }: RenderGraphLinkOptions
+  {
+    viewport,
+    hoverNode,
+    highlightFolderId,
+    folderColorMap,
+    reducedEffects = false,
+  }: RenderGraphLinkOptions
 ) {
   const src = link.source;
   const tgt = link.target;
@@ -20,17 +43,24 @@ export function renderGraphLink(
   if (src.x == null || src.y == null || tgt.x == null || tgt.y == null) return;
   if (!isFinite(src.x) || !isFinite(src.y) || !isFinite(tgt.x) || !isFinite(tgt.y)) return;
 
+  const controlX = (src.x + tgt.x) / 2 - (tgt.y - src.y) * 0.18;
+  const controlY = (src.y + tgt.y) / 2 + (tgt.x - src.x) * 0.18;
+  if (viewport && outsideLinkBounds(viewport, src.x, src.y, tgt.x, tgt.y, controlX, controlY))
+    return;
+
   const srcNode = src as GraphNode;
   const tgtNode = tgt as GraphNode;
-  const isHovered = Boolean(hoverNode && (srcNode.id === hoverNode.id || tgtNode.id === hoverNode.id));
+  const isHovered = Boolean(
+    hoverNode && (srcNode.id === hoverNode.id || tgtNode.id === hoverNode.id)
+  );
   // 호버 포커스 모드: 호버 노드와 무관한 링크는 배경으로 가라앉힘
   // 폴더 하이라이트 모드: 해당 폴더와 무관한 링크도 동일하게 처리
   const touchesHighlightFolder = Boolean(
     highlightFolderId &&
-      (srcNode.folderId === highlightFolderId ||
-        tgtNode.folderId === highlightFolderId ||
-        String(srcNode.id) === highlightFolderId ||
-        String(tgtNode.id) === highlightFolderId)
+    (srcNode.folderId === highlightFolderId ||
+      tgtNode.folderId === highlightFolderId ||
+      String(srcNode.id) === highlightFolderId ||
+      String(tgtNode.id) === highlightFolderId)
   );
   const isDimmed =
     Boolean(hoverNode && !isHovered) || Boolean(highlightFolderId && !touchesHighlightFolder);
@@ -48,13 +78,6 @@ export function renderGraphLink(
     ctx.restore();
     return;
   }
-
-  const dx = tgt.x - src.x;
-  const dy = tgt.y - src.y;
-  const length = Math.sqrt(dx * dx + dy * dy) || 1;
-  const curve = length * 0.18;
-  const controlX = (src.x + tgt.x) / 2 - (dy / length) * curve;
-  const controlY = (src.y + tgt.y) / 2 + (dx / length) * curve;
 
   ctx.save();
 
@@ -88,14 +111,27 @@ export function renderGraphLink(
     ctx.lineWidth = 0.8;
     ctx.stroke();
   } else {
-    const gradient = ctx.createLinearGradient(src.x, src.y, tgt.x, tgt.y);
-    gradient.addColorStop(0, `${srcColor}55`);
-    gradient.addColorStop(0.5, `${srcColor}33`);
-    gradient.addColorStop(1, `${tgtColor}55`);
+    let line = lineGradients.get(link);
+    if (
+      !line ||
+      line.x1 !== src.x ||
+      line.y1 !== src.y ||
+      line.x2 !== tgt.x ||
+      line.y2 !== tgt.y ||
+      line.start !== srcColor ||
+      line.end !== tgtColor
+    ) {
+      const paint = ctx.createLinearGradient(src.x, src.y, tgt.x, tgt.y);
+      paint.addColorStop(0, `${srcColor}55`);
+      paint.addColorStop(0.5, `${srcColor}33`);
+      paint.addColorStop(1, `${tgtColor}55`);
+      line = { x1: src.x, y1: src.y, x2: tgt.x, y2: tgt.y, start: srcColor, end: tgtColor, paint };
+      lineGradients.set(link, line);
+    }
     ctx.beginPath();
     ctx.moveTo(src.x, src.y);
     ctx.quadraticCurveTo(controlX, controlY, tgt.x, tgt.y);
-    ctx.strokeStyle = gradient;
+    ctx.strokeStyle = line.paint;
     ctx.lineWidth = 1;
     ctx.stroke();
   }

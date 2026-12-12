@@ -1,33 +1,46 @@
 import { useMemo } from 'react';
-import { useVaultFolders, useVaultGraph as useVaultGraphQuery } from '@/entities/vault';
-import { buildFolderColorMap, filterPopulatedFolders, getAggregatedGraph } from '@/entities/vault';
+import {
+  useVaultFolders,
+  useVaultGraph as useVaultGraphQuery,
+  buildFolderColorMap,
+  filterPopulatedFolders,
+  createVaultGraphSelector,
+} from '@/entities/vault';
 
 export function useVaultGraphData(activeFolderId: string | null) {
-  const { data: folders, isLoading: isFoldersLoading } = useVaultFolders();
-  const { data: graphData, isLoading: isGraphLoading, isError: isGraphError, error: graphError } = useVaultGraphQuery();
+  const folderQuery = useVaultFolders();
+  const graphQuery = useVaultGraphQuery();
+  const folders = folderQuery.data;
+  const graphData = graphQuery.data;
+  const foldersFailed = folderQuery.isError && !folders;
+  const graphFailed = graphQuery.isError && !graphData;
 
-  const { filteredGraph, colorMap, visibleFolders } = useMemo(() => {
-    const fList = folders || [];
-    if (!graphData) {
-      return {
-        filteredGraph: null,
-        colorMap: buildFolderColorMap(fList),
-        visibleFolders: fList,
-      };
-    }
-
-    const populatedFolders = filterPopulatedFolders(fList, graphData.nodes);
-    const cMap = buildFolderColorMap(populatedFolders);
-    const aggregatedGraph = getAggregatedGraph(graphData, populatedFolders, activeFolderId);
-    return { filteredGraph: aggregatedGraph, colorMap: cMap, visibleFolders: populatedFolders };
-  }, [folders, graphData, activeFolderId]);
+  const { selectGraph, colorMap, visibleFolders } = useMemo(() => {
+    const visibleFolders = graphData
+      ? filterPopulatedFolders(folders ?? [], graphData.nodes)
+      : (folders ?? []);
+    return {
+      visibleFolders,
+      colorMap: buildFolderColorMap(visibleFolders),
+      selectGraph: graphData ? createVaultGraphSelector(graphData, visibleFolders) : null,
+    };
+  }, [folders, graphData]);
+  const filteredGraph = useMemo(
+    () => selectGraph?.(activeFolderId) ?? null,
+    [selectGraph, activeFolderId]
+  );
 
   return {
     folders: visibleFolders,
-    isFoldersLoading,
-    isGraphLoading,
-    isGraphError,
-    graphError,
+    isFoldersLoading: folderQuery.isLoading,
+    isGraphLoading: graphQuery.isLoading,
+    retryGraph:
+      graphFailed || foldersFailed
+        ? () => {
+            if (foldersFailed) void folderQuery.refetch();
+            if (graphFailed) void graphQuery.refetch();
+          }
+        : undefined,
     filteredGraph,
     colorMap,
   };

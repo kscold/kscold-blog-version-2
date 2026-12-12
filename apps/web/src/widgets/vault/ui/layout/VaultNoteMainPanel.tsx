@@ -1,5 +1,7 @@
 'use client';
 
+import { VaultGraphError } from '../graph/VaultGraphError';
+import { ArrowLeft, Network } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { BacklinkList } from '@/entities/vault';
@@ -16,6 +18,7 @@ interface VaultNoteMainPanelProps {
   colorMap: Record<string, string>;
   isNoteLoading: boolean;
   isTouchDevice: boolean;
+  retryGraph?: () => void;
   localGraph: { nodes: GraphNode[]; links: GraphLink[] } | null;
   note: VaultNote | undefined;
   onFolderClick: (folderId: string | null) => void;
@@ -31,6 +34,7 @@ export function VaultNoteMainPanel({
   isNoteLoading,
   isTouchDevice,
   localGraph,
+  retryGraph,
   note,
   onFolderClick,
   onGraphNearViewport,
@@ -66,7 +70,7 @@ export function VaultNoteMainPanel({
   }, [note?.slug, onGraphNearViewport]);
 
   return (
-    <main
+    <div
       className={`flex-1 relative p-4 sm:p-6 lg:p-12 overflow-y-auto custom-scrollbar w-full h-full min-w-0 lg:rounded-3xl border-0 lg:border ${isTouchDevice ? 'bg-white dark:bg-surface-950 lg:shadow-xs border-surface-200 dark:border-surface-800' : 'bg-white/40 dark:bg-surface-950/40 backdrop-blur-md lg:shadow-xs border-surface-200/50 dark:border-surface-800/50'}`}
     >
       <VaultMobileToolbar
@@ -88,20 +92,12 @@ export function VaultNoteMainPanel({
           }}
           className={`px-4 py-2 rounded-full border text-surface-600 dark:text-surface-300 hover:text-surface-900 dark:hover:text-white text-sm font-bold flex items-center gap-2 shadow-xs transition-all ${isTouchDevice ? 'bg-white dark:bg-surface-900 border-surface-200 dark:border-surface-800' : 'bg-surface-50/80 dark:bg-surface-900/80 border-surface-200 dark:border-surface-800 backdrop-blur-xl hover:scale-105'}`}
         >
-          <svg
-            className="w-4 h-4"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-            strokeWidth="2"
-          >
-            <path strokeLinecap="round" strokeLinejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-          </svg>
+          <ArrowLeft size={16} aria-hidden />
           <span>상위 폴더로</span>
         </button>
       </div>
       {isNoteLoading ? (
-        <div className="space-y-8 animate-pulse max-w-4xl mx-auto">
+        <div className="space-y-8 motion-safe:animate-pulse max-w-4xl mx-auto">
           <div className="h-12 bg-surface-200/50 rounded-2xl w-3/4" />
           <div className="h-4 bg-surface-200/50 rounded-full w-1/4" />
           <div className="space-y-4 pt-12">
@@ -115,39 +111,33 @@ export function VaultNoteMainPanel({
           <VaultNoteContent note={note} theme={theme} titleSlugMap={titleSlugMap} />
           <BacklinkList backlinks={backlinks} />
 
-          <div
-            ref={graphSectionRef}
-            className="mt-16 pt-8 border-t border-surface-200/50 h-[400px]"
-          >
-            <h3 className="text-sm font-bold text-surface-400 uppercase tracking-widest mb-6 flex items-center gap-2">
-              <svg
-                className="w-4 h-4"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                strokeWidth="2"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"
+          <div ref={graphSectionRef} className="mt-12 pt-6 border-t border-surface-200/50">
+            <h2 className="mb-4 flex items-center gap-2 text-sm font-semibold text-surface-600 dark:text-surface-300">
+              <Network size={16} aria-hidden />
+              연결된 노트
+            </h2>
+            <div className="h-80 sm:h-96">
+              {localGraph ? (
+                <ClientVaultGraph
+                  graphData={localGraph}
+                  deferUntilVisible
+                  activeNodeSlug={note.slug}
+                  folderColorMap={colorMap}
+                  onFolderClick={onFolderClick}
+                  theme={theme}
                 />
-              </svg>
-              Synapse Map Insight
-            </h3>
-            {localGraph && (
-              <ClientVaultGraph
-                graphData={localGraph}
-                deferUntilVisible
-                activeNodeSlug={note.slug}
-                folderColorMap={colorMap}
-                onFolderClick={onFolderClick}
-                theme={theme}
-              />
-            )}
+              ) : retryGraph ? (
+                <VaultGraphError onRetry={retryGraph} />
+              ) : (
+                <div
+                  className="h-full rounded-2xl bg-surface-100 dark:bg-surface-900 motion-safe:animate-pulse"
+                  aria-busy="true"
+                />
+              )}
+            </div>
           </div>
         </div>
       ) : null}
-    </main>
+    </div>
   );
 }

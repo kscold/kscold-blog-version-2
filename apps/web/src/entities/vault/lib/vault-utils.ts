@@ -4,4 +4,4 @@ export {
   findFolderById,
   getSubfolderIds,
 } from './vault-utils/folderTree';
-export { getAggregatedGraph, getLocalGraph } from './vault-utils/graphBuilders';
+export { createVaultGraphSelector, getLocalGraph } from './vault-utils/graphBuilders';
