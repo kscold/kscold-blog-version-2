@@ -77,7 +77,7 @@ export function AgentUsage() {
         </div>
       )}
       <Link
-        href="/admin/vault#agent-runs"
+        href="/admin/vault?tab=agent"
         className="inline-flex min-h-11 items-center text-sm font-semibold text-sky-800 underline underline-offset-4"
       >
         최근 질문과 답변 보기

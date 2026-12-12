@@ -41,5 +41,31 @@ for (const width of [320, 1440]) {
     await usage.locator('summary').click();
     await expect(usage.locator('tbody tr')).toHaveCount(30);
     expect(await usage.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+    for (const index of [0, 1]) {
+      await mockApi(
+        page,
+        'GET',
+        new RegExp('/api/admin/vault/agent/runs\\?page=' + index + '&size=8$'),
+        success({
+          content: [
+            {
+              id: String(index),
+              question: '확인 질문 ' + index + 'x'.repeat(100),
+              sources: [],
+              sourceCount: 0,
+            },
+          ],
+          totalPages: 2,
+          totalElements: 9,
+        })
+      );
+    }
+    await usage.getByRole('link', { name: '최근 질문과 답변 보기' }).click();
+    const panel = page.getByRole('region', { name: 'Agent 실행 기록' });
+    await expect(panel).toContainText('확인 질문 0');
+    await panel.getByRole('button', { name: '다음 페이지' }).click();
+    await expect(panel).toContainText('확인 질문 1');
+    await page.reload();
+    await expect(panel).toContainText('확인 질문 0');
   });
 }

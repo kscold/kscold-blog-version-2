@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { useAllVaultNotes } from '@/entities/vault';
 import { useDeleteVaultNote } from '@/features/vault';
 import { VaultNote } from '@/shared/model/types/vault';
@@ -19,7 +20,14 @@ const TABS = [
 
 export function AdminVaultContainer() {
   const alert = useAlert();
-  const [tab, setTab] = useState<VaultTab>('notes');
+  const tab = useSearchParams().get('tab') === 'agent' ? 'agent' : 'notes';
+  const setTab = (next: VaultTab) => {
+    if (next === tab) return;
+    const url = new URL(window.location.href);
+    if (next === 'agent') url.searchParams.set('tab', next);
+    else url.searchParams.delete('tab');
+    window.history.pushState(null, '', url);
+  };
   const [page, setPage] = useState(0);
   const { data: notesData, isLoading } = useAllVaultNotes(page, 50);
   const deleteNote = useDeleteVaultNote();

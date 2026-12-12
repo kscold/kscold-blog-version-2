@@ -45,7 +45,9 @@ export const starterPrompts = [
   'Vault에서 먼저 보면 좋은 노트 알려줘',
 ];
 
-export const sourceHref = (source: VaultAgentSource) => {
+export const sourceHref = (source: VaultAgentSource) => agentSourceLink(source, true);
+
+export const agentSourceLink = (source: VaultAgentSource, keepChatOpen: boolean) => {
   const fallback = `/vault/${encodeURIComponent(source.slug)}`;
   const path = source.path?.trim() || fallback;
   // 출처를 조작해 외부 프로토콜을 실행하거나 내부 대화 파라미터를 외부로 보내지 않는다.
@@ -64,7 +66,7 @@ export const sourceHref = (source: VaultAgentSource) => {
     ? path
     : fallback;
   const internal = new URL(safePath, 'https://kscold.com');
-  internal.searchParams.set('chat', 'open');
+  if (keepChatOpen) internal.searchParams.set('chat', 'open');
   return `${internal.pathname}${internal.search}${internal.hash}`;
 };
 
