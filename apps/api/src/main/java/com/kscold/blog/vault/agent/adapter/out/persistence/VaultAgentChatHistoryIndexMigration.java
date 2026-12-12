@@ -19,6 +19,7 @@ public class VaultAgentChatHistoryIndexMigration implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments args) {
+        mongoTemplate.getCollection(COLLECTION).createIndex(new Document("createdAt", -1));
         mongoTemplate
                 .getCollection(COLLECTION)
                 .createIndex(

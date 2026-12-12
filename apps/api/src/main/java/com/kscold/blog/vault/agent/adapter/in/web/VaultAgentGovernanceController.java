@@ -3,7 +3,11 @@ package com.kscold.blog.vault.agent.adapter.in.web;
 import com.kscold.blog.shared.web.ApiResponse;
 import com.kscold.blog.shared.web.BoundedPageRequestFactory;
 import com.kscold.blog.vault.agent.application.dto.response.AgentRunResponse;
+import com.kscold.blog.vault.agent.application.dto.response.AgentUsageResponse;
+import com.kscold.blog.vault.agent.application.service.AgentUsageService;
 import com.kscold.blog.vault.agent.application.service.VaultAgentGovernanceService;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Sort;
@@ -21,6 +25,15 @@ import org.springframework.web.bind.annotation.RestController;
 public class VaultAgentGovernanceController {
 
     private final VaultAgentGovernanceService governanceService;
+    private final AgentUsageService usageService;
+
+    @GetMapping("/usage")
+    public ResponseEntity<ApiResponse<AgentUsageResponse>> usage(
+            @RequestParam(defaultValue = "7") @Min(1) @Max(30) int days) {
+        return ResponseEntity.ok()
+                .cacheControl(org.springframework.http.CacheControl.noStore())
+                .body(ApiResponse.success(usageService.usage(days)));
+    }
 
     @GetMapping("/runs")
     public ResponseEntity<ApiResponse<Page<AgentRunResponse>>> getRuns(

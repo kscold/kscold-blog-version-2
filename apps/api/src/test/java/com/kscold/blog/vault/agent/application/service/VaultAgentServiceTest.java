@@ -10,6 +10,7 @@ import com.kscold.blog.exception.BusinessException;
 import com.kscold.blog.exception.ErrorCode;
 import com.kscold.blog.vault.agent.application.dto.command.ChatCommand;
 import com.kscold.blog.vault.agent.domain.exception.AgentClientUnavailableException;
+import com.kscold.blog.vault.agent.domain.model.AgentChatMessage;
 import com.kscold.blog.vault.agent.domain.model.AgentContentAccessScope;
 import com.kscold.blog.vault.agent.domain.port.out.VaultAgentChatHistoryRepository;
 import com.kscold.blog.vault.agent.domain.port.out.VaultAgentClientPort;
@@ -31,6 +32,32 @@ class VaultAgentServiceTest {
     @Mock private VaultAgentAccessScopeResolver accessScopeResolver;
 
     @InjectMocks private VaultAgentService vaultAgentService;
+
+    @Test
+    void followUpUsesOnlyCurrentSessionsLastIndependentQuestion() {
+        String key = "guest:client-1:session-1";
+        var scope = AgentContentAccessScope.publicOnly();
+        when(accessScopeResolver.resolve(null)).thenReturn(scope);
+        when(chatHistoryRepository.findLatestByScopeKey(key, 10))
+                .thenReturn(
+                        List.of(
+                                historyItem("user", "이전 주제"),
+                                historyItem("user", "가독 배포 일지"),
+                                historyItem("assistant", "이전 응답"),
+                                historyItem("user", "더 자세히 설명해줘")));
+        String expected = "이전 질문의 주제: 가독 배포 일지\n현재 질문: 그 글에서 메모리가 왜 부족했어?";
+        when(vaultAgentClientPort.chat(expected, null, scope))
+                .thenThrow(new AgentClientUnavailableException("unavailable", null));
+        var request =
+                ChatCommand.builder().sessionId("session-1").message("그 글에서 메모리가 왜 부족했어?").build();
+        assertThatThrownBy(() -> vaultAgentService.chat(request, null, "client-1"))
+                .isInstanceOf(BusinessException.class);
+        verify(vaultAgentClientPort).chat(expected, null, scope);
+    }
+
+    private AgentChatMessage historyItem(String role, String content) {
+        return new AgentChatMessage(null, null, null, null, null, role, content, null, null, null);
+    }
 
     @Test
     @DisplayName("시나리오: Vault Agent 내부 오류 메시지는 API 예외로 노출하지 않는다")

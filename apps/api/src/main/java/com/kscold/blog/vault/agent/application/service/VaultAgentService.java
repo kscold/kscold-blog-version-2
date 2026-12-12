@@ -67,7 +67,7 @@ public class VaultAgentService implements VaultAgentUseCase {
         try {
             AgentChatResult result =
                     vaultAgentClientPort.chat(
-                            request.getMessage(),
+                            contextualQuestion(request.getMessage(), scopeKey),
                             request.getActiveFolderName(),
                             contentAccessScope);
             saveUserMessage(
@@ -101,11 +101,12 @@ public class VaultAgentService implements VaultAgentUseCase {
         StringBuilder answerBuilder = new StringBuilder();
         AtomicReference<AgentChatResult> completedResult = new AtomicReference<>();
 
+        String question = contextualQuestion(request.getMessage(), scopeKey);
         saveUserMessage(
                 scopeKey, sessionId, authenticatedUserId, clientIdentifier, request.getMessage());
         try {
             vaultAgentClientPort.streamChat(
-                    request.getMessage(),
+                    question,
                     request.getActiveFolderName(),
                     contentAccessScope,
                     session,
@@ -214,6 +215,26 @@ public class VaultAgentService implements VaultAgentUseCase {
                 source.type(),
                 source.path(),
                 source.excerpt());
+    }
+
+    private String contextualQuestion(String question, String scopeKey) {
+        if (!isFollowUp(question)) return question;
+        var recent = chatHistoryRepository.findLatestByScopeKey(scopeKey, 10);
+        for (var message : recent.reversed()) {
+            if (!"user".equals(message.role()) || message.content() == null) continue;
+            String prior = message.content().strip();
+            if (prior.isBlank() || isFollowUp(prior)) continue;
+            if (prior.length() > 300) return question;
+            return "이전 질문의 주제: " + prior + "\n현재 질문: " + question;
+        }
+        return question;
+    }
+
+    private static boolean isFollowUp(String question) {
+        return question.length() <= 180
+                && question.strip()
+                        .matches(
+                                "(?s)^(?:(?:그|이)\\s*(?:글|내용|기록|노트|답변|프로젝트|기술|문제|서비스|부분|방법|사례|코드|기능|방식|과정)|그거|그건|그걸|거기서|거기에서|아까|방금|앞서|좀 더 자세히|더 자세히|계속 설명|다시 설명|쉽게 설명|요약해|표로 정리).*");
     }
 
     private void saveUserMessage(
