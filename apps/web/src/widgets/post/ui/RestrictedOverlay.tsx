@@ -1,102 +1,80 @@
 'use client';
 
-import { useState } from 'react';
-import apiClient from '@/shared/api/api-client';
+import { useMutation } from '@tanstack/react-query';
+import { Clock3, LoaderCircle, LockKeyhole, RefreshCw, TriangleAlert } from 'lucide-react';
 import Link from 'next/link';
-import { useViewer } from '@/entities/user';
-import { toPreviewText } from '@/shared/lib/seo/text';
+import { usePathname } from 'next/navigation';
+import apiClient from '@/shared/api/api-client';
+import type { useRestrictedPostAccess } from '../model/useRestrictedPostAccess';
 
-interface RestrictedOverlayProps {
-  postId?: string;
-  postTitle?: string;
-  categoryId?: string;
-  categoryName?: string;
-  excerpt?: string;
-}
+type Access = ReturnType<typeof useRestrictedPostAccess>;
 
-export function RestrictedOverlay({
-  postId,
-  postTitle,
-  categoryId,
-  categoryName,
-  excerpt,
-}: RestrictedOverlayProps) {
-  const { isAuthenticated } = useViewer();
-  const [status, setStatus] = useState<'idle' | 'loading' | 'sent' | 'error'>('idle');
-  const previewExcerpt = toPreviewText(excerpt, '', 220);
+const actionClass =
+  'inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-surface-900 px-4 py-2 text-sm font-semibold text-white hover:bg-surface-800 active:bg-surface-700 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-700';
 
-  const handleRequest = async () => {
-    if (!postId) return;
-    setStatus('loading');
-    try {
-      await apiClient.post('/access-requests', { postId, message: null });
-      setStatus('sent');
-    } catch {
-      setStatus('error');
-    }
-  };
+export function RestrictedOverlay({ post, state, refresh }: Access) {
+  const pathname = usePathname();
+  const request = useMutation({
+    mutationFn: () => apiClient.post('/access-requests', { postId: post.id, message: null }),
+    // 연결이 돌아와도 이전 계정의 요청을 자동으로 보내지 않는다.
+    networkMode: 'always',
+    retry: false,
+  });
+
+  const loading = state === 'checking';
+  const failed = state === 'error' || request.isError;
+  const pending = state === 'pending' || request.isSuccess;
+  const Icon = loading ? LoaderCircle : failed ? TriangleAlert : pending ? Clock3 : LockKeyhole;
+  function title() {
+    if (loading) return '열람 권한 확인 중';
+    if (state === 'error') return '열람 권한을 확인하지 못했습니다.';
+    if (request.isError) return '열람 요청이 접수됐는지 확인하지 못했습니다.';
+    return pending ? '승인 대기 중' : '열람 승인이 필요한 글입니다.';
+  }
 
   return (
-    <div className="relative mb-12">
-      {/* 블러된 미리보기 */}
-      {previewExcerpt && (
-        <div className="select-none pointer-events-none" aria-hidden>
-          <div className="prose prose-lg max-w-none text-surface-700 blur-xs opacity-50 wrap-break-word wrap-anywhere">
-            <p className="wrap-break-word wrap-anywhere">{previewExcerpt}</p>
-            <p className="text-surface-400">
-              이 글의 나머지 내용은 열람 권한이 필요합니다. 아래에서 접근을 요청할 수 있습니다.
-              이 글의 나머지 내용은 열람 권한이 필요합니다. 아래에서 접근을 요청할 수 있습니다.
+    <section className="mb-12 flex flex-col gap-4 border-b border-surface-200 pb-8 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex items-start gap-3" role={failed ? 'alert' : 'status'}>
+        <Icon
+          aria-hidden
+          size={19}
+          className={`mt-0.5 shrink-0 ${loading ? 'animate-spin motion-reduce:animate-none' : ''}`}
+        />
+        <div className="min-w-0 space-y-1 break-keep wrap-anywhere">
+          <h2 className="font-semibold text-surface-900">{title()}</h2>
+          {pending && (
+            <p className="text-sm leading-6 text-surface-600">
+              관리자가 승인하면 이 페이지에서 본문을 읽을 수 있습니다.
             </p>
-          </div>
-          <div className="absolute inset-0 bg-linear-to-b from-transparent via-surface-50/80 to-surface-50" />
+          )}
         </div>
-      )}
-
-      {/* 접근 요청 카드 */}
-      <div className="relative mt-8 rounded-2xl border border-surface-200 bg-white p-8 text-center shadow-xs">
-        <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-surface-100">
-          <svg className="h-7 w-7 text-surface-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5}
-              d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-          </svg>
-        </div>
-
-        <h3 className="text-lg font-bold text-surface-900">열람 권한이 필요한 글입니다</h3>
-        <p className="mt-2 text-sm text-surface-500">
-          {categoryName ? `"${categoryName}" 카테고리의 제한 글은` : '이 글은'} 승인된 사용자만 읽을 수 있습니다.
-        </p>
-        <p className="mt-1 text-sm text-surface-400">
-          {postTitle ? `"${postTitle}"에 대한` : '이 글에 대한'} 열람 요청을 남기면 관리자가 글 단위 또는 카테고리 단위로 승인할 수 있습니다.
-        </p>
-
-        {!isAuthenticated ? (
-          <div className="mt-6">
-            <Link
-              href="/login"
-              className="inline-flex items-center gap-2 rounded-xl bg-surface-900 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-surface-800"
-            >
-              로그인 후 접근 요청
-            </Link>
-          </div>
-        ) : status === 'sent' ? (
-          <div className="mt-6 rounded-xl bg-green-50 px-6 py-4 text-sm font-medium text-green-700">
-            열람 요청이 등록되었습니다. 관리자가 범위를 승인하면 바로 읽을 수 있습니다.
-          </div>
-        ) : (
-          <div className="mt-6 space-y-3">
-            <button
-              onClick={handleRequest}
-              disabled={status === 'loading'}
-              className="inline-flex items-center gap-2 rounded-xl bg-surface-900 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-surface-800 disabled:opacity-50"
-            >
-              {status === 'loading' ? '요청 중...' : '열람 요청하기'}
-            </button>
-            {status === 'error' && (
-              <p className="text-xs text-red-500">요청 처리 중 오류가 발생했습니다. 이미 요청했을 수 있습니다.</p>
-            )}
-          </div>
-        )}
       </div>
-    </div>
+      {loading ? null : state === 'anonymous' ? (
+        <Link href={'/login?redirect=' + encodeURIComponent(pathname)} className={actionClass}>
+          로그인 후 열람 요청
+        </Link>
+      ) : failed || pending ? (
+        <button
+          type="button"
+          className={actionClass}
+          onClick={() => {
+            request.reset();
+            refresh();
+          }}
+        >
+          <RefreshCw size={16} aria-hidden />
+          {pending ? '승인 상태 확인' : '다시 확인'}
+        </button>
+      ) : (
+        <button
+          type="button"
+          className={`${actionClass} disabled:cursor-not-allowed disabled:opacity-60`}
+          disabled={request.isPending}
+          onClick={() => request.mutate()}
+        >
+          {request.isPending ? '요청 중' : '열람 요청하기'}
+        </button>
+      )}
+    </section>
   );
 }
