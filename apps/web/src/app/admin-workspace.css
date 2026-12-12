@@ -79,3 +79,59 @@
     animation: none;
   }
 }
+
+.admin-workspace select:not([multiple]):not([size]) {
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: 2.75rem;
+  border-radius: var(--radius-lg);
+  text-overflow: ellipsis;
+}
+
+@supports (appearance: base-select) {
+  .admin-workspace select:not([multiple]):not([size]),
+  .admin-workspace select:not([multiple]):not([size])::picker(select) {
+    appearance: base-select;
+  }
+
+  /* 선택 전후 모두 긴 이름이 화살표와 오른쪽 여백을 침범하지 않게 한다. */
+  .admin-workspace select:not([multiple]):not([size]),
+  .admin-workspace select:not([multiple]):not([size]) option {
+    white-space: normal;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+
+  .admin-workspace select::picker-icon {
+    flex: none;
+  }
+
+  .admin-workspace select:not([multiple]):not([size])::picker(select) {
+    box-sizing: border-box;
+    inline-size: anchor-size(width);
+    min-inline-size: 0;
+    max-inline-size: calc(100dvw - 2rem);
+    max-block-size: min(18rem, 60dvh);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    margin-block: 0.25rem;
+    padding: 0.25rem;
+    border: 1px solid var(--color-surface-300);
+    border-radius: var(--radius-lg);
+    background: var(--color-white);
+    color: var(--color-surface-900);
+  }
+
+  .admin-workspace select:not([multiple]):not([size]) option {
+    min-block-size: 2.75rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--radius-sm);
+    line-height: 1.5;
+  }
+
+  .admin-workspace select option:checked {
+    background: var(--color-primary-50);
+    color: var(--color-primary-900);
+    font-weight: var(--font-weight-semibold);
+  }
+}
