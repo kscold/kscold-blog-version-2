@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { useHydrated } from '@/shared/lib/useBrowserSnapshot';
 import { useCategories } from '@/entities/category';
 import { PUBLICATION, getPostPublication } from '@/entities/post';
 import type { Post } from '@/shared/model/types/blog';
@@ -30,6 +31,7 @@ interface Props {
 
 export function PostEditor({ mode, post, onSubmit, isSubmitting, autosaveKey }: Props) {
   const router = useRouter();
+  const hydrated = useHydrated();
   const categories = useCategories();
   const editor = usePostForm(post);
   const { form, baseline } = editor;
@@ -60,7 +62,8 @@ export function PostEditor({ mode, post, onSubmit, isSubmitting, autosaveKey }: 
     onSaved: editor.acceptSaved,
     clearAutosave: autosave.clearAutosave,
   });
-  const busy = isSubmitting || submission.busy;
+  // 입력 처리가 연결되기 전의 서버 HTML에서 쓴 내용은 첫 렌더 때 사라질 수 있다.
+  const busy = !hydrated || isSubmitting || submission.busy;
   const currentLabel = baseline
     ? PUBLICATION[getPostPublication(baseline)].label
     : '아직 서버에 저장하지 않음';
@@ -151,6 +154,7 @@ export function PostEditor({ mode, post, onSubmit, isSubmitting, autosaveKey }: 
         )}
         <form
           noValidate
+          aria-busy={busy}
           onSubmit={event => {
             event.preventDefault();
             void submission.begin();
