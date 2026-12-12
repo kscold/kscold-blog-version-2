@@ -29,9 +29,9 @@ export function AgentSuggestions({
         type="button"
         aria-expanded={isOpen}
         onClick={onToggle}
-        className="mb-2 flex w-full items-center justify-between gap-2 text-surface-400 transition hover:text-surface-600"
+        className="mb-2 flex w-full items-center justify-between gap-2 text-surface-600 transition-colors hover:text-surface-900"
       >
-        <span className="flex items-center gap-1.5 text-[11px] font-black uppercase tracking-[0.12em]">
+        <span className="flex items-center gap-1.5 text-xs font-semibold">
           {isFollowUp ? (
             <svg
               className="h-3.5 w-3.5 text-cyan-500"

@@ -29,7 +29,7 @@ export function ClientLayout({ children, footer, initialViewer }: ClientLayoutPr
   const pathname = usePathname();
   const params = useParams();
   const isVaultPage = pathname.startsWith('/vault');
-  // 관리자 화면은 작업 공간이라 공개 푸터와 방문자용 채팅 버튼을 붙이지 않는다.
+  // 관리자 화면은 고정 헤더에서만 대화를 연다.
   const isAdminPage = isAdminPath(pathname);
   const isPrivatePdfPage = /^\/admin\/documents\/[^/]+\/view\/?$/.test(pathname);
 
@@ -49,6 +49,7 @@ export function ClientLayout({ children, footer, initialViewer }: ClientLayoutPr
   return (
     <ViewerProvider initialViewer={initialViewer}>
       <div
+        data-workspace={isAdminPage ? 'admin' : undefined}
         className={`flex flex-col relative z-0 ${isVaultPage ? 'h-dvh overflow-hidden' : 'min-h-screen'}`}
       >
         <PageVisitTracker />
@@ -59,7 +60,7 @@ export function ClientLayout({ children, footer, initialViewer }: ClientLayoutPr
         >
           <Sidebar />
           <main
-            className={`flex-1 flex flex-col w-full relative ${
+            className={`flex-1 min-w-0 flex flex-col w-full relative ${
               !isVaultPage ? 'lg:pl-64 min-h-[calc(100vh-4rem)]' : 'h-full'
             }`}
           >
@@ -73,11 +74,9 @@ export function ClientLayout({ children, footer, initialViewer }: ClientLayoutPr
             )}
           </main>
         </div>
-        {!isAdminPage && (
-          <Suspense fallback={null}>
-            <FloatingChatWidget />
-          </Suspense>
-        )}
+        <Suspense fallback={null}>
+          <FloatingChatWidget />
+        </Suspense>
         <AlertToast />
         {/* 강의 자료 화면은 참가자가 커서를 놓치지 않도록 기본 화살표를 쓴다. */}
         {!usesNativeCursor(pathname) && <CustomCursor />}

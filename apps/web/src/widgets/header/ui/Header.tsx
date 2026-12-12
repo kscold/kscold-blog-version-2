@@ -1,5 +1,8 @@
 'use client';
 
+import { usePathname } from 'next/navigation';
+import { isAdminPath } from '@/shared/config/adminNavigation';
+import { Bot } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { motion, type MotionProps } from 'motion/react';
@@ -10,6 +13,8 @@ import { useViewer } from '@/entities/user';
 import { usePerformanceMode } from '@/shared/model/usePerformanceMode';
 
 export function Header() {
+  const pathname = usePathname();
+  const admin = isAdminPath(pathname);
   const { isReady, isAuthenticated, role } = useViewer();
   const { toggleSidebar } = useUiStore();
   const logout = useLogout();
@@ -47,14 +52,16 @@ export function Header() {
   return (
     <motion.header
       data-chat-maximize-top
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
-        isTouchDevice
-          ? isScrolled
-            ? 'bg-white/95 shadow-xs border-b border-surface-100'
-            : 'bg-white/92 border-b border-surface-100/80'
-          : isScrolled
-            ? 'bg-white/80 backdrop-blur-xl shadow-gallery'
-            : 'bg-white/50 backdrop-blur-lg'
+      className={`fixed top-0 left-0 right-0 z-50 transition-colors duration-200 ${
+        admin
+          ? 'bg-white border-b border-surface-200'
+          : isTouchDevice
+            ? isScrolled
+              ? 'bg-white/95 shadow-xs border-b border-surface-100'
+              : 'bg-white/92 border-b border-surface-100/80'
+            : isScrolled
+              ? 'bg-white/80 backdrop-blur-xl shadow-gallery'
+              : 'bg-white/50 backdrop-blur-lg'
       }`}
       {...headerMotionProps}
     >
@@ -67,7 +74,13 @@ export function Header() {
               className="lg:hidden p-2 -ml-2 rounded-lg hover:bg-surface-100 transition-colors text-surface-900"
               aria-label="Toggle sidebar"
             >
-              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg
+                aria-hidden="true"
+                className="w-6 h-6"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
                 <path
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -91,7 +104,10 @@ export function Header() {
             </Link>
 
             <nav className="hidden lg:flex items-center gap-1">
-              {navItems.map(item => (
+              {(admin
+                ? navItems.filter(item => ['/blog', '/feed', '/vault'].includes(item.href))
+                : navItems
+              ).map(item => (
                 <Link
                   key={item.href}
                   href={item.href}
@@ -107,12 +123,24 @@ export function Header() {
           </div>
 
           <div className="flex items-center gap-2 sm:gap-4 shrink-0">
+            {admin && role === 'ADMIN' && (
+              <button
+                type="button"
+                aria-label="AI Agent 열기"
+                title="AI Agent 열기"
+                className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-md text-sm font-semibold text-sky-800 hover:bg-sky-50"
+                onClick={() => {
+                  const url = new URL(window.location.href);
+                  url.searchParams.set('chat', 'open');
+                  window.history.replaceState(null, '', url);
+                }}
+              >
+                <Bot size={19} aria-hidden />
+                <span className="hidden sm:inline">Agent</span>
+              </button>
+            )}
             {!isReady ? (
-              <div
-                className="h-9 w-[76px]"
-                data-testid="header-auth-loading"
-                aria-hidden="true"
-              />
+              <div className="h-9 w-[76px]" data-testid="header-auth-loading" aria-hidden="true" />
             ) : isAuthenticated ? (
               <div className="flex items-center gap-2 sm:gap-4">
                 {role === 'ADMIN' && (
@@ -121,7 +149,7 @@ export function Header() {
                     data-testid="admin-header-link"
                     className="hidden sm:inline-flex items-center rounded-full border border-surface-200 px-3 py-1.5 text-xs font-semibold text-surface-900 hover:bg-surface-100 transition-colors sm:px-4 sm:py-2 sm:text-sm"
                   >
-                    Admin
+                    {admin ? '대시보드' : 'Admin'}
                   </Link>
                 )}
                 <Link
@@ -129,15 +157,26 @@ export function Header() {
                   className="p-2 text-surface-500 hover:text-surface-900 hover:bg-surface-100 rounded-full transition-colors"
                   title="프로필 설정"
                 >
-                  <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+                  <svg
+                    aria-hidden="true"
+                    className="w-5 h-5"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    strokeWidth={2}
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"
+                    />
                   </svg>
                 </Link>
                 <button
                   onClick={logout}
                   className="px-1.5 py-1.5 text-[11px] font-medium text-surface-500 hover:text-surface-900 transition-colors sm:px-4 sm:py-2 sm:text-sm"
                 >
-                  Logout
+                  {admin ? '로그아웃' : 'Logout'}
                 </button>
               </div>
             ) : (

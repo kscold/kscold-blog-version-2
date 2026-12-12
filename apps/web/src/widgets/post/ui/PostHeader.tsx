@@ -1,3 +1,4 @@
+import { AskAboutPost } from './AskAboutPost';
 import Link from 'next/link';
 import Image from 'next/image';
 import { toAuthorDisplayName } from '@/entities/profile';
@@ -24,7 +25,13 @@ interface PostHeaderProps {
 
 function LockIcon() {
   return (
-    <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+    <svg
+      className="h-3.5 w-3.5"
+      fill="none"
+      stroke="currentColor"
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+    >
       <path
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -65,17 +72,12 @@ export function PostHeader({
   return (
     <>
       {/* 현재 위치 */}
-      <nav
-        className="mb-6 flex min-w-0 items-center gap-2 text-xs text-surface-500 sm:mb-8 sm:text-sm [&>a]:shrink-0"
-      >
+      <nav className="mb-6 flex min-w-0 items-center gap-2 text-xs text-surface-500 sm:mb-8 sm:text-sm [&>a]:shrink-0">
         <Link href="/blog" className="hover:text-surface-900 transition-colors">
           Blog
         </Link>
         <span className="text-surface-300">/</span>
-        <Link
-          href={`/blog/${category.slug}`}
-          className="hover:text-surface-900 transition-colors"
-        >
+        <Link href={`/blog/${category.slug}`} className="hover:text-surface-900 transition-colors">
           {category.name}
         </Link>
         <span className="text-surface-300">/</span>
@@ -114,6 +116,7 @@ export function PostHeader({
           </p>
         ) : null}
 
+        {!restricted && <AskAboutPost title={title} />}
         {/* 작성 정보 */}
         <div className="flex items-center justify-between pb-8 border-b border-surface-200">
           <div className="flex items-center gap-6">

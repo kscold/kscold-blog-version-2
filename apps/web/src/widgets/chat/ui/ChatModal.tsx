@@ -28,7 +28,12 @@ interface ChatModalProps {
   initialQuestion?: string;
 }
 
-export default function ChatModal({ isOpen, isElevated = false, onClose, initialQuestion }: ChatModalProps) {
+export default function ChatModal({
+  isOpen,
+  isElevated = false,
+  onClose,
+  initialQuestion,
+}: ChatModalProps) {
   const { user } = useAuthStore();
   const { allowRichEffects } = usePerformanceMode();
   const panelRef = useChatDialog(isOpen, onClose);
@@ -65,11 +70,10 @@ export default function ChatModal({ isOpen, isElevated = false, onClose, initial
     setPreparedQuestion(question);
     if (question) {
       setMode('agent');
-      setAgentInput(question);
+      if (!agentInput.trim()) setAgentInput(question);
       setIsSuggestionsOpen(false);
     }
   }
-
 
   const username = user?.displayName || user?.username || '';
   const ownerChat = useChatSocket({
@@ -97,7 +101,7 @@ export default function ChatModal({ isOpen, isElevated = false, onClose, initial
     if (!inputMessage.trim()) return;
     const submitted = inputMessage;
     if (await sendMessage(submitted)) {
-      setInputMessage(current => current === submitted ? '' : current);
+      setInputMessage(current => (current === submitted ? '' : current));
     }
   };
 
@@ -107,7 +111,8 @@ export default function ChatModal({ isOpen, isElevated = false, onClose, initial
   };
 
   const title = mode === 'agent' ? 'KSCOLD Agent와 대화' : '블로그 주인과 대화';
-  const subtitle = mode === 'agent' ? agentContentScope?.label || '기록을 찾아 답합니다' : undefined;
+  const subtitle =
+    mode === 'agent' ? agentContentScope?.label || '기록을 찾아 답합니다' : undefined;
 
   return (
     <AnimatePresence>
@@ -139,7 +144,9 @@ export default function ChatModal({ isOpen, isElevated = false, onClose, initial
             initial={allowRichEffects ? { opacity: 0, y: 80 } : false}
             animate={{ opacity: 1, y: 0 }}
             exit={allowRichEffects ? { opacity: 0, y: 80 } : { opacity: 0 }}
-            transition={allowRichEffects ? { type: 'spring', stiffness: 400, damping: 30 } : { duration: 0 }}
+            transition={
+              allowRichEffects ? { type: 'spring', stiffness: 400, damping: 30 } : { duration: 0 }
+            }
             onClick={e => e.stopPropagation()}
           >
             <ChatResizeHandles resize={resize} />
@@ -162,7 +169,9 @@ export default function ChatModal({ isOpen, isElevated = false, onClose, initial
             {mode === 'agent' ? (
               <>
                 <AgentMessageList messages={agentMessages} />
-                {agentHistoryError && <ChatNotice message={agentHistoryError} onRetry={retryHistory} />}
+                {agentHistoryError && (
+                  <ChatNotice message={agentHistoryError} onRetry={retryHistory} />
+                )}
                 <div className="max-h-[60%] shrink-0 overflow-y-auto border-t border-surface-200 bg-white p-3 sm:p-4">
                   <AgentSuggestions
                     suggestions={suggestions}
@@ -179,7 +188,10 @@ export default function ChatModal({ isOpen, isElevated = false, onClose, initial
                     onRetry={() => void retryLastQuestion()}
                     canRetry={canRetryLastQuestion}
                     disabled={
-                      !agentInput.trim() || isAgentThinking || isAgentHistoryLoading || !!agentHistoryError
+                      !agentInput.trim() ||
+                      isAgentThinking ||
+                      isAgentHistoryLoading ||
+                      !!agentHistoryError
                     }
                     isLoadingHistory={isAgentHistoryLoading}
                     onChange={setAgentInput}
@@ -188,20 +200,21 @@ export default function ChatModal({ isOpen, isElevated = false, onClose, initial
                 </div>
               </>
             ) : !user ? (
-              <ChatAccessGate
-                onAgentClick={() => setMode('agent')}
-                onClose={onClose}
-              />
+              <ChatAccessGate onAgentClick={() => setMode('agent')} onClose={onClose} />
             ) : (
               <>
                 <ChatMessageList messages={messages} currentUsername={username} />
                 {ownerChat.isLoading && <ChatNotice message="이전 메시지를 불러오고 있어요." />}
-                {ownerChat.historyError && <ChatNotice message={ownerChat.historyError} onRetry={ownerChat.retryHistory} />}
+                {ownerChat.historyError && (
+                  <ChatNotice message={ownerChat.historyError} onRetry={ownerChat.retryHistory} />
+                )}
                 {ownerChat.sendError && <ChatNotice message={ownerChat.sendError} />}
                 <ChatComposer
                   value={hasCurrentDraft ? inputMessage : ''}
                   placeholder={
-                    ownerChat.isSending ? '전송을 확인하고 있어요...' : '블로그 주인에게 메시지 남기기...'
+                    ownerChat.isSending
+                      ? '전송을 확인하고 있어요...'
+                      : '블로그 주인에게 메시지 남기기...'
                   }
                   disabled={!inputMessage.trim() || ownerChat.isSending || ownerChat.isLoading}
                   onChange={setInputMessage}

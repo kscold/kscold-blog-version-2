@@ -1,5 +1,6 @@
 'use client';
 
+import { isAdminPath } from '@/shared/config/adminNavigation';
 import dynamic from 'next/dynamic';
 import { useCallback, useEffect, useState } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
@@ -15,9 +16,18 @@ export default function FloatingChat() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const isVaultPage = pathname.startsWith('/vault');
-  const initialQuestion = getAgentEntryQuestion(searchParams.get('agentTopic'));
+  const topic = searchParams.get('agentTopic');
+  const currentPost =
+    topic === 'post' && pathname.startsWith('/blog/') && typeof document !== 'undefined'
+      ? document.querySelector<HTMLElement>('main article [data-question-title]')?.dataset
+          .questionTitle
+      : undefined;
+  const initialQuestion = currentPost
+    ? '블로그 글 「' + currentPost.slice(0, 180) + '」의 핵심 내용을 요약해줘.'
+    : getAgentEntryQuestion(topic);
 
-  const isFeedDraftEntry = searchParams.get('chat') === 'feed' || searchParams.get('chatMode') === 'feed';
+  const isFeedDraftEntry =
+    searchParams.get('chat') === 'feed' || searchParams.get('chatMode') === 'feed';
   const query = searchParams.toString();
   const [previousQuery, setPreviousQuery] = useState<string | null>(null);
   if (previousQuery !== query) {
@@ -49,11 +59,18 @@ export default function FloatingChat() {
 
   return (
     <>
-      <div className={isVaultPage ? 'lg:block max-lg:hidden' : undefined}>
-        <FloatingChatButton onClick={handleOpen} unreadCount={0} />
-      </div>
+      {!isAdminPath(pathname) && (
+        <div className={isVaultPage ? 'lg:block max-lg:hidden' : undefined}>
+          <FloatingChatButton onClick={handleOpen} unreadCount={0} />
+        </div>
+      )}
       {shouldLoadModal && (
-        <ChatModal isOpen={isOpen} isElevated={isVaultPage} onClose={handleClose} initialQuestion={initialQuestion} />
+        <ChatModal
+          isOpen={isOpen}
+          isElevated={isVaultPage}
+          onClose={handleClose}
+          initialQuestion={initialQuestion}
+        />
       )}
     </>
   );
