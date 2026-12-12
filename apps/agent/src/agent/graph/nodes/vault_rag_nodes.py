@@ -59,7 +59,8 @@ class VaultRagNodes:
         return state
 
     def search_web(self, state: AgentState) -> AgentState:
-        if (query_intent(state["question"]).content_types
+        if (state["question"].startswith("이전 질문의 주제: ")
+                or query_intent(state["question"]).content_types
                 or not self.config.web_search_enabled
                 or not self.needs_web_search(state["question"])):
             state["web_results"] = []

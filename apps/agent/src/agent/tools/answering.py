@@ -1,7 +1,11 @@
 from __future__ import annotations
 
 import json
+import logging
 import re
+from datetime import datetime, timezone, timedelta
+from pymongo import timeout
+from pymongo.errors import PyMongoError
 from typing import Iterator
 from openai import Timeout
 
@@ -13,6 +17,25 @@ from agent.tools.intent import missing_records_answer, query_intent, recent_fall
 
 class VaultAnsweringMixin:
     """검색 결과를 답변과 후속 질문으로 바꾸는 LLM 호출만 담당합니다."""
+
+    def _count_tokens(self, response, purpose: str) -> None:
+        usage = getattr(response, "usage", None)
+        if usage is None:
+            return
+        incoming = getattr(usage, "prompt_tokens", None)
+        outgoing = getattr(usage, "completion_tokens", None)
+        if not all(isinstance(value, int) and value >= 0 for value in (incoming, outgoing)):
+            return
+        day = datetime.now(timezone(timedelta(hours=9))).date().isoformat()
+        try:
+            with timeout(1):
+                self.db["vault_agent_token_usage"].update_one(
+                    {"_id": day},
+                    {"$inc": {"input": incoming, "output": outgoing, purpose: 1}},
+                    upsert=True,
+                )
+        except PyMongoError:
+            logging.getLogger(__name__).warning("Agent 토큰 사용량 기록 실패")
 
     def answer(
         self,
@@ -37,6 +60,7 @@ class VaultAnsweringMixin:
                 scope or ContentAccessScope(),
             ),
         )
+        self._count_tokens(response, "answers")
         answer = response.choices[0].message.content or ""
         notice = recent_fallback_notice(context)
         return f"{notice}\n\n{answer}" if notice and answer.strip() else answer
@@ -61,6 +85,7 @@ class VaultAnsweringMixin:
             model=self.config.openai_chat_model,
             temperature=0.2,
             stream=True,
+            stream_options={"include_usage": True},
             timeout=Timeout(20.0, connect=5.0, pool=5.0, write=5.0),
             messages=answer_messages(
                 question,
@@ -77,6 +102,7 @@ class VaultAnsweringMixin:
             for chunk in response:
                 if not control.is_active():
                     return
+                self._count_tokens(chunk, "answers")
                 if chunk.choices and (delta := chunk.choices[0].delta.content):
                     if notice:
                         yield f"{notice}\n\n"
@@ -99,6 +125,7 @@ class VaultAnsweringMixin:
                 timeout=Timeout(10.0, connect=5.0, pool=5.0, write=5.0),
                 messages=follow_up_messages(question, answer, context),
             )
+            self._count_tokens(response, "suggestions")
             raw = response.choices[0].message.content or ""
             return self._grounded_follow_ups(raw, context)
         except Exception:
