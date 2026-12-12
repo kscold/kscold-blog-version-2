@@ -90,7 +90,11 @@ export function sendVaultAgentMessage(
 export async function streamVaultAgentMessage(request: VaultAgentStreamRequest) {
   await readAgentStream({
     url: `${resolveApiBaseUrl()}/vault/agent/chat/stream`,
-    body: { message: request.question, activeFolderName: request.activeFolderName, sessionId: request.sessionId },
+    body: {
+      message: request.question,
+      activeFolderName: request.activeFolderName,
+      sessionId: request.sessionId,
+    },
     onEvent: request.onEvent,
     signal: request.signal,
   });
@@ -107,8 +111,14 @@ export function fetchVaultAgentHistory(sessionId: string, signal?: AbortSignal) 
   );
 }
 
-export function fetchVaultAgentRuns(page: number = 0, size: number = 10) {
-  return apiClient.get<PageResponse<VaultAgentRun>>(
-    `/admin/vault/agent/runs?page=${page}&size=${size}`
-  );
+export function fetchVaultAgentRuns(
+  page = 0,
+  size = 10,
+  options: { date?: string; signal?: AbortSignal } = {}
+) {
+  const params = new URLSearchParams({ page: String(page), size: String(size) });
+  if (options.date) params.set('date', options.date);
+  return apiClient.get<PageResponse<VaultAgentRun>>(`/admin/vault/agent/runs?${params}`, {
+    signal: options.signal,
+  });
 }

@@ -20,16 +20,32 @@ const TABS = [
 
 export function AdminVaultContainer() {
   const alert = useAlert();
-  const tab = useSearchParams().get('tab') === 'agent' ? 'agent' : 'notes';
+  const params = useSearchParams();
+  const selected = params.get('date') ?? '';
+  const date =
+    /^\d{4}-\d{2}-\d{2}$/.test(selected) &&
+    Number.isFinite(Date.parse(selected)) &&
+    new Date(selected).toISOString().startsWith(selected)
+      ? selected
+      : '';
+  const tab = params.get('tab') === 'agent' ? 'agent' : 'notes';
   const setTab = (next: VaultTab) => {
     if (next === tab) return;
     const url = new URL(window.location.href);
     if (next === 'agent') url.searchParams.set('tab', next);
-    else url.searchParams.delete('tab');
+    else {
+      url.searchParams.delete('tab');
+      url.searchParams.delete('date');
+    }
     window.history.pushState(null, '', url);
   };
   const [page, setPage] = useState(0);
-  const { data: notesData, isLoading } = useAllVaultNotes(page, 50);
+  const {
+    data: notesData,
+    isLoading,
+    isError,
+    refetch,
+  } = useAllVaultNotes(page, 50, tab === 'notes');
   const deleteNote = useDeleteVaultNote();
 
   const notes = notesData?.content || [];
@@ -52,7 +68,11 @@ export function AdminVaultContainer() {
       <AdminPageHeader
         eyebrow="Vault"
         title="Vault 노트 관리"
-        description={`노트 ${totalElements.toLocaleString('ko-KR')}개`}
+        description={
+          tab === 'notes' && notesData
+            ? `노트 ${totalElements.toLocaleString('ko-KR')}개`
+            : undefined
+        }
         actions={<AdminActionLink href="/admin/vault/new">새 노트 작성</AdminActionLink>}
       />
 
@@ -60,7 +80,14 @@ export function AdminVaultContainer() {
       <AdminTabs label="Vault 관리 구역" tabs={TABS} active={tab} onChange={setTab} />
 
       {tab === 'agent' ? (
-        <VaultAgentGovernancePanel />
+        <VaultAgentGovernancePanel key={date} date={date} />
+      ) : isError ? (
+        <div role="alert" className="flex flex-wrap items-center gap-3 text-sm">
+          노트를 불러오지 못했습니다.
+          <button type="button" onClick={() => void refetch()} className="min-h-11 underline">
+            다시 불러오기
+          </button>
+        </div>
       ) : isLoading ? (
         <div className="space-y-3">
           {[...Array(8)].map((_, index) => (

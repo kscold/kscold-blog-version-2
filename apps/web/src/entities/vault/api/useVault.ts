@@ -30,10 +30,12 @@ export function useVaultNotes(folderId: string, page: number = 0, size: number =
   });
 }
 
-export function useAllVaultNotes(page: number = 0, size: number = 50) {
+export function useAllVaultNotes(page: number = 0, size: number = 50, enabled = true) {
   return useQuery({
+    enabled,
     queryKey: ['vault', 'notes', { page, size }],
-    queryFn: () => apiClient.get<PageResponse<VaultNote>>(`/vault/notes?page=${page}&size=${size}`),
+    queryFn: ({ signal }) =>
+      apiClient.get<PageResponse<VaultNote>>(`/vault/notes?page=${page}&size=${size}`, { signal }),
   });
 }
 
@@ -49,8 +51,7 @@ export function useVaultNote(slug: string, initialData?: VaultNote) {
 export function useVaultBacklinks(noteId: string) {
   return useQuery({
     queryKey: ['vault', 'notes', noteId, 'backlinks'],
-    queryFn: () =>
-      apiClient.get<VaultBacklink[]>(`/vault/notes/${noteId}/backlinks/summary`),
+    queryFn: () => apiClient.get<VaultBacklink[]>(`/vault/notes/${noteId}/backlinks/summary`),
     enabled: !!noteId,
   });
 }
