@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { ArrowDown, Save } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useHydrated } from '@/shared/lib/useBrowserSnapshot';
 import { useCategories } from '@/entities/category';
@@ -31,6 +32,7 @@ interface Props {
 
 export function PostEditor({ mode, post, onSubmit, isSubmitting, autosaveKey }: Props) {
   const router = useRouter();
+  const submitter = useRef<HTMLElement | null>(null);
   const hydrated = useHydrated();
   const categories = useCategories();
   const editor = usePostForm(post);
@@ -117,16 +119,19 @@ export function PostEditor({ mode, post, onSubmit, isSubmitting, autosaveKey }: 
           <div className="flex flex-wrap gap-2">
             <a
               href="#post-publish-settings"
-              className="inline-flex min-h-11 items-center rounded-lg bg-surface-100 px-4 font-semibold text-surface-700"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-surface-300 bg-white px-3 font-semibold text-surface-700 hover:bg-surface-100 active:bg-surface-200 focus-visible:outline-2 focus-visible:outline-sky-700"
             >
-              발행 설정으로
+              발행 설정 <ArrowDown size={15} aria-hidden />
             </a>
-            <a
-              href="#post-submit-button"
-              className="inline-flex min-h-11 items-center rounded-lg border border-surface-200 px-4 font-semibold text-surface-700"
+            <button
+              type="submit"
+              form="post-editor-form"
+              data-testid="post-top-submit"
+              disabled={busy}
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-surface-900 px-3 font-semibold text-white hover:bg-surface-700 active:bg-surface-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 disabled:cursor-not-allowed disabled:opacity-60"
             >
-              저장으로
-            </a>
+              <Save size={16} aria-hidden /> {submitLabel}
+            </button>
           </div>
         </section>
         {autosave.recovery && (
@@ -153,10 +158,12 @@ export function PostEditor({ mode, post, onSubmit, isSubmitting, autosaveKey }: 
           </p>
         )}
         <form
+          id="post-editor-form"
           noValidate
           aria-busy={busy}
           onSubmit={event => {
             event.preventDefault();
+            submitter.current = (event.nativeEvent as SubmitEvent).submitter;
             void submission.begin();
           }}
         >
@@ -210,6 +217,7 @@ export function PostEditor({ mode, post, onSubmit, isSubmitting, autosaveKey }: 
         {submission.confirmation && (
           <PostPublishConfirmation
             value={submission.confirmation}
+            submitter={submitter}
             previous={baseline}
             busy={busy}
             onConfirm={() => void submission.confirm()}

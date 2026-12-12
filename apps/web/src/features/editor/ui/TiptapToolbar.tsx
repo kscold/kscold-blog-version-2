@@ -37,35 +37,56 @@ const icons: Record<string, LucideIcon> = {
   구분선: Minus,
 };
 
+const shortcuts = new Set(['H2', 'B', '링크', '이미지']);
+
 export function TiptapToolbar({
   buttons,
   testId,
+  compact,
 }: {
   buttons: ToolbarButtonConfig[];
-  testId: string;
+  testId?: string;
+  compact?: 'shortcuts' | 'extra';
 }) {
   return (
-    <div data-testid={testId} className="flex flex-wrap gap-1">
-      {buttons.map(button => (
-        <ToolbarButton key={button.title} {...button} />
-      ))}
+    <div
+      data-testid={testId}
+      className={
+        compact === 'shortcuts' ? 'flex flex-1 justify-around gap-1' : 'flex flex-wrap gap-1'
+      }
+    >
+      {buttons
+        .filter(button => compact !== 'shortcuts' || shortcuts.has(button.label))
+        .map(button => (
+          <ToolbarButton
+            key={button.title}
+            {...button}
+            desktopOnly={compact === 'extra' && shortcuts.has(button.label)}
+          />
+        ))}
     </div>
   );
 }
 
-function ToolbarButton({ label, title, active, onClick }: ToolbarButtonConfig) {
+function ToolbarButton({
+  label,
+  title,
+  active,
+  onClick,
+  desktopOnly,
+}: ToolbarButtonConfig & { desktopOnly: boolean }) {
   const Icon = icons[label];
   return (
     <button
       type="button"
       title={title}
-      aria-label={label}
+      aria-label={/^(H[123]|B|I)$/.test(label) ? title : label}
       aria-pressed={active}
       onMouseDown={event => event.preventDefault()}
       onClick={onClick}
-      className={`inline-flex min-h-10 min-w-10 items-center justify-center rounded-md px-2 text-xs font-semibold transition-colors ${active ? 'bg-sky-100 text-sky-900' : 'text-surface-700 hover:bg-surface-100'}`}
+      className={`${desktopOnly ? 'hidden sm:inline-flex' : 'inline-flex'} min-h-11 min-w-11 max-w-full items-center justify-center rounded-md px-2 text-xs font-semibold transition-colors active:bg-surface-200 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-sky-700 sm:min-h-10 sm:min-w-10 ${active ? 'bg-sky-100 text-sky-900' : 'text-surface-700 hover:bg-surface-100'}`}
     >
-      {Icon ? <Icon size={17} aria-hidden /> : label}
+      {Icon ? <Icon size={17} aria-hidden /> : <span className="truncate">{label}</span>}
     </button>
   );
 }

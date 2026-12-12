@@ -20,6 +20,11 @@ async function mockEditorApis(page: Page) {
   await mockApi(page, 'GET', '**/api/feeds/tags', success([]));
 }
 
+async function showExtraTools(page: Page) {
+  const more = page.getByRole('button', { name: '편집 도구 더보기' });
+  if (await more.isVisible()) await more.click();
+}
+
 test.describe('포스트 에디터 반응형 시나리오', () => {
   for (const stored of ['{"form":', '{"version":999}']) {
     test(`손상된 임시 보관을 안내하고 새 글 작성을 유지한다: ${stored}`, async ({ page }) => {
@@ -29,7 +34,9 @@ test.describe('포스트 에디터 반응형 시나리오', () => {
       const errors: string[] = [];
       page.on('pageerror', error => errors.push(error.message));
       await page.goto('/admin/posts/new');
-      await expect(page.getByTestId('post-autosave-status')).toContainText('임시 보관을 읽을 수 없습니다');
+      await expect(page.getByTestId('post-autosave-status')).toContainText(
+        '임시 보관을 읽을 수 없습니다'
+      );
       await page.getByTestId('post-editor-title').fill('계속 작성할 새 글');
       await expect(page.getByTestId('post-editor-title')).toHaveValue('계속 작성할 새 글');
       await expect(page.locator('.ProseMirror')).toBeVisible();
@@ -51,8 +58,12 @@ test.describe('포스트 에디터 반응형 시나리오', () => {
       await expect(page.locator('[data-testid="post-editor-cover"]')).toBeVisible();
       await expect(page.locator('[data-testid="post-editor-title"]')).toBeVisible();
       await expect(page.locator('[data-testid="post-editor-slug"]')).toBeVisible();
-      await expect(page.locator('[data-testid="post-editor-document"]')).toBeVisible({ timeout: 20000 });
-      await expect(page.locator('[data-testid="post-editor-toolbar"]')).toBeAttached({ timeout: 20000 });
+      await expect(page.locator('[data-testid="post-editor-document"]')).toBeVisible({
+        timeout: 20000,
+      });
+      await expect(page.locator('[data-testid="post-editor-toolbar"]')).toBeAttached({
+        timeout: 20000,
+      });
       await expect(page.locator('[data-testid="post-editor-quick-actions"]')).toBeAttached({
         timeout: 20000,
       });
@@ -149,10 +160,13 @@ test.describe('포스트 에디터 반응형 시나리오', () => {
       const editor = page.locator('.ProseMirror');
       await expect(editor).toBeVisible();
       await editor.click();
+      await showExtraTools(page);
       await page.getByRole('button', { name: '코드', exact: true }).click();
       await page.getByRole('button', { name: '언어', exact: true }).click();
       await editor.locator('pre').click();
       await page.keyboard.insertText(diagram.chart);
+      await expect(editor.locator('pre')).toHaveCount(1);
+      expect(await editor.locator('pre').textContent()).toBe(diagram.chart);
       await page.getByTestId('post-editor-view-preview').click();
 
       const rendered = page.locator('[data-mermaid-status="rendered"]');
@@ -163,18 +177,27 @@ test.describe('포스트 에디터 반응형 시나리오', () => {
     });
   }
 
-  test('작성기는 동영상 파일을 업로드하고 편집·미리보기에서 재생 가능한 영상을 유지한다', async ({ page, baseURL }) => {
+  test('작성기는 동영상 파일을 업로드하고 편집·미리보기에서 재생 가능한 영상을 유지한다', async ({
+    page,
+    baseURL,
+  }) => {
     await mockEditorApis(page);
     await seedAdminSession(page);
     const fixture = path.resolve('e2e/fixtures/editor-video.webm');
     const videoUrl = new URL('/e2e/editor-video.webm', baseURL).href;
     await mockApi(page, 'POST', '**/api/media/upload', success({ url: videoUrl }));
-    await page.route(videoUrl, route => route.fulfill({ path: fixture, contentType: 'video/webm' }));
+    await page.route(videoUrl, route =>
+      route.fulfill({ path: fixture, contentType: 'video/webm' })
+    );
     await page.goto('/admin/posts/new');
     await expect(page.locator('.ProseMirror')).toBeVisible();
+    await showExtraTools(page);
     const chooser = page.waitForEvent('filechooser');
     await page.getByRole('button', { name: '동영상', exact: true }).click();
-    const uploaded = page.waitForRequest(request => request.method() === 'POST' && new URL(request.url()).pathname === '/api/media/upload');
+    const uploaded = page.waitForRequest(
+      request =>
+        request.method() === 'POST' && new URL(request.url()).pathname === '/api/media/upload'
+    );
     await (await chooser).setFiles(fixture);
     const request = await uploaded;
     expect(request.headers()['content-type']).toContain('multipart/form-data');
@@ -182,12 +205,16 @@ test.describe('포스트 에디터 반응형 시나리오', () => {
 
     const editorVideo = page.locator('.ProseMirror video');
     await expect(editorVideo).toHaveAttribute('src', videoUrl);
-    await expect.poll(() => editorVideo.evaluate((video: HTMLVideoElement) => video.videoWidth)).toBeGreaterThan(0);
+    await expect
+      .poll(() => editorVideo.evaluate((video: HTMLVideoElement) => video.videoWidth))
+      .toBeGreaterThan(0);
     await page.getByTestId('post-editor-view-preview').click();
     const previewVideo = page.locator('video');
     await expect(previewVideo).toHaveCount(1);
     await expect(previewVideo).toHaveAttribute('src', videoUrl);
-    await expect.poll(() => previewVideo.evaluate((video: HTMLVideoElement) => video.videoWidth)).toBeGreaterThan(0);
+    await expect
+      .poll(() => previewVideo.evaluate((video: HTMLVideoElement) => video.videoWidth))
+      .toBeGreaterThan(0);
     expect(await previewVideo.evaluate((video: HTMLVideoElement) => video.error)).toBeNull();
   });
 });

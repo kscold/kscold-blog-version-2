@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useCallback, useRef } from 'react';
-import { useEditor } from '@tiptap/react';
+import { EditorContent, useEditor } from '@tiptap/react';
 import type { Editor } from '@tiptap/react';
 import { useMediaUpload } from '@/shared/lib/useMediaUpload';
 import {
@@ -17,12 +17,10 @@ import {
 } from '@/features/editor/lib/tiptapEditor';
 import {
   buildBlockToolbarButtons,
-  buildMobileToolbarButtonsForEditor,
   buildPrimaryToolbarButtons,
 } from '@/features/editor/model/tiptapToolbar';
 import { EditorSurfaceHeader } from '@/features/editor/ui/EditorSurfaceHeader';
 import { EditorBubbleMenu } from '@/features/editor/ui/EditorBubbleMenu';
-import { EditorContentArea } from '@/features/editor/ui/EditorContentArea';
 
 interface TiptapEditorProps {
   defaultContent?: string;
@@ -107,12 +105,11 @@ export default function TiptapEditor({
 
   const primaryButtons = buildPrimaryToolbarButtons(editor, actions);
   const blockButtons = buildBlockToolbarButtons(editor, actions);
-  const mobileButtons = buildMobileToolbarButtonsForEditor(editor, actions);
 
   return (
     <div
       data-testid="post-editor-document"
-      className="overflow-hidden rounded-lg border border-surface-200 bg-white shadow-xs"
+      className="overflow-clip rounded-lg border border-surface-200 bg-white"
     >
       <EditorSurfaceHeader
         isUploading={isUploading}
@@ -122,7 +119,7 @@ export default function TiptapEditor({
 
       <EditorBubbleMenu editor={editor} />
 
-      <EditorContentArea editor={editor} mobileButtons={mobileButtons} />
+      <EditorContent editor={editor} />
     </div>
   );
 }
