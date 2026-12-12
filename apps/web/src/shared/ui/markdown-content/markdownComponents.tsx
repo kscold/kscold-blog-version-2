@@ -4,6 +4,7 @@ import type { Components } from 'react-markdown';
 import { getVideoEmbedConfig } from '@/shared/lib/videoEmbed';
 import { VideoEmbed } from '@/shared/ui/VideoEmbed';
 import { VideoPlayer } from '@/shared/ui/VideoPlayer';
+import { MarkdownTable } from './MarkdownTable';
 import { MarkdownCodeBlock } from './markdownCodeBlock';
 import { ZoomableMarkdownImage } from './ZoomableMarkdownImage';
 
@@ -38,9 +39,10 @@ interface ImgHastNode {
 
 function hasOnlyImages(node: unknown, count = 1): boolean {
   const children =
-    (node as { children?: Array<{ type: string; tagName?: string; value?: string }> })?.children ?? [];
+    (node as { children?: Array<{ type: string; tagName?: string; value?: string }> })?.children ??
+    [];
   const nonWhitespaceChildren = children.filter(
-    child => !(child.type === 'text' && (child.value ?? '').trim() === ''),
+    child => !(child.type === 'text' && (child.value ?? '').trim() === '')
   );
   return (
     nonWhitespaceChildren.length === count &&
@@ -49,7 +51,8 @@ function hasOnlyImages(node: unknown, count = 1): boolean {
 }
 
 function extractImageNodes(node: unknown): ImgHastNode[] {
-  const children = (node as { children?: Array<{ type: string; tagName: string }> })?.children ?? [];
+  const children =
+    (node as { children?: Array<{ type: string; tagName: string }> })?.children ?? [];
   return children.filter(c => c.type === 'element' && c.tagName === 'img') as ImgHastNode[];
 }
 
@@ -60,7 +63,9 @@ function ImageGrid({ imgNodes }: { imgNodes: ImgHastNode[] }) {
       : '(max-width: 639px) calc(100vw - 32px), 290px';
 
   return (
-    <div className={`my-8 grid grid-cols-1 gap-3 ${imgNodes.length === 2 ? 'sm:grid-cols-2' : 'sm:grid-cols-3'}`}>
+    <div
+      className={`my-8 grid grid-cols-1 gap-3 ${imgNodes.length === 2 ? 'sm:grid-cols-2' : 'sm:grid-cols-3'}`}
+    >
       {imgNodes.map((imgNode, i) => {
         const src = imgNode.properties?.src;
         const alt = imgNode.properties?.alt ?? '';
@@ -161,7 +166,11 @@ export function createMarkdownComponents(
     pre: ({ children }) => <>{children}</>,
     code(props) {
       const { className, children } = props;
-      return <MarkdownCodeBlock className={className} isDark={isDark}>{children}</MarkdownCodeBlock>;
+      return (
+        <MarkdownCodeBlock className={className} isDark={isDark}>
+          {children}
+        </MarkdownCodeBlock>
+      );
     },
     img: ({ src, alt, node }) => (
       <ZoomableMarkdownImage
@@ -172,13 +181,7 @@ export function createMarkdownComponents(
         sizes="(max-width: 768px) calc(100vw - 32px), 896px"
       />
     ),
-    table: ({ children }) => (
-      <div role="region" aria-label="본문 표" tabIndex={0} className={`not-prose my-8 overflow-x-auto rounded-2xl border focus-visible:outline-2 focus-visible:outline-primary-500 ${tableSurfaceClass}`}>
-        <table className="m-0 w-full border-separate border-spacing-0 text-sm leading-6">
-          {children}
-        </table>
-      </div>
-    ),
+    table: ({ children }) => <MarkdownTable surface={tableSurfaceClass}>{children}</MarkdownTable>,
     thead: ({ children }) => <thead>{children}</thead>,
     tbody: ({ children }) => <tbody className={tableBodyClass}>{children}</tbody>,
     tr: ({ children }) => <tr>{children}</tr>,

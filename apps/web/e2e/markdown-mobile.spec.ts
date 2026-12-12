@@ -61,6 +61,8 @@ test('작은 표는 화면에 맞고 넓은 표만 표 안에서 키보드로 �
   await wide.focus();
   await page.keyboard.press('ArrowRight');
   await expect.poll(() => wide.evaluate(element => element.scrollLeft)).toBeGreaterThan(0);
+  await page.keyboard.press('ArrowLeft');
+  await expect.poll(() => wide.evaluate(element => element.scrollLeft)).toBe(0);
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth
@@ -164,6 +166,7 @@ test('모바일의 본문 제목·긴 주소가 넘치지 않고 이미지 묶�
 });
 
 test('데스크톱의 이미지 묶음은 기존처럼 나란히 보여 준다', async ({ page, request }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
   await openArticle({ page, request });
   const [first, second] = await pictureBounds(page);
   expect(second.x).toBeGreaterThanOrEqual(first.x + first.width);
