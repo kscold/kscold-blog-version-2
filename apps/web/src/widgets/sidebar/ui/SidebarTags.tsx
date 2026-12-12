@@ -38,9 +38,7 @@ export function SidebarTags({ tags, isLoading }: SidebarTagsProps) {
 
   return (
     <div>
-      <h2 className="text-xs font-bold text-surface-600 mb-4 tracking-[0.2em] uppercase">
-        Popular Tags
-      </h2>
+      <h2 className="mb-3 text-sm font-semibold text-surface-900">인기 태그</h2>
 
       {isLoading ? (
         <div className="flex flex-wrap gap-2">
@@ -54,7 +52,7 @@ export function SidebarTags({ tags, isLoading }: SidebarTagsProps) {
         <div className="space-y-4">
           {groups.map(group => (
             <div key={group.name}>
-              <p className="mb-2 text-[10px] font-bold tracking-[0.16em] text-surface-600">
+              <p className="mb-2 wrap-anywhere text-xs font-semibold text-surface-600">
                 {group.name}
               </p>
               <div className="flex flex-wrap gap-2">
@@ -67,11 +65,10 @@ export function SidebarTags({ tags, isLoading }: SidebarTagsProps) {
                         : `/tags/${encodeURIComponent(tag.name)}`
                     }
                     prefetch={false}
-                    className="group relative overflow-hidden rounded-lg border border-surface-200 bg-white px-3 py-1.5 text-xs font-bold text-surface-500 transition-all hover:border-surface-900 hover:text-surface-900"
+                    className="inline-flex min-h-9 min-w-0 max-w-full items-center gap-1 rounded-lg border border-surface-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-surface-700 transition-colors hover:border-surface-500 active:bg-surface-100 focus-visible:outline-2 focus-visible:outline-sky-700"
                   >
-                    <span className="absolute inset-0 bg-surface-50 opacity-0 transition-opacity group-hover:opacity-100" />
-                    <span className="relative z-10">#{tag.name}</span>
-                    <span className="relative z-10 ml-1 text-[10px] text-surface-600">
+                    <span className="min-w-0 wrap-anywhere">#{tag.name}</span>
+                    <span className="shrink-0 font-normal tabular-nums text-surface-600">
                       {tag.totalCount}
                     </span>
                   </Link>

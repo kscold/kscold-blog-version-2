@@ -2,7 +2,7 @@
 
 import { Skeleton } from '@/shared/ui/Skeleton';
 import { Category } from '@/shared/model/types/blog';
-import { CategoryTree } from '@/widgets/sidebar/ui/CategoryTree';
+import { CategoryTree } from './CategoryTree';
 
 interface SidebarCategoriesProps {
   categories: Category[] | undefined;
@@ -11,9 +11,7 @@ interface SidebarCategoriesProps {
 export function SidebarCategories({ categories }: SidebarCategoriesProps) {
   return (
     <div>
-      <h2 className="text-xs font-bold text-surface-600 mb-4 tracking-[0.2em] uppercase">
-        Categories
-      </h2>
+      <h2 className="mb-3 text-sm font-semibold text-surface-900">카테고리</h2>
       {categories ? (
         <CategoryTree categories={categories} />
       ) : (

@@ -1,39 +1,55 @@
 'use client';
 
 import Link from 'next/link';
-import { Category } from '@/shared/model/types/blog';
+import type { Category } from '@/shared/model/types/blog';
 
-export function CategoryTree({ categories, depth = 0 }: { categories: Category[]; depth?: number }) {
-  const rootCategories = categories.filter(cat => cat.depth === depth);
+export function CategoryTree({ categories }: { categories: Category[] }) {
+  const byParent = new Map<string, Category[]>();
+  const roots: Category[] = [];
+  for (const category of categories) {
+    if (category.depth === 0) roots.push(category);
+    else if (category.parent) {
+      const siblings = byParent.get(category.parent) ?? [];
+      siblings.push(category);
+      byParent.set(category.parent, siblings);
+    }
+  }
+  return <CategoryList items={roots} byParent={byParent} />;
+}
 
+function CategoryList({
+  items,
+  byParent,
+}: {
+  items: Category[];
+  byParent: Map<string, Category[]>;
+}) {
   return (
-    <ul className={depth > 0 ? 'ml-4 mt-1 space-y-1' : 'space-y-1'}>
-      {rootCategories.map(category => {
-        const children = categories.filter(
-          cat => cat.parent === category.id && cat.depth === depth + 1
-        );
-
+    <ul className={items[0]?.depth ? 'ml-3 mt-1 space-y-1' : 'space-y-1'}>
+      {items.map(category => {
+        const children = byParent
+          .get(category.id)
+          ?.filter(child => child.depth === category.depth + 1);
         return (
           <li key={category.id}>
             <Link
               href={`/blog/${category.slug}`}
               prefetch={false}
-              className="group flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm transition-all duration-300 hover:bg-white/5 hover:shadow-[inset_0_0_20px_rgba(6,182,212,0.1)] relative overflow-hidden"
+              className="group flex min-h-11 min-w-0 items-center gap-2 rounded-lg px-2 text-sm text-surface-700 transition-colors hover:bg-surface-100 hover:text-surface-950 active:bg-surface-200 focus-visible:outline-2 focus-visible:outline-sky-700"
             >
-              <div className="absolute left-0 w-1 h-0 bg-surface-900 group-hover:h-full transition-all duration-300 top-1/2 -translate-y-1/2 rounded-full opacity-0 group-hover:opacity-100" />
               {category.icon && (
-                <span className="text-surface-400 group-hover:text-surface-900 transition-colors relative z-10">
+                <span aria-hidden="true" className="shrink-0 text-surface-600">
                   {category.icon}
                 </span>
               )}
-              <span className="flex-1 text-surface-600 group-hover:text-surface-900 transition-colors font-medium tracking-wide relative z-10">
-                {category.name}
-              </span>
-              <span className="text-[10px] text-surface-600 group-hover:text-surface-900 font-mono relative z-10">
+              <span className="min-w-0 flex-1 wrap-anywhere font-medium">{category.name}</span>
+              <span className="shrink-0 text-xs tabular-nums text-surface-600">
                 {category.postCount}
               </span>
             </Link>
-            {children.length > 0 && <CategoryTree categories={categories} depth={depth + 1} />}
+            {children && children.length > 0 && (
+              <CategoryList items={children} byParent={byParent} />
+            )}
           </li>
         );
       })}
