@@ -20,10 +20,17 @@ export function useLazyPdfPage({ width, rotation, scrollRef }: LazyPdfPageOption
     const node = pageRef.current;
     if (!node || !scrollRef.current) return;
     // 긴 이력서도 근처 페이지만 캔버스·텍스트 레이어를 유지한다.
-    const observer = new IntersectionObserver(([entry]) => setIsNear(entry.isIntersecting), {
-      root: scrollRef.current,
-      rootMargin: '800px 0px',
-    });
+    const observer = new IntersectionObserver(
+      entries => {
+        // 한 프레임 안에 페이지를 여러 번 오가면 이전 위치와 최종 위치가 함께 도착한다.
+        const latest = entries.at(-1);
+        if (latest) setIsNear(latest.isIntersecting);
+      },
+      {
+        root: scrollRef.current,
+        rootMargin: '800px 0px',
+      }
+    );
     observer.observe(node);
     return () => observer.disconnect();
   }, [scrollRef]);

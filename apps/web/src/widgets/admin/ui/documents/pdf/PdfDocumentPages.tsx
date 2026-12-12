@@ -27,6 +27,7 @@ export function PdfDocumentPages({ state }: { state: PdfReaderState }) {
         <LazyPdfPage
           key={index + 1}
           pageNumber={index + 1}
+          isCurrent={index + 1 === state.navigation.pageNumber}
           width={state.pageWidth}
           rotation={state.rotation}
           scrollRef={state.scrollRef}

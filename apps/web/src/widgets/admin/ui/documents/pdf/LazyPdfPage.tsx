@@ -6,6 +6,7 @@ import { useLazyPdfPage, type LazyPdfPageState } from '../../../model/useLazyPdf
 
 interface LazyPageProps {
   pageNumber: number;
+  isCurrent: boolean;
   width: number;
   rotation: number;
   scrollRef: RefObject<HTMLDivElement | null>;
@@ -28,7 +29,7 @@ function PdfPageCanvas({ pageNumber, width, rotation, state }: PdfPageCanvasProp
       onRenderError={state.onError}
       onLoadError={state.onError}
       loading={
-        <p className="p-6 text-center text-xs text-surface-400">{pageNumber}페이지 로딩 중</p>
+        <p className="p-6 text-center text-xs text-surface-600">{pageNumber}페이지 로딩 중</p>
       }
       error={
         <p className="p-6 text-center text-sm text-surface-600">이 페이지를 표시할 수 없습니다.</p>
@@ -49,10 +50,10 @@ export function LazyPdfPage(props: LazyPageProps) {
       style={{ width, minHeight: state.height }}
       aria-label={`${pageNumber}페이지`}
     >
-      {state.isNear ? (
+      {props.isCurrent || state.isNear ? (
         <PdfPageCanvas {...props} state={state} />
       ) : (
-        <span className="absolute inset-0 flex items-center justify-center text-xs text-surface-400">
+        <span className="absolute inset-0 flex items-center justify-center text-xs text-surface-600">
           {pageNumber}페이지
         </span>
       )}
