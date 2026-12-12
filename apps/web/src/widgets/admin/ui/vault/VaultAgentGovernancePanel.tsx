@@ -12,7 +12,7 @@ export function VaultAgentGovernancePanel() {
   const runs = data?.content ?? [];
 
   return (
-    <section className="overflow-hidden rounded-3xl border border-surface-200 bg-white">
+    <section id="agent-runs" className="scroll-mt-24 overflow-hidden rounded-3xl border border-surface-200 bg-white">
       <div className="flex flex-col gap-3 border-b border-surface-100 p-5 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <p className="font-mono text-xs font-black uppercase tracking-[0.24em] text-cyan-500">Agent Governance</p>

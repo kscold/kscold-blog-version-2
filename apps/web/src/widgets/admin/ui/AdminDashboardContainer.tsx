@@ -15,6 +15,7 @@ import { DashboardAttention } from './dashboard/DashboardAttention';
 import { DashboardRecentPosts } from './dashboard/DashboardRecentPosts';
 import { DashboardShortcuts } from './dashboard/DashboardShortcuts';
 import { DashboardStatGrid } from './dashboard/DashboardStatGrid';
+import { AgentUsage } from './dashboard/AgentUsage';
 
 const SECTION_TITLE = 'text-lg font-black text-surface-900';
 
@@ -76,6 +77,7 @@ export function AdminDashboardContainer() {
 
       <DashboardAttention />
       <DashboardStatGrid stats={stats} />
+      {role === 'ADMIN' && <AgentUsage />}
       <DashboardRecentPosts posts={postsData?.content || []} />
       <DashboardShortcuts />
 
