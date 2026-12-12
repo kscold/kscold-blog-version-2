@@ -65,15 +65,24 @@ export default function ChatModal({
   } = useAgentChat(isOpen);
 
   const question = isOpen ? initialQuestion : undefined;
-  const [preparedQuestion, setPreparedQuestion] = useState<string | undefined>(undefined);
-  if (preparedQuestion !== question) {
-    setPreparedQuestion(question);
+  const [entry, setEntry] = useState<{ question?: string; automatic: boolean }>({
+    automatic: false,
+  });
+  if (entry.question !== question) {
+    // 예시만 진입 지점에 맞춰 바꾼다. 직접 편집한 문장은 대화를 닫아도 보관한다.
+    const replace = entry.automatic || !agentInput.trim();
+    setEntry({ question, automatic: replace && !!question });
+    if (replace) setAgentInput(question ?? '');
     if (question) {
       setMode('agent');
-      if (!agentInput.trim()) setAgentInput(question);
       setIsSuggestionsOpen(false);
     }
   }
+
+  const editQuestion = (value: string) => {
+    if (entry.automatic) setEntry({ question, automatic: false });
+    setAgentInput(value);
+  };
 
   const username = user?.displayName || user?.username || '';
   const ownerChat = useChatSocket({
@@ -194,7 +203,7 @@ export default function ChatModal({
                       !!agentHistoryError
                     }
                     isLoadingHistory={isAgentHistoryLoading}
-                    onChange={setAgentInput}
+                    onChange={editQuestion}
                     onSubmit={handleSendAgentMessage}
                   />
                 </div>

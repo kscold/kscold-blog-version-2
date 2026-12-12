@@ -127,3 +127,32 @@ test('관리자가 1024px에서 공개 화면을 볼 때 로고와 메뉴가 잘
   });
   expect(fits).toBe(true);
 });
+
+test('이전글로 이동해 다시 질문하면 현재 글 제목만 남고 직접 쓴 내용은 유지한다', async ({
+  page,
+}) => {
+  await prepareAgentChat(page);
+  let sends = 0;
+  page.on('request', request => {
+    if (request.url().includes('/agent/chat/stream')) sends++;
+  });
+  await page.goto('/blog/engineering/ci-frontend-verification');
+  const ask = page.getByRole('link', { name: '이 글에 대해 묻기' });
+  const input = page.getByRole('textbox', { name: 'Agent에게 보낼 질문' });
+  const close = page.getByRole('button', { name: '채팅 닫기' });
+  const nav = page.getByRole('navigation', { name: '게시글 간 이동' });
+  await ask.click();
+  await expect(input).toHaveValue(/CI 프런트엔드 검증 글/);
+  await close.click();
+  await nav.getByRole('link', { name: /이전글/ }).click();
+  await expect(page).toHaveURL(/\/ci-older$/);
+  await ask.click();
+  await expect(input).toHaveValue('블로그 글 「CI 이전 글」의 핵심 내용을 요약해줘.');
+  await input.fill('내가 쓰던 질문');
+  await close.click();
+  await nav.getByRole('link', { name: /다음글/ }).click();
+  await expect(page).toHaveURL(/\/ci-frontend-verification$/);
+  await ask.click();
+  await expect(input).toHaveValue('내가 쓰던 질문');
+  expect(sends).toBe(0);
+});
