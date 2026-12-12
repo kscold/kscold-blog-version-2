@@ -8,9 +8,11 @@ import com.kscold.blog.vault.agent.application.service.AgentUsageService;
 import com.kscold.blog.vault.agent.application.service.VaultAgentGovernanceService;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
+import java.time.LocalDate;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Sort;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -38,10 +40,14 @@ public class VaultAgentGovernanceController {
     @GetMapping("/runs")
     public ResponseEntity<ApiResponse<Page<AgentRunResponse>>> getRuns(
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size) {
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+                    LocalDate date) {
         var pageable =
                 BoundedPageRequestFactory.of(
-                        page, Math.min(size, 50), Sort.by(Sort.Direction.DESC, "createdAt"));
-        return ResponseEntity.ok(ApiResponse.success(governanceService.getRuns(pageable)));
+                        page, Math.min(size, 50), Sort.by(Sort.Direction.DESC, "createdAt", "_id"));
+        return ResponseEntity.ok()
+                .cacheControl(org.springframework.http.CacheControl.noStore())
+                .body(ApiResponse.success(governanceService.getRuns(pageable, date)));
     }
 }

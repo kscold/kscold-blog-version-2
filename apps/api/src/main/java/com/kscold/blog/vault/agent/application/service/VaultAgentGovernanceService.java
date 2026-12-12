@@ -2,7 +2,9 @@ package com.kscold.blog.vault.agent.application.service;
 
 import com.kscold.blog.vault.agent.application.dto.response.AgentRunResponse;
 import com.kscold.blog.vault.agent.application.dto.response.SourceNote;
+import com.kscold.blog.vault.agent.domain.port.out.AgentUsageRepository;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.Date;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -12,6 +14,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.stereotype.Service;
 
@@ -24,13 +27,20 @@ public class VaultAgentGovernanceService {
 
     private final MongoTemplate mongoTemplate;
 
-    public Page<AgentRunResponse> getRuns(Pageable pageable) {
-        var query = new Query().with(pageable);
+    public Page<AgentRunResponse> getRuns(Pageable pageable, LocalDate date) {
+        var filter = new Query();
+        if (date != null) {
+            var start = date.atStartOfDay(AgentUsageRepository.SEOUL).toInstant();
+            var end = date.plusDays(1).atStartOfDay(AgentUsageRepository.SEOUL).toInstant();
+            filter.addCriteria(
+                    Criteria.where("createdAt").gte(Date.from(start)).lt(Date.from(end)));
+        }
+        var query = Query.of(filter).with(pageable);
         List<AgentRunResponse> content =
                 mongoTemplate.find(query, Document.class, COLLECTION).stream()
                         .map(this::toResponse)
                         .toList();
-        long total = mongoTemplate.count(new Query(), COLLECTION);
+        long total = mongoTemplate.count(filter, COLLECTION);
         return new PageImpl<>(content, pageable, total);
     }
 

@@ -10,5 +10,10 @@ public record AgentUsageResponse(
         long suggestionCalls,
         List<Day> daily) {
     public record Day(
-            String date, long questions, long memberQuestions, long answers, long citedAnswers) {}
+            String date,
+            long questions,
+            long memberQuestions,
+            long answers,
+            long citedAnswers,
+            Long tokens) {}
 }
