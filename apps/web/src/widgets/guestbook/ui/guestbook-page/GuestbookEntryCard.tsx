@@ -1,5 +1,6 @@
 'use client';
 
+import { CornerDownRight, Reply, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { formatDateTime, formatRelativeTime } from '@/shared/lib/format-utils';
 import type { GuestbookEntry } from '@/shared/model/types/guestbook';
@@ -33,36 +34,45 @@ export function GuestbookEntryCard({
   };
 
   return (
-    <article data-testid="guestbook-entry" className="min-w-0 py-5 wrap-anywhere">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-sm font-bold text-surface-900">{entry.authorName}</span>
-            {entry.isAdmin && <span className="text-xs font-semibold text-sky-800">관리자</span>}
-          </div>
-          <p className="mt-1 text-xs text-surface-600" title={formatDateTime(entry.createdAt)}>
+    <article
+      data-testid="guestbook-entry"
+      className="min-w-0 wrap-anywhere rounded-3xl border border-surface-200 bg-white p-5 shadow-xs sm:p-6"
+    >
+      <div className="flex items-start justify-between gap-2">
+        <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1">
+          <span className="text-sm font-bold text-surface-900">{entry.authorName}</span>
+          {entry.isAdmin && <span className="text-xs font-semibold text-sky-800">관리자</span>}
+          <time
+            dateTime={entry.createdAt}
+            className="text-xs text-surface-600"
+            title={formatDateTime(entry.createdAt)}
+          >
             {formatRelativeTime(entry.createdAt)}
-          </p>
+          </time>
         </div>
 
         {entry.canDelete && (
           <button
             onClick={() => onDelete(entry.id)}
             data-testid="guestbook-delete"
-            className="min-h-11 px-3 text-sm text-surface-600 hover:text-red-700"
+            type="button"
+            aria-label="방명록 삭제"
+            title="방명록 삭제"
+            className="-my-3 -mr-3 grid size-11 shrink-0 place-items-center rounded-full text-surface-500 hover:bg-red-50 hover:text-red-700"
           >
-            삭제
+            <Trash2 size={16} aria-hidden="true" />
           </button>
         )}
       </div>
 
-      <p className="mt-4 whitespace-pre-wrap wrap-break-word text-sm leading-7 text-surface-700">
+      <p className="mt-3 whitespace-pre-wrap break-keep text-sm leading-relaxed text-surface-800 sm:text-base sm:leading-relaxed">
         {entry.content}
       </p>
 
       {entry.reply && (
-        <div className="mt-4 border-l-2 border-sky-600 pl-4 py-1">
+        <div className="mt-4 rounded-2xl bg-surface-100 px-4 py-3">
           <div className="flex flex-wrap items-center gap-2">
+            <CornerDownRight size={16} aria-hidden="true" className="text-surface-600" />
             <span className="text-sm font-semibold text-surface-900">주인장 답글</span>
             <span
               className="text-xs text-surface-600"
@@ -71,7 +81,7 @@ export function GuestbookEntryCard({
               {formatRelativeTime(entry.reply.repliedAt)}
             </span>
           </div>
-          <p className="mt-2 whitespace-pre-wrap wrap-break-word text-sm leading-7 text-surface-800">
+          <p className="mt-1.5 whitespace-pre-wrap break-keep text-sm leading-6 text-surface-800">
             {entry.reply.content}
           </p>
         </div>
@@ -87,22 +97,22 @@ export function GuestbookEntryCard({
                 disabled={isReplying}
                 value={replyContent}
                 onChange={e => setReplyContent(e.target.value)}
-                placeholder="답글을 입력하세요..."
+                placeholder="답글을 적어 주세요."
                 maxLength={500}
                 autoFocus
-                className="w-full min-w-0 rounded-lg border border-surface-300 bg-white px-3 py-2 text-base sm:flex-1 focus:outline-hidden focus:ring-1 focus:ring-surface-400"
+                className="w-full min-w-0 rounded-2xl border border-surface-500/85 bg-white px-3 py-2 text-base sm:flex-1 focus:outline-hidden focus:ring-1 focus:ring-surface-400"
               />
               <button
                 type="submit"
                 disabled={isReplying || !replyContent.trim()}
-                className="min-h-11 rounded-lg bg-surface-900 px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-surface-800 disabled:opacity-50"
+                className="min-h-11 rounded-full bg-surface-900 px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-surface-800 disabled:opacity-50"
               >
                 {isReplying ? '등록 중' : '등록'}
               </button>
               <button
                 type="button"
                 onClick={() => setIsComposerOpen(false)}
-                className="min-h-11 rounded-lg border border-surface-200 px-3 py-2 text-xs font-semibold text-surface-600 hover:text-surface-900"
+                className="min-h-11 rounded-full border border-surface-200 px-3 py-2 text-xs font-semibold text-surface-600 hover:text-surface-900"
               >
                 취소
               </button>
@@ -111,8 +121,9 @@ export function GuestbookEntryCard({
             <button
               onClick={() => setIsComposerOpen(true)}
               data-testid="guestbook-reply-open"
-              className="min-h-11 rounded-lg border border-surface-300 px-3 py-1.5 text-xs font-semibold text-surface-600 transition-colors hover:border-surface-900 hover:text-surface-900"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-surface-200 px-4 py-1.5 text-xs font-semibold text-surface-600 transition-colors hover:border-surface-900 hover:text-surface-900"
             >
+              <Reply size={15} aria-hidden="true" />
               답글 남기기
             </button>
           )}

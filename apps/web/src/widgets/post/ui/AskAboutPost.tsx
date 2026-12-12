@@ -9,7 +9,7 @@ export function AskAboutPost({ title }: { title: string }) {
       href="?chat=open&agentTopic=post"
       data-question-title={title}
       aria-haspopup="dialog"
-      className="mb-4 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-sky-800 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 active:text-sky-950"
+      className="mb-4 inline-flex min-h-11 items-center gap-2 rounded-full bg-sky-50 px-4 text-sm font-semibold text-sky-800 hover:bg-sky-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 active:text-sky-950"
       onClick={event => {
         if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
         event.preventDefault();

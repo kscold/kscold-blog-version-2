@@ -1,18 +1,24 @@
+import { MessagesSquare } from 'lucide-react';
+
 export function GuestbookHero({ totalEntries }: { totalEntries?: number }) {
   return (
-    <header className="space-y-2">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h1 className="min-w-0 wrap-break-word text-2xl font-bold text-surface-950 sm:text-3xl">
-          <span data-testid="guestbook-title">방명록을 남겨주세요</span>
-        </h1>
+    <header className="rounded-3xl border border-surface-200 bg-white p-5 shadow-xs sm:rounded-4xl sm:p-7 xl:sticky xl:top-24 xl:p-8">
+      <div className="flex items-center justify-between gap-3 text-sm text-surface-600">
+        <span className="inline-flex items-center gap-2 font-semibold">
+          <MessagesSquare aria-hidden="true" size={18} />
+          Guestbook
+        </span>
         {totalEntries !== undefined && (
-          <p className="text-sm tabular-nums text-surface-600">
-            전체 {totalEntries.toLocaleString('ko-KR')}개
-          </p>
+          <p className="tabular-nums">전체 {totalEntries.toLocaleString('ko-KR')}개</p>
         )}
       </div>
-      <p className="break-keep text-sm leading-6 text-surface-700 sm:text-base">
-        읽은 글에 대한 생각이나 블로그를 쓰면서 불편했던 점도 좋습니다.
+      <h1 className="mt-3 text-2xl font-bold text-surface-900 sm:text-3xl xl:mt-6 xl:text-4xl xl:leading-tight">
+        <span data-testid="guestbook-title">
+          방명록을 <span className="xl:block">남겨주세요!</span>
+        </span>
+      </h1>
+      <p className="mt-2 break-keep text-sm leading-6 text-surface-600 sm:text-base sm:leading-7 xl:mt-4">
+        짧은 인사도, 읽은 글에 대한 생각도 좋아요.
       </p>
     </header>
   );

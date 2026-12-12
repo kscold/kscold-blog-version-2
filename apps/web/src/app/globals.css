@@ -18,7 +18,7 @@
   --color-primary-950: #082f49;
 
   --color-background-dark: #020410;
-  --color-background-light: #ffffff;
+  --color-background-light: var(--color-white);
 
   --color-accent-light: #67e8f9;
   --color-accent: #06b6d4;
@@ -37,6 +37,11 @@
   --color-surface-800: #1e293b;
   --color-surface-900: #0f172a;
   --color-surface-950: #020617;
+
+  --color-code-comment: #7c8597;
+  --color-code-keyword: #c084fc;
+  --color-code-string: #86efac;
+  --color-code-number: #fda4af;
 
   --text-xs: 0.75rem;
   --text-xs--line-height: 1rem;
@@ -168,6 +173,7 @@
   }
 
   /* v3의 클릭 가능한 컨트롤과 입력 안내색을 유지한다. */
+  a[download][href],
   button:not(:disabled),
   [role='button']:not(:disabled) {
     cursor: pointer;
@@ -273,10 +279,6 @@
     .hero-logo-shadow {
       animation: hero-shadow 6s ease-in-out infinite;
     }
-
-    .hero-scroll-line {
-      animation: hero-scroll-line 2.4s cubic-bezier(0.65, 0, 0.35, 1) infinite;
-    }
   }
 
   @keyframes hero-flow {
@@ -312,32 +314,13 @@
     }
   }
 
-  @keyframes hero-scroll-line {
-    0% {
-      transform: scaleY(0);
-      transform-origin: top;
-    }
-    45% {
-      transform: scaleY(1);
-      transform-origin: top;
-    }
-    55% {
-      transform: scaleY(1);
-      transform-origin: bottom;
-    }
-    100% {
-      transform: scaleY(0);
-      transform-origin: bottom;
-    }
-  }
-
   /* 선명한 카드 표면 */
   .gallery-card {
     @apply bg-white dark:bg-surface-950;
     @apply border border-surface-200 dark:border-surface-800;
     @apply rounded-xl;
     @apply shadow-gallery;
-    @apply transition-all duration-300 ease-out;
+    @apply transition-colors duration-300 ease-out;
   }
 
   /* 은은한 보더 강조 */
@@ -349,18 +332,11 @@
 
   .card-3d-inner {
     transform-style: preserve-3d;
-    transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
   }
 
   .card-3d:hover .card-3d-inner {
     transform: rotateY(5deg) rotateX(5deg);
-  }
-
-  /* 청록 계열 글로우 텍스트 */
-  .text-glow {
-    text-shadow:
-      0 0 10px rgba(6, 182, 212, 0.5),
-      0 0 20px rgba(6, 182, 212, 0.3);
   }
 
   /* 떠오르는 듯한 호버 효과 */
@@ -482,7 +458,7 @@
     inset: 0;
     z-index: 2;
     pointer-events: none;
-    background: rgba(14, 165, 233, 0.16);
+    background: color-mix(in srgb, var(--color-primary-500) 16%, transparent);
   }
 
   .tiptap-editor-surface .column-resize-handle {
@@ -493,7 +469,7 @@
     z-index: 3;
     width: 4px;
     pointer-events: none;
-    background: #38bdf8;
+    background: var(--color-primary-400);
   }
 
   .resize-cursor {
@@ -503,7 +479,7 @@
 
   .tiptap-editor-surface .hljs-comment,
   .tiptap-editor-surface .hljs-quote {
-    color: #7c8597;
+    color: var(--color-code-comment);
   }
 
   .tiptap-editor-surface .hljs-keyword,
@@ -511,7 +487,7 @@
   .tiptap-editor-surface .hljs-literal,
   .tiptap-editor-surface .hljs-section,
   .tiptap-editor-surface .hljs-link {
-    color: #c084fc;
+    color: var(--color-code-keyword);
   }
 
   .tiptap-editor-surface .hljs-string,
@@ -522,18 +498,18 @@
   .tiptap-editor-surface .hljs-symbol,
   .tiptap-editor-surface .hljs-bullet,
   .tiptap-editor-surface .hljs-addition {
-    color: #86efac;
+    color: var(--color-code-string);
   }
 
   .tiptap-editor-surface .hljs-number,
   .tiptap-editor-surface .hljs-variable,
   .tiptap-editor-surface .hljs-template-variable {
-    color: #fda4af;
+    color: var(--color-code-number);
   }
 
   .tiptap-editor-surface .hljs-built_in,
   .tiptap-editor-surface .hljs-class .hljs-title {
-    color: #7dd3fc;
+    color: var(--color-primary-300);
   }
 
   .tiptap-editor-surface .hljs-emphasis {
@@ -654,7 +630,7 @@
     -webkit-appearance: none;
     background: transparent;
     color: transparent;
-    accent-color: #06b6d4;
+    accent-color: var(--color-primary-700);
     pointer-events: auto;
     cursor: ew-resize;
     touch-action: pan-y;
@@ -671,17 +647,16 @@
   .admin-night-range-slider::-webkit-slider-thumb {
     -webkit-appearance: none;
     appearance: none;
-    height: 26px;
-    width: 26px;
+    box-sizing: border-box;
+    height: 28px;
+    width: 28px;
     border-radius: 9999px;
-    background: #ffffff;
-    border: 2px solid #06b6d4;
-    box-shadow: 0 12px 30px -12px rgba(6, 182, 212, 0.5);
+    background: var(--color-surface-50);
+    border: 2px solid var(--color-primary-700);
+    box-shadow: var(--shadow-sm);
     cursor: pointer;
-    margin-top: -7px;
-    transition:
-      transform 140ms ease,
-      box-shadow 140ms ease;
+    margin-top: -8px;
+    transition: box-shadow 140ms ease;
   }
 
   .admin-night-range-slider::-moz-range-track {
@@ -697,28 +672,25 @@
   }
 
   .admin-night-range-slider::-moz-range-thumb {
-    height: 26px;
-    width: 26px;
+    box-sizing: border-box;
+    height: 28px;
+    width: 28px;
     border-radius: 9999px;
-    background: #ffffff;
-    border: 2px solid #06b6d4;
-    box-shadow: 0 12px 30px -12px rgba(6, 182, 212, 0.5);
+    background: var(--color-surface-50);
+    border: 2px solid var(--color-primary-700);
+    box-shadow: var(--shadow-sm);
     cursor: pointer;
-    transition:
-      transform 140ms ease,
-      box-shadow 140ms ease;
+    transition: box-shadow 140ms ease;
   }
 
   .admin-night-range-slider:hover::-webkit-slider-thumb,
-  .admin-night-range-slider.is-dragging::-webkit-slider-thumb {
-    transform: scale(1.06);
-    box-shadow: 0 16px 34px -12px rgba(6, 182, 212, 0.6);
+  .admin-night-range-slider:active::-webkit-slider-thumb {
+    box-shadow: 0 0 0 4px var(--color-primary-100);
   }
 
   .admin-night-range-slider:hover::-moz-range-thumb,
-  .admin-night-range-slider.is-dragging::-moz-range-thumb {
-    transform: scale(1.06);
-    box-shadow: 0 16px 34px -12px rgba(6, 182, 212, 0.6);
+  .admin-night-range-slider:active::-moz-range-thumb {
+    box-shadow: 0 0 0 4px var(--color-primary-100);
   }
 
   /* 노션식 빈 블록 플레이스홀더 — 현재 빈 블록에만 안내 표시 */
@@ -726,7 +698,7 @@
     content: attr(data-placeholder);
     float: left;
     height: 0;
-    color: #94a3b8;
+    color: var(--color-surface-400);
     pointer-events: none;
   }
 
@@ -805,7 +777,7 @@
 
 .drag-handle:hover {
   opacity: 1;
-  background-color: rgba(148, 163, 184, 0.16);
+  background-color: color-mix(in srgb, var(--color-surface-400) 16%, transparent);
 }
 
 .drag-handle:active {

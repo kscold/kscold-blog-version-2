@@ -29,7 +29,7 @@ export function GuestbookEntriesSection({
     return (
       <div className="space-y-3">
         {[...Array(4)].map((_, index) => (
-          <div key={index} className="h-28 motion-safe:animate-pulse rounded-lg bg-surface-100" />
+          <div key={index} className="h-28 motion-safe:animate-pulse rounded-3xl bg-surface-100" />
         ))}
       </div>
     );
@@ -39,7 +39,7 @@ export function GuestbookEntriesSection({
     return (
       <div
         data-testid="guestbook-empty-state"
-        className="py-10 text-center text-sm text-surface-700"
+        className="rounded-3xl border border-dashed border-surface-300 bg-white py-10 text-center text-sm text-surface-700"
       >
         첫 번째 인사를 남겨주세요.
       </div>
@@ -47,8 +47,8 @@ export function GuestbookEntriesSection({
   }
 
   return (
-    <>
-      <div className="divide-y divide-surface-200">
+    <div className="space-y-6">
+      <div className="space-y-4">
         {entries.map(entry => (
           <GuestbookEntryCard
             key={entry.id}
@@ -62,6 +62,6 @@ export function GuestbookEntriesSection({
       </div>
 
       <Pagination page={page} totalPages={totalPages} onPageChange={onPageChange} />
-    </>
+    </div>
   );
 }

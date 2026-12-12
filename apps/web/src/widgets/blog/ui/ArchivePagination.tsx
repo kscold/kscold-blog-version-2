@@ -2,6 +2,8 @@
 
 import { useLayoutEffect } from 'react';
 import Link from 'next/link';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { paginationCurrent, paginationLink, paginationNav } from '@/shared/ui/paginationStyles';
 import { getArchivePagePath, MAX_ARCHIVE_PAGES } from '../lib/archivePage';
 
 interface ArchivePaginationProps {
@@ -12,13 +14,16 @@ interface ArchivePaginationProps {
   showSinglePage?: boolean;
 }
 
-const LINK_CLASS =
-  'inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-surface-200 bg-white px-3 py-2 text-sm font-bold text-surface-600 hover:border-surface-400 hover:text-surface-900';
-
 // 서버 페이지 교체로 컴포넌트가 다시 마운트되어도 클릭한 목적지를 한 번만 처리한다.
 let pendingPagePath: string | null = null;
 
-export function ArchivePagination({ basePath, page, totalPages, ariaLabel, showSinglePage = false }: ArchivePaginationProps) {
+export function ArchivePagination({
+  basePath,
+  page,
+  totalPages,
+  ariaLabel,
+  showSinglePage = false,
+}: ArchivePaginationProps) {
   useLayoutEffect(() => {
     if (pendingPagePath !== getArchivePagePath(basePath, page)) return;
     pendingPagePath = null;
@@ -30,7 +35,7 @@ export function ArchivePagination({ basePath, page, totalPages, ariaLabel, showS
   const pages = Array.from({ length: Math.min(5, lastPage) }, (_, index) => start + index);
 
   return (
-    <nav aria-label={ariaLabel} className="flex flex-wrap items-center justify-center gap-2">
+    <nav aria-label={ariaLabel} className={paginationNav}>
       {page > 1 && (
         <ArchivePageLink basePath={basePath} number={page - 1} label="이전 페이지" rel="prev" />
       )}
@@ -55,14 +60,25 @@ function ArchivePageRange({
 }) {
   const firstVisiblePage = pages[0] ?? page;
   const lastVisiblePage = pages.at(-1) ?? page;
+  // 좁은 화면에서도 맨 앞과 끝은 유지하고, 현재 페이지 주변의 숫자만 줄인다.
+  const mobileStart = lastPage <= 5 ? 1 : Math.max(2, Math.min(page - 1, lastPage - 3));
+  const mobileEnd = lastPage <= 5 ? lastPage : mobileStart + 2;
   return (
     <>
       {firstVisiblePage > 1 && <ArchivePageNumber basePath={basePath} number={1} page={page} />}
-      {firstVisiblePage > 2 && <ArchivePageGap />}
+      <ArchivePageGap desktop={firstVisiblePage > 2} mobile={mobileStart > 2} />
       {pages.map(number => (
-        <ArchivePageNumber key={number} basePath={basePath} number={number} page={page} />
+        <ArchivePageNumber
+          key={number}
+          basePath={basePath}
+          number={number}
+          page={page}
+          compact={
+            number !== 1 && number !== lastPage && (number < mobileStart || number > mobileEnd)
+          }
+        />
       ))}
-      {lastVisiblePage < lastPage - 1 && <ArchivePageGap />}
+      <ArchivePageGap desktop={lastVisiblePage < lastPage - 1} mobile={mobileEnd < lastPage - 1} />
       {lastVisiblePage < lastPage && (
         <ArchivePageNumber basePath={basePath} number={lastPage} page={page} />
       )}
@@ -70,36 +86,72 @@ function ArchivePageRange({
   );
 }
 
-function ArchivePageGap() {
-  return <span aria-hidden="true" className="px-1 text-surface-400">…</span>;
+function ArchivePageGap({ desktop, mobile }: { desktop: boolean; mobile: boolean }) {
+  if (!desktop && !mobile) return null;
+  return (
+    <span
+      aria-hidden="true"
+      className={`text-xs text-surface-500 sm:px-1 ${!desktop ? 'sm:hidden' : !mobile ? 'max-sm:hidden' : ''}`}
+    >
+      …
+    </span>
+  );
 }
 
-function ArchivePageNumber({ basePath, number, page }: { basePath: string; number: number; page: number }) {
+function ArchivePageNumber({
+  basePath,
+  number,
+  page,
+  compact,
+}: {
+  basePath: string;
+  number: number;
+  page: number;
+  compact?: boolean;
+}) {
   if (number === page) {
-    return <span aria-current="page" className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg bg-surface-900 px-3 py-2 text-sm font-bold text-white">{number}</span>;
+    return (
+      <span aria-current="page" className={paginationCurrent}>
+        {number}
+      </span>
+    );
   }
-  return <ArchivePageLink basePath={basePath} number={number} label={`${number}페이지로 이동`} />;
+  return <ArchivePageLink basePath={basePath} number={number} compact={compact} />;
 }
 
 function ArchivePageLink({
   basePath,
   number,
   label,
+  compact,
   rel,
 }: {
   basePath: string;
   number: number;
-  label: string;
+  label?: string;
+  compact?: boolean;
   rel?: 'prev' | 'next';
 }) {
   return (
-    <Link href={getArchivePagePath(basePath, number)} prefetch={false} scroll={false}
+    <Link
+      href={getArchivePagePath(basePath, number)}
+      prefetch={false}
+      scroll={false}
       onNavigate={() => {
         pendingPagePath = getArchivePagePath(basePath, number);
         window.scrollTo({ top: 0, behavior: 'instant' });
       }}
-      aria-label={label} className={LINK_CLASS} rel={rel}>
-      {label === '이전 페이지' || label === '다음 페이지' ? label : number}
+      aria-label={label ?? `${number}페이지로 이동`}
+      className={`${paginationLink} ${compact ? 'max-sm:hidden' : ''}`}
+      rel={rel}
+    >
+      {rel === 'prev' ? (
+        <ChevronLeft size={18} aria-hidden="true" />
+      ) : rel === 'next' ? (
+        <ChevronRight size={18} aria-hidden="true" />
+      ) : (
+        <span aria-hidden="true">{number}</span>
+      )}
     </Link>
   );
 }

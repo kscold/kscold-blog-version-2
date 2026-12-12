@@ -1,9 +1,10 @@
 'use client';
 
+import { useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { isAdminPath } from '@/shared/config/adminNavigation';
 import { openAgentChat } from '@/features/chat';
-import { Bot, Menu, UserRound } from 'lucide-react';
+import { Bot, Menu, MessageCircleMore, UserRound } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useUiStore } from '@/shared/model/uiStore';
@@ -15,6 +16,7 @@ export function Header() {
   const { isReady, isAuthenticated, role } = useViewer();
   const { sidebarOpen, toggleSidebar } = useUiStore();
   const logout = useLogout();
+  const [leaving, setLeaving] = useState(false);
   const navItems = [
     { label: 'Blog', href: '/blog' },
     { label: 'Feed', href: '/feed' },
@@ -75,7 +77,7 @@ export function Header() {
                       ? 'page'
                       : undefined
                   }
-                  className="inline-flex min-h-11 items-center whitespace-nowrap rounded-md px-2.5 xl:px-4 text-sm font-medium text-surface-600 hover:bg-surface-100 hover:text-surface-900 active:bg-surface-200 aria-[current=page]:font-semibold aria-[current=page]:text-sky-800 aria-[current=page]:underline aria-[current=page]:underline-offset-8"
+                  className="inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-2.5 xl:px-4 text-sm text-surface-700 hover:bg-surface-100 hover:text-surface-900 active:bg-surface-200 aria-[current=page]:font-semibold aria-[current=page]:text-sky-800 aria-[current=page]:bg-sky-50"
                 >
                   {item.label}
                 </Link>
@@ -84,13 +86,30 @@ export function Header() {
           </div>
 
           <div className="flex items-center gap-1 sm:gap-2 xl:gap-4 shrink-0">
+            {!admin && (
+              <button
+                type="button"
+                aria-label="KSCOLD 대화 열기"
+                aria-haspopup="dialog"
+                className={`group bottom-[calc(env(safe-area-inset-bottom,0px)+1rem)] right-6 inline-flex size-11 shrink-0 items-center justify-center rounded-full text-surface-700 transition-colors hover:bg-surface-100 active:bg-surface-200 min-[1440px]:fixed min-[1440px]:size-14 min-[1440px]:bg-surface-900 min-[1440px]:text-white min-[1440px]:shadow-md min-[1440px]:hover:bg-surface-800 ${pathname.startsWith('/vault') ? 'max-lg:hidden' : ''}`}
+                onClick={event => openAgentChat(event.currentTarget)}
+              >
+                <MessageCircleMore size={21} className="min-[1440px]:size-7" aria-hidden />
+                <span
+                  aria-hidden="true"
+                  className="absolute bottom-full right-0 mb-2 hidden whitespace-nowrap rounded-lg bg-surface-900 px-3 py-2 text-xs font-semibold text-white min-[1440px]:group-hover:block min-[1440px]:group-focus-visible:block"
+                >
+                  Agent에게 묻기
+                </span>
+              </button>
+            )}
             {admin && role === 'ADMIN' && (
               <button
                 type="button"
                 aria-label="AI Agent 열기"
                 aria-haspopup="dialog"
                 title="AI Agent 열기"
-                className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-md text-sm font-semibold text-sky-800 hover:bg-sky-50 focus-visible:bg-sky-50 active:bg-sky-100"
+                className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-full text-sm font-semibold text-sky-800 hover:bg-sky-50 focus-visible:bg-sky-50 active:bg-sky-100"
                 onClick={event => openAgentChat(event.currentTarget)}
               >
                 <Bot size={19} aria-hidden />
@@ -119,8 +138,14 @@ export function Header() {
                   <UserRound aria-hidden size={19} />
                 </Link>
                 <button
-                  onClick={logout}
-                  className="min-h-11 px-1.5 py-1.5 text-xs font-medium text-surface-600 hover:text-surface-900 transition-colors sm:px-3 sm:py-2 sm:text-sm"
+                  type="button"
+                  disabled={leaving}
+                  aria-busy={leaving}
+                  onClick={() => {
+                    setLeaving(true);
+                    void logout().finally(() => setLeaving(false));
+                  }}
+                  className="min-h-11 disabled:cursor-wait disabled:opacity-60 px-1.5 py-1.5 text-xs font-medium text-surface-600 hover:text-surface-900 transition-colors sm:px-3 sm:py-2 sm:text-sm"
                 >
                   {admin ? '로그아웃' : 'Logout'}
                 </button>

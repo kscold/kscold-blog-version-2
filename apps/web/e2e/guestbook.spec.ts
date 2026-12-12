@@ -240,3 +240,49 @@ test('목록 장애가 빈 방명록처럼 보이지 않고 복구 후 첫 글�
   await retry.click();
   await expect(page.getByTestId('guestbook-entry')).toContainText('복구한 글');
 });
+
+test('모바일에서는 대화 버튼이 입력창과 등록 버튼을 가리지 않고 초안을 유지한다', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 350, height: 680 });
+  await seedUser(page, 'USER', 'guestbook-mobile');
+  await page.route('**/api/guestbook?*', route => route.fulfill({ json: success(pageOf([])) }));
+  await page.goto('/guestbook');
+  const submit = page.getByTestId('guestbook-submit');
+  const input = page.getByTestId('guestbook-textarea');
+  await input.fill('   ');
+  await expect(submit).toBeDisabled();
+  const draft = '안녕하세요'.repeat(100);
+  await input.fill(draft);
+  await expect(submit).toBeEnabled();
+  await expect(page.getByText('0자 남음', { exact: true })).toBeVisible();
+  const trigger = page.getByRole('button', { name: 'KSCOLD 대화 열기' });
+  await expect(trigger).toHaveCount(1);
+  await expect(
+    page.locator('header').getByRole('button', { name: 'KSCOLD 대화 열기' })
+  ).toBeVisible();
+  await trigger.click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(trigger).toBeFocused();
+  await expect(input).toHaveValue(draft);
+  await submit.click({ trial: true });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(350);
+});
+
+test('관리자 문서 바로가기를 키보드로 펼쳤다 닫을 수 있다', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await seedUser(page, 'ADMIN', 'guestbook-admin');
+  await page.route('**/api/guestbook?*', route => route.fulfill({ json: success(pageOf([])) }));
+  await page.goto('/guestbook');
+  const nav = page.getByRole('navigation', { name: '관리자 메뉴' });
+  const toggle = nav.locator('summary');
+  await expect(toggle).toBeVisible();
+  const link = nav.getByRole('link', { name: '경력 소스 관리' });
+  await expect(link).not.toBeVisible();
+  await toggle.press('Enter');
+  await expect(link).toBeVisible();
+  await expect(link).toHaveAttribute('href', '/admin/documents/sources');
+  await toggle.press('Enter');
+  await expect(link).not.toBeVisible();
+});

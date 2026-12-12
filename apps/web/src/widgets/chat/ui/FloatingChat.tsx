@@ -1,10 +1,8 @@
 'use client';
 
-import { isAdminPath } from '@/shared/config/adminNavigation';
 import dynamic from 'next/dynamic';
 import { useEffect, useState } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import FloatingChatButton from './FloatingChatButton';
 import { closeAgentChat, getAgentEntryQuestion } from '@/features/chat';
 
 const ChatModal = dynamic(() => import('./ChatModal'), { ssr: false });
@@ -34,21 +32,12 @@ export default function FloatingChat() {
     if (isFeedDraftEntry) router.replace('/feed?draft=open#feed-composer', { scroll: true });
   }, [isFeedDraftEntry, router]);
 
-  return (
-    <>
-      {!isAdminPath(pathname) && (
-        <div className={isVaultPage ? 'lg:block max-lg:hidden' : undefined}>
-          <FloatingChatButton />
-        </div>
-      )}
-      {shouldLoadModal && (
-        <ChatModal
-          isOpen={isOpen}
-          isElevated={isVaultPage}
-          onClose={closeAgentChat}
-          initialQuestion={initialQuestion}
-        />
-      )}
-    </>
-  );
+  return shouldLoadModal ? (
+    <ChatModal
+      isOpen={isOpen}
+      isElevated={isVaultPage}
+      onClose={closeAgentChat}
+      initialQuestion={initialQuestion}
+    />
+  ) : null;
 }

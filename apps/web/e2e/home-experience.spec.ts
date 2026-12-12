@@ -1,7 +1,9 @@
 import { expect, test } from '@playwright/test';
 import { mockShellApis } from './support/api';
 
-test.beforeEach(async ({ page }) => { await mockShellApis(page); });
+test.beforeEach(async ({ page }) => {
+  await mockShellApis(page);
+});
 
 test('홈 장식은 클릭을 가로채지 않고 주요 버튼으로 이동할 수 있다', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
@@ -18,7 +20,11 @@ test('홈 장식은 클릭을 가로채지 않고 주요 버튼으로 이동할 
   }
 });
 
-test('홈의 소개와 탐색 링크는 서버 HTML에 있고 데스크톱 사이드바도 표시한다', async ({ page, request }) => {
+test('홈의 소개와 탐색 링크는 서버 HTML에 있고 데스크톱 사이드바도 표시한다', async ({
+  page,
+  request,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
   const html = await (await request.get('/')).text();
   expect(html).toContain('김승찬의 기술 블로그');
   expect(html).not.toContain('home-manifesto');
@@ -49,7 +55,9 @@ for (const width of [320, 390, 440, 768, 1024, 1280, 1440]) {
     await page.setViewportSize({ width, height: 844 });
     await page.goto('/');
     await page.getByRole('link', { name: 'Admin Night 보러 가기' }).scrollIntoViewIfNeeded();
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+      true
+    );
     const lastCard = page.getByRole('link', { name: 'Admin Night 보러 가기' });
     await lastCard.focus();
     await expect(lastCard).toBeInViewport();

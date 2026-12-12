@@ -74,49 +74,51 @@ export function GuestbookPageClient() {
   };
 
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-6 px-4 py-8 **:focus-visible:outline-2 **:focus-visible:outline-sky-700 **:focus-visible:outline-offset-2 sm:px-6 sm:py-12">
+    <div className="mx-auto grid w-full max-w-6xl items-start gap-4 px-4 py-6 **:focus-visible:outline-2 **:focus-visible:outline-sky-700 **:focus-visible:outline-offset-2 sm:gap-6 sm:px-6 sm:py-8 lg:px-8 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
       <GuestbookHero totalEntries={data?.totalElements} />
-      <GuestbookComposerCard
-        content={content}
-        currentUser={currentUser}
-        isAuthenticated={isAuthenticated}
-        isSubmitting={createEntry.isPending}
-        remainingCharacters={remainingCharacters}
-        onChangeContent={setContent}
-        onSubmit={handleSubmit}
-      />
+      <div className="min-w-0 space-y-4 sm:space-y-5">
+        <GuestbookComposerCard
+          content={content}
+          currentUser={currentUser}
+          isAuthenticated={isAuthenticated}
+          isSubmitting={createEntry.isPending}
+          remainingCharacters={remainingCharacters}
+          onChangeContent={setContent}
+          onSubmit={handleSubmit}
+        />
 
-      <section aria-label="방문자 글" className="border-t border-surface-300">
-        {isError && (
-          <div
-            role="alert"
-            className="flex flex-wrap items-center gap-3 py-3 text-sm text-surface-800"
-          >
-            방명록을 불러오지 못했습니다.
-            <button
-              disabled={isFetching}
-              onClick={() => void refetch()}
-              type="button"
-              className="min-h-11 font-semibold underline active:text-sky-800 disabled:opacity-50"
+        <section aria-label="방문자 글" className="min-w-0">
+          {isError && (
+            <div
+              role="alert"
+              className="flex flex-wrap items-center gap-3 rounded-3xl border border-surface-200 bg-white px-5 py-3 text-sm text-surface-800"
             >
-              다시 불러오기
-            </button>
-          </div>
-        )}
-        {(!isError || data) && (
-          <GuestbookEntriesSection
-            entries={entries}
-            isLoading={isLoading}
-            page={page}
-            totalPages={totalPages}
-            isAdmin={isAdmin}
-            isReplying={replyEntry.isPending}
-            onDelete={handleDelete}
-            onReply={handleReply}
-            onPageChange={next => scrollToPage(next, setPage)}
-          />
-        )}
-      </section>
+              방명록을 불러오지 못했습니다.
+              <button
+                disabled={isFetching}
+                onClick={() => void refetch()}
+                type="button"
+                className="min-h-11 font-semibold underline active:text-sky-800 disabled:opacity-50"
+              >
+                다시 불러오기
+              </button>
+            </div>
+          )}
+          {(!isError || data) && (
+            <GuestbookEntriesSection
+              entries={entries}
+              isLoading={isLoading}
+              page={page}
+              totalPages={totalPages}
+              isAdmin={isAdmin}
+              isReplying={replyEntry.isPending}
+              onDelete={handleDelete}
+              onReply={handleReply}
+              onPageChange={next => scrollToPage(next, setPage)}
+            />
+          )}
+        </section>
+      </div>
     </div>
   );
 }

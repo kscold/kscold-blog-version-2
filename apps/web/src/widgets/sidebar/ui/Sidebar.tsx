@@ -1,5 +1,6 @@
 'use client';
 
+import { ChevronDown, FolderClosed } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import dynamic from 'next/dynamic';
 import { usePathname } from 'next/navigation';
@@ -63,7 +64,7 @@ export function Sidebar() {
       }`;
 
   const innerContent = (
-    <div className={showAdminNav ? 'px-3 py-4 space-y-5' : 'p-6 space-y-8 relative'}>
+    <div className={showAdminNav ? 'px-3 py-4 space-y-5' : 'p-5 space-y-6 relative'}>
       {/* 모바일 네비게이션 링크 */}
       {!showAdminNav && <SidebarMobileNav links={mobileLinks} />}
 
@@ -75,28 +76,38 @@ export function Sidebar() {
       ) : (
         <>
           {role === 'ADMIN' && (
-            <nav aria-label="관리자 메뉴" className="space-y-2 border-b border-surface-200 pb-6">
-              <p className="text-xs font-semibold tracking-wide text-surface-500">ADMIN</p>
-              {[
-                { href: '/admin/documents', label: '개인 문서함', key: 'documents' },
-                { href: '/admin/documents/resumes', label: '이력서 관리', key: 'resumes' },
-                { href: '/admin/documents/sources', label: '경력 소스 관리', key: 'sources' },
-                { href: '/admin/documents/stories', label: '스토리 관리', key: 'stories' },
-              ].map(link => (
-                <a
-                  key={link.href}
-                  href={link.href}
-                  data-testid={`admin-${link.key}-sidebar-link`}
-                  aria-current={pathname === link.href ? 'page' : undefined}
-                  className={`block rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
-                    pathname === link.href
-                      ? 'bg-surface-900 text-white'
-                      : 'text-surface-600 hover:bg-surface-50 hover:text-surface-900'
-                  }`}
-                >
-                  {link.label}
-                </a>
-              ))}
+            <nav aria-label="관리자 메뉴" className="border-b border-surface-200 pb-4">
+              <details className="group">
+                <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-xl px-2 text-sm font-semibold text-surface-700 hover:bg-surface-100 [&::-webkit-details-marker]:hidden">
+                  <FolderClosed size={16} aria-hidden="true" />
+                  내 문서
+                  <ChevronDown
+                    size={15}
+                    aria-hidden="true"
+                    className="ml-auto group-open:rotate-180"
+                  />
+                </summary>
+                {[
+                  { href: '/admin/documents', label: '개인 문서함', key: 'documents' },
+                  { href: '/admin/documents/resumes', label: '이력서 관리', key: 'resumes' },
+                  { href: '/admin/documents/sources', label: '경력 소스 관리', key: 'sources' },
+                  { href: '/admin/documents/stories', label: '스토리 관리', key: 'stories' },
+                ].map(link => (
+                  <a
+                    key={link.href}
+                    href={link.href}
+                    data-testid={`admin-${link.key}-sidebar-link`}
+                    aria-current={pathname === link.href ? 'page' : undefined}
+                    className={`block rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                      pathname === link.href
+                        ? 'bg-surface-900 text-white'
+                        : 'text-surface-600 hover:bg-surface-50 hover:text-surface-900'
+                    }`}
+                  >
+                    {link.label}
+                  </a>
+                ))}
+              </details>
             </nav>
           )}
 

@@ -7,7 +7,7 @@ export function AuthorCard() {
   return (
     <aside
       aria-label="글쓴이"
-      className="mb-12 flex items-start gap-4 rounded-2xl border border-surface-200 bg-white p-5"
+      className="mb-8 flex items-start gap-3 rounded-3xl sm:gap-4 border border-surface-200 bg-white p-5"
     >
       <Image
         src={PROFILE_IDENTITY.image}
@@ -16,19 +16,23 @@ export function AuthorCard() {
         height={56}
         className="h-14 w-14 shrink-0 rounded-full object-cover"
       />
-      <div className="min-w-0">
+      <div className="min-w-0 break-keep wrap-anywhere">
         <p className="text-xs text-surface-500">글쓴이</p>
         <p className="mt-0.5 font-bold text-surface-900">
           <Link href="/info" rel="author" className="underline-offset-4 hover:underline">
             {PROFILE.name}
           </Link>
-          <span className="ml-2 font-mono text-xs font-normal text-surface-500">@{PROFILE.handle}</span>
+          <span className="ml-2 font-mono text-xs font-normal text-surface-500">
+            @{PROFILE.handle}
+          </span>
         </p>
         <p className="mt-1 text-sm font-medium text-surface-700">{PROFILE.role}</p>
-        <p className="mt-2 text-sm leading-relaxed text-surface-600">{PROFILE.authorBio}</p>
+        <p className="mt-2 hidden text-sm leading-relaxed sm:block text-surface-600">
+          {PROFILE.authorBio}
+        </p>
         <Link
           href="/info"
-          className="mt-3 inline-block text-sm text-surface-700 underline underline-offset-4 hover:text-surface-900"
+          className="mt-1 inline-flex min-h-11 items-center text-sm text-surface-700 underline underline-offset-4 hover:text-surface-900"
         >
           {PROFILE.name} 소개 보기
         </Link>

@@ -52,9 +52,11 @@ export function SidebarTags({ tags, isLoading }: SidebarTagsProps) {
         <div className="space-y-4">
           {groups.map(group => (
             <div key={group.name}>
-              <p className="mb-2 wrap-anywhere text-xs font-semibold text-surface-600">
-                {group.name}
-              </p>
+              {(groups.length > 1 || group.name !== UNCATEGORIZED) && (
+                <p className="mb-2 wrap-anywhere text-xs font-semibold text-surface-600">
+                  {group.name}
+                </p>
+              )}
               <div className="flex flex-wrap gap-2">
                 {group.items.map(tag => (
                   <Link
@@ -65,7 +67,7 @@ export function SidebarTags({ tags, isLoading }: SidebarTagsProps) {
                         : `/tags/${encodeURIComponent(tag.name)}`
                     }
                     prefetch={false}
-                    className="inline-flex min-h-9 min-w-0 max-w-full items-center gap-1 rounded-lg border border-surface-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-surface-700 transition-colors hover:border-surface-500 active:bg-surface-100 focus-visible:outline-2 focus-visible:outline-sky-700"
+                    className="inline-flex min-h-9 min-w-0 max-w-full items-center gap-1 rounded-full border border-surface-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-surface-700 transition-colors hover:border-surface-500 active:bg-surface-100 focus-visible:outline-2 focus-visible:outline-sky-700"
                   >
                     <span className="min-w-0 wrap-anywhere">#{tag.name}</span>
                     <span className="shrink-0 font-normal tabular-nums text-surface-600">

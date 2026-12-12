@@ -36,10 +36,6 @@
   text-wrap: balance;
 }
 
-[data-workspace='admin'] :where(main, aside, header) :is(.rounded-2xl, .rounded-3xl, .rounded-xl) {
-  border-radius: var(--radius-lg);
-}
-
 [data-workspace='admin'] :where(h1, h2, h3, button, label, th, nav a) {
   letter-spacing: 0;
 }
