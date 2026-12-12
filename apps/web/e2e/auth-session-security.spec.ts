@@ -9,9 +9,7 @@ const legacyUser = {
   role: 'ADMIN' as const,
 };
 
-test('기존 브라우저 토큰을 쿠키 세션으로 승격한 뒤 localStorage에서 제거한다', async ({
-  page,
-}) => {
+test('기존 브라우저 토큰을 쿠키 세션으로 승격한 뒤 localStorage에서 제거한다', async ({ page }) => {
   await mockShellApis(page);
 
   let refreshCalls = 0;
@@ -39,7 +37,13 @@ test('기존 브라우저 토큰을 쿠키 세션으로 승격한 뒤 localStora
 
   await page.goto('/');
 
-  await expect(page.locator('[data-testid="admin-header-link"]')).toBeVisible();
+  if (await page.evaluate(() => matchMedia('(min-width: 40rem)').matches)) {
+    await expect(page.getByTestId('admin-header-link')).toBeVisible();
+  } else {
+    await expect(page.getByRole('link', { name: '프로필 설정' })).toBeVisible();
+    await page.getByTestId('sidebar-toggle').click();
+    await expect(page.locator('[data-testid="sidebar-link-admin"]:visible')).toBeVisible();
+  }
   await expect
     .poll(() =>
       page.evaluate(() => ({

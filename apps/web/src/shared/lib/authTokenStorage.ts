@@ -48,3 +48,19 @@ export function clearStoredAuth() {
   }
   notifyAuthSessionCleared();
 }
+
+// 저장소 알림은 열려 있던 화면을 폐기하는 신호로만 사용한다. 로그인 권한은 서버에서 확인한다.
+export function changedSessionInOtherTab(
+  event: StorageEvent,
+  current: { id: string; role: string } | null
+) {
+  if (!current || (event.key !== null && event.key !== AUTH_STORAGE_KEY)) return false;
+  if (event.storageArea !== window.localStorage) return false;
+  if (event.key === null || event.newValue === null) return true;
+  try {
+    const stored = JSON.parse(event.newValue)?.state?.user;
+    return stored?.id !== current.id || stored?.role !== current.role;
+  } catch {
+    return true;
+  }
+}

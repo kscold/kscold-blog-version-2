@@ -13,10 +13,16 @@ test.describe('비공개 PDF 뷰어 권한과 안전한 오류 처리', () => {
 
   test('비로그인은 PDF 메타데이터와 원본을 요청하지 않는다', async ({ page }) => {
     let requests = 0;
-    await mockPrivatePdf(page, { onRequest: () => { requests += 1; } });
+    await mockPrivatePdf(page, {
+      onRequest: () => {
+        requests += 1;
+      },
+    });
     await page.goto('/admin/documents/doc-1/view');
     await expect(page).toHaveURL(/\/login/);
-    expect(new URL(page.url()).origin).toBe(new URL(process.env.PLAYWRIGHT_BASE_URL || 'http://127.0.0.1:3101').origin);
+    expect(new URL(page.url()).origin).toBe(
+      new URL(process.env.PLAYWRIGHT_BASE_URL || 'http://127.0.0.1:3101').origin
+    );
     expect(requests).toBe(0);
     await expect(page.locator('[data-testid="admin-document-viewer"] canvas')).toHaveCount(0);
   });
@@ -24,42 +30,69 @@ test.describe('비공개 PDF 뷰어 권한과 안전한 오류 처리', () => {
   test('일반 회원은 PDF 메타데이터와 원본을 요청하지 않는다', async ({ page }) => {
     let requests = 0;
     await seedSession(page, {
-      id: 'viewer-user', username: 'visitor', email: 'visitor@example.test',
-      displayName: '일반 회원', role: 'USER',
+      id: 'viewer-user',
+      username: 'visitor',
+      email: 'visitor@example.test',
+      displayName: '일반 회원',
+      role: 'USER',
     });
-    await mockPrivatePdf(page, { onRequest: () => { requests += 1; } });
+    await mockPrivatePdf(page, {
+      onRequest: () => {
+        requests += 1;
+      },
+    });
     await page.goto('/admin/documents/doc-1/view');
     await expect(page).toHaveURL(/\/login/);
-    expect(new URL(page.url()).origin).toBe(new URL(process.env.PLAYWRIGHT_BASE_URL || 'http://127.0.0.1:3101').origin);
+    expect(new URL(page.url()).origin).toBe(
+      new URL(process.env.PLAYWRIGHT_BASE_URL || 'http://127.0.0.1:3101').origin
+    );
     expect(requests).toBe(0);
   });
 
   test('쿠키만 남은 관리자는 서버가 역할을 확인한 후 PDF를 가져온다', async ({ page }) => {
-    await page.context().addCookies([{
-      name: 'auth-token', value: createAdminAccessToken(), httpOnly: true,
-      url: process.env.PLAYWRIGHT_BASE_URL || 'http://127.0.0.1:3101',
-    }]);
+    await page.context().addCookies([
+      {
+        name: 'auth-token',
+        value: createAdminAccessToken(),
+        httpOnly: true,
+        url: process.env.PLAYWRIGHT_BASE_URL || 'http://127.0.0.1:3101',
+      },
+    ]);
     let isVerified = false;
     await page.route('**/api/auth/me', async route => {
       isVerified = true;
       await route.fulfill({
-        status: 200, contentType: 'application/json',
-        body: JSON.stringify(success({
-          id: 'cookie-viewer-admin', username: 'kscold', displayName: '검증 관리자',
-          email: 'viewer@example.test', role: 'ADMIN',
-        })),
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify(
+          success({
+            id: 'cookie-viewer-admin',
+            username: 'kscold',
+            displayName: '검증 관리자',
+            email: 'viewer@example.test',
+            role: 'ADMIN',
+          })
+        ),
       });
     });
-    await mockPrivatePdf(page, { onRequest: () => { expect(isVerified).toBe(true); } });
+    await mockPrivatePdf(page, {
+      onRequest: () => {
+        expect(isVerified).toBe(true);
+      },
+    });
     await page.goto('/admin/documents/doc-1/view');
     await expect(page.locator('[data-testid="pdf-page-1"] canvas')).toBeVisible();
     expect(isVerified).toBe(true);
   });
 
-  test('HTML 원본은 실행하거나 인라인으로 삽입하지 않고 안전한 오류를 표시한다', async ({ page }) => {
+  test('HTML 원본은 실행하거나 인라인으로 삽입하지 않고 안전한 오류를 표시한다', async ({
+    page,
+  }) => {
     await seedAdminSession(page);
     await mockPrivatePdf(page, {
-      buffer: Buffer.from('<html><script>window.privatePdfExecuted = true</script>private raw error</html>'),
+      buffer: Buffer.from(
+        '<html><script>window.privatePdfExecuted = true</script>private raw error</html>'
+      ),
     });
     await page.goto('/admin/documents/doc-1/view');
     await expect(page.locator('[data-testid="pdf-viewer-error"]')).toBeVisible();
@@ -83,7 +116,9 @@ test.describe('비공개 PDF 뷰어 권한과 안전한 오류 처리', () => {
     let downloads = 0;
     await mockPrivatePdf(page, {
       document: { fileName: 'private.html', contentType: 'text/html' },
-      onRequest: request => { if (request.url().endsWith('/download')) downloads += 1; },
+      onRequest: request => {
+        if (request.url().endsWith('/download')) downloads += 1;
+      },
     });
     await page.goto('/admin/documents/doc-1/view');
     await expect(page.locator('[data-testid="pdf-viewer-error"]')).toBeVisible();
@@ -106,7 +141,9 @@ test.describe('비공개 PDF 뷰어 권한과 안전한 오류 처리', () => {
     let downloads = 0;
     await mockPrivatePdf(page, {
       document: { id: 'different-document' },
-      onRequest: request => { if (request.url().endsWith('/download')) downloads += 1; },
+      onRequest: request => {
+        if (request.url().endsWith('/download')) downloads += 1;
+      },
     });
     await page.goto('/admin/documents/doc-1/view');
     await expect(page.locator('[data-testid="pdf-viewer-error"]')).toBeVisible();
@@ -159,13 +196,19 @@ test.describe('비공개 PDF 뷰어 권한과 안전한 오류 처리', () => {
     await page.evaluate(() => {
       const loggedOut = JSON.stringify({ state: { user: null }, version: 0 });
       localStorage.setItem('auth-storage', loggedOut);
-      window.dispatchEvent(new StorageEvent('storage', {
-        key: 'auth-storage', newValue: loggedOut, storageArea: localStorage,
-      }));
+      window.dispatchEvent(
+        new StorageEvent('storage', {
+          key: 'auth-storage',
+          newValue: loggedOut,
+          storageArea: localStorage,
+        })
+      );
     });
     await expect(page.locator('[data-testid="admin-document-viewer"]')).toHaveCount(0);
     await expect(page.locator('canvas')).toHaveCount(0);
-    await expect(page.locator('[data-testid="admin-documents-auth-required"]')).toBeVisible();
+    await expect(page.getByRole('main').getByRole('alert')).toHaveText(
+      '다른 탭에서 로그인 상태가 바뀌었습니다.'
+    );
     const storage = await page.evaluate(() => Object.values(localStorage).join('\n'));
     expect(storage).not.toContain(PRIVATE_PDF_TEXT);
   });
@@ -173,24 +216,36 @@ test.describe('비공개 PDF 뷰어 권한과 안전한 오류 처리', () => {
   test('다른 관리자 계정으로 바뀌면 이전 계정의 PDF를 남기지 않는다', async ({ page }) => {
     await seedAdminSession(page);
     let downloads = 0;
-    await mockPrivatePdf(page, { onRequest: request => {
-      if (request.url().endsWith('/download')) downloads += 1;
-    } });
+    await mockPrivatePdf(page, {
+      onRequest: request => {
+        if (request.url().endsWith('/download')) downloads += 1;
+      },
+    });
     await page.goto('/admin/documents/doc-1/view');
     await expect(page.locator('[data-testid="pdf-page-1"] canvas')).toBeVisible();
     await page.evaluate(() => {
       const changedAccount = JSON.stringify({
-        state: { user: { id: 'other-admin', role: 'ADMIN' } }, version: 0,
+        state: { user: { id: 'other-admin', role: 'ADMIN' } },
+        version: 0,
       });
       localStorage.setItem('auth-storage', changedAccount);
-      window.dispatchEvent(new StorageEvent('storage', {
-        key: 'auth-storage', newValue: changedAccount, storageArea: localStorage,
-      }));
+      window.dispatchEvent(
+        new StorageEvent('storage', {
+          key: 'auth-storage',
+          newValue: changedAccount,
+          storageArea: localStorage,
+        })
+      );
     });
     await expect(page.locator('[data-testid="admin-document-viewer"]')).toHaveCount(0);
     await expect(page.locator('canvas')).toHaveCount(0);
-    await expect(page.locator('[data-testid="admin-documents-auth-required"]')).toBeVisible();
+    await expect(page.getByRole('main').getByRole('alert')).toHaveText(
+      '다른 탭에서 로그인 상태가 바뀌었습니다.'
+    );
     expect(downloads).toBe(1);
+    expect(
+      await page.evaluate(() => JSON.parse(localStorage.getItem('auth-storage')!).state.user.id)
+    ).toBe('other-admin');
   });
 
   test('페이지 복원 전에 문서를 지우고 복원 시 서버 세션을 다시 확인한다', async ({ page }) => {
@@ -198,24 +253,34 @@ test.describe('비공개 PDF 뷰어 권한과 안전한 오류 처리', () => {
     await mockPrivatePdf(page);
     await page.goto('/admin/documents/doc-1/view');
     await expect(page.locator('[data-testid="pdf-page-1"] canvas')).toBeVisible();
-    await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true })));
+    await page.evaluate(() =>
+      window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true }))
+    );
     await expect(page.locator('[data-testid="admin-document-viewer"]')).toHaveCount(0);
-    await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })));
+    await page.evaluate(() =>
+      window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }))
+    );
     await expect(page.locator('[data-testid="pdf-page-1"] canvas')).toBeVisible();
   });
 
   test('복귀할 때 만료된 세션은 이전 PDF를 재표시하지 않는다', async ({ page }) => {
     await seedAdminSession(page);
     let downloads = 0;
-    await mockPrivatePdf(page, { onRequest: request => {
-      if (request.url().endsWith('/download')) downloads += 1;
-    } });
+    await mockPrivatePdf(page, {
+      onRequest: request => {
+        if (request.url().endsWith('/download')) downloads += 1;
+      },
+    });
     await page.goto('/admin/documents/doc-1/view');
     await expect(page.locator('[data-testid="pdf-page-1"] canvas')).toBeVisible();
     expect(downloads).toBe(1);
-    await page.route('**/api/auth/me', route => route.fulfill({
-      status: 401, contentType: 'application/json', body: '{"success":false}',
-    }));
+    await page.route('**/api/auth/me', route =>
+      route.fulfill({
+        status: 401,
+        contentType: 'application/json',
+        body: '{"success":false}',
+      })
+    );
     await page.evaluate(() => window.dispatchEvent(new Event('focus')));
     await expect(page.locator('[data-testid="pdf-viewer-error"]')).toBeVisible();
     await expect(page.locator('[data-testid="admin-document-viewer"]')).toHaveCount(0);

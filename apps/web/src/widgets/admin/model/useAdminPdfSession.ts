@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type MutableRefObject } from 'react';
 import { flushSync } from 'react-dom';
+import { changedSessionInOtherTab } from '@/shared/lib/authTokenStorage';
 import { useAuthStore } from '@/entities/user';
 import { verifyAdminDocumentSession } from '../api/adminDocumentsApi';
 
@@ -84,39 +85,6 @@ function verifySession(runtime: PdfSessionRuntime) {
     });
 }
 
-function readStoredOwner(value: string | null): string | null | undefined {
-  if (value === null) return null;
-  try {
-    const payload: unknown = JSON.parse(value);
-    if (!payload || typeof payload !== 'object' || !('state' in payload)) return undefined;
-    const state = payload.state;
-    if (!state || typeof state !== 'object' || !('user' in state)) return undefined;
-    if (state.user === null) return null;
-    if (
-      typeof state.user === 'object' &&
-      state.user &&
-      'id' in state.user &&
-      typeof state.user.id === 'string'
-    )
-      return state.user.id;
-  } catch {
-    // 손상된 저장소 값은 권한 근거로 삼지 않고 서버에서 다시 확인한다.
-  }
-  return undefined;
-}
-
-function handleStoredSession(runtime: PdfSessionRuntime, event: StorageEvent) {
-  if (event.key !== null && event.key !== 'auth-storage') return;
-  const ownerId = event.key === null ? null : readStoredOwner(event.newValue);
-  if (ownerId === null || (ownerId !== undefined && ownerId !== runtime.ownerId)) {
-    pauseSession(runtime);
-    // 다른 탭의 명시적인 로그아웃·계정 변경만 현재 사용자 상태에서도 반영한다.
-    useAuthStore.getState().setUser(null);
-    return;
-  }
-  verifySession(runtime);
-}
-
 function usePdfSessionEvents(runtimeRef: MutableRefObject<PdfSessionRuntime>, ownerId: string) {
   useEffect(() => {
     const runtime = runtimeRef.current;
@@ -131,7 +99,11 @@ function usePdfSessionEvents(runtimeRef: MutableRefObject<PdfSessionRuntime>, ow
       if (document.visibilityState === 'visible') verify();
       else hide();
     };
-    const storage = (event: StorageEvent) => handleStoredSession(runtime, event);
+    const storage = (event: StorageEvent) => {
+      if (event.key !== null && event.key !== 'auth-storage') return;
+      if (changedSessionInOtherTab(event, useAuthStore.getState().user)) pauseSession(runtime);
+      else verify();
+    };
     window.addEventListener('pagehide', hide);
     window.addEventListener('pageshow', show);
     window.addEventListener('focus', verify);
