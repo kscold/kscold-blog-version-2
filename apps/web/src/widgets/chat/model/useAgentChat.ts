@@ -27,7 +27,9 @@ import { useAgentStreamBuffer } from './useAgentStreamBuffer';
 import { useAgentHistory } from './useAgentHistory';
 
 export function useAgentChat(isOpen: boolean) {
-  const viewerId = useAuthStore(state => state.user ? `${state.user.id}:${state.user.role}` : null);
+  const viewerId = useAuthStore(state =>
+    state.user ? `${state.user.id}:${state.user.role}` : null
+  );
   const historyViewerRef = useRef(viewerId);
   const isViewerCurrent = historyViewerRef.current === viewerId;
   const [agentInput, setAgentInput] = useState('');
@@ -39,10 +41,17 @@ export function useAgentChat(isOpen: boolean) {
     createInitialAgentMessages()
   );
   const streamAbortControllerRef = useRef<AbortController | undefined>(undefined);
-  const { hasLoaded: hasLoadedAgentHistory, error: agentHistoryError, resetHistory, retryHistory } = useAgentHistory({
-    isOpen, viewerId, setMessages: setAgentMessages, setSessionId: setAgentSessionId,
+  const {
+    hasLoaded: hasLoadedAgentHistory,
+    error: agentHistoryError,
+    resetHistory,
+    retryHistory,
+  } = useAgentHistory({
+    isOpen,
+    viewerId,
+    setMessages: setAgentMessages,
+    setSessionId: setAgentSessionId,
   });
-  const lastQuestionRef = useRef('');
   const { flushPendingDelta, queueDelta, resetBuffer } = useAgentStreamBuffer(setAgentMessages);
 
   const lastAgentMessage = agentMessages[agentMessages.length - 1];
@@ -53,7 +62,8 @@ export function useAgentChat(isOpen: boolean) {
   const hasConversation = agentMessages.some(message => message.id !== 'initial-agent-greeting');
   const isFollowUp = dynamicFollowUps.length > 0;
   const suggestions = isFollowUp ? dynamicFollowUps : hasConversation ? [] : starterPrompts;
-  const isAgentHistoryLoading = isOpen && ((!hasLoadedAgentHistory && !agentHistoryError) || !isViewerCurrent);
+  const isAgentHistoryLoading =
+    isOpen && ((!hasLoadedAgentHistory && !agentHistoryError) || !isViewerCurrent);
 
   useEffect(() => {
     if (historyViewerRef.current === viewerId) return;
@@ -61,7 +71,6 @@ export function useAgentChat(isOpen: boolean) {
     streamAbortControllerRef.current?.abort('identity');
     streamAbortControllerRef.current = undefined;
     resetBuffer();
-    lastQuestionRef.current = '';
     setAgentSessionId(resetAgentSessionId());
     resetHistory(false);
     setAgentContentScope(undefined);
@@ -85,9 +94,9 @@ export function useAgentChat(isOpen: boolean) {
         setAgentContentScope(scope);
         // 검색 범위는 안내 문구만 갱신한다. 늦은 응답이 복원된 답변을 지우지 않는다.
         const greeting = createInitialAgentMessages(scope)[0];
-        setAgentMessages(previous => previous.map(message =>
-          message.id === greeting.id ? greeting : message
-        ));
+        setAgentMessages(previous =>
+          previous.map(message => (message.id === greeting.id ? greeting : message))
+        );
       })
       .catch(() => undefined);
 
@@ -112,8 +121,11 @@ export function useAgentChat(isOpen: boolean) {
   const submitAgentQuestion = async (preset?: string) => {
     const question = (preset ?? agentInput).trim();
     if (
-      !question || question.length > AGENT_QUESTION_MAX_LENGTH ||
-      streamAbortControllerRef.current || !hasLoadedAgentHistory || !isViewerCurrent
+      !question ||
+      question.length > AGENT_QUESTION_MAX_LENGTH ||
+      streamAbortControllerRef.current ||
+      !hasLoadedAgentHistory ||
+      !isViewerCurrent
     ) {
       return;
     }
@@ -125,15 +137,12 @@ export function useAgentChat(isOpen: boolean) {
 
     resetBuffer();
     streamAbortControllerRef.current = abortController;
-    lastQuestionRef.current = question;
     setAgentSessionId(sessionId);
     setAgentMessages(previous => [
       ...previous,
-      {
-        id: `local-user-${Date.now()}`,
-        role: 'user',
-        content: question,
-      },
+      ...(previous.at(-1)?.role === 'user' && previous.at(-1)?.content === question
+        ? []
+        : [{ id: `local-user-${Date.now()}`, role: 'user' as const, content: question }]),
       {
         id: assistantMessageId,
         role: 'assistant',
@@ -152,9 +161,7 @@ export function useAgentChat(isOpen: boolean) {
         onEvent: event => {
           if (abortController.signal.aborted) return;
           if (event.type === 'stage') {
-            setAgentMessages(previous =>
-              addAgentStage(previous, assistantMessageId, event.stage)
-            );
+            setAgentMessages(previous => addAgentStage(previous, assistantMessageId, event.stage));
             return;
           }
 
@@ -194,14 +201,14 @@ export function useAgentChat(isOpen: boolean) {
       setAgentMessages(previous =>
         abortController.signal.aborted
           ? interruptAgentMessage(
-              previous, assistantMessageId, abortController.signal.reason === 'user'
+              previous,
+              assistantMessageId,
+              abortController.signal.reason === 'user'
             )
           : failAgentMessage(
               previous,
               assistantMessageId,
-              error instanceof Error
-                ? error.message
-                : 'Agent 서버 응답을 받지 못했습니다.'
+              error instanceof Error ? error.message : 'Agent 서버 응답을 받지 못했습니다.'
             )
       );
     } finally {
@@ -218,7 +225,6 @@ export function useAgentChat(isOpen: boolean) {
       return;
     }
     resetHistory(true);
-    lastQuestionRef.current = '';
     const newSessionId = resetAgentSessionId();
     setAgentSessionId(newSessionId);
     setAgentMessages(createInitialAgentMessages(agentContentScope));
@@ -227,12 +233,24 @@ export function useAgentChat(isOpen: boolean) {
   };
 
   const canStartNewChat = Boolean(agentHistoryError) || hasConversation;
-  const canRetryLastQuestion = !isAgentThinking && !isAgentHistoryLoading &&
-    Boolean(lastQuestionRef.current) &&
-    (lastAgentMessage?.responseStatus === 'error' || lastAgentMessage?.responseStatus === 'interrupted');
+  // 연결이 끊긴 채 새로고침하면 질문만 서버에 남을 수 있다. 사용자가 직접 눌러야 재전송한다.
+  const candidate =
+    lastAgentMessage?.role === 'user'
+      ? lastAgentMessage
+      : lastAgentMessage?.responseStatus === 'error' ||
+          lastAgentMessage?.responseStatus === 'interrupted'
+        ? agentMessages.at(-2)
+        : undefined;
+  const retryQuestion = candidate?.role === 'user' ? candidate.content.trim() : '';
+  const canRetryLastQuestion =
+    isViewerCurrent &&
+    hasLoadedAgentHistory &&
+    !isAgentThinking &&
+    retryQuestion.length > 0 &&
+    retryQuestion.length <= AGENT_QUESTION_MAX_LENGTH;
   const cancelAgentResponse = () => streamAbortControllerRef.current?.abort('user');
   const retryLastQuestion = () => {
-    if (canRetryLastQuestion) void submitAgentQuestion(lastQuestionRef.current);
+    if (canRetryLastQuestion) void submitAgentQuestion(retryQuestion);
   };
 
   return {
@@ -253,6 +271,6 @@ export function useAgentChat(isOpen: boolean) {
     canStartNewChat: isViewerCurrent && canStartNewChat,
     cancelAgentResponse,
     retryLastQuestion,
-    canRetryLastQuestion: isViewerCurrent && canRetryLastQuestion,
+    canRetryLastQuestion,
   };
 }
