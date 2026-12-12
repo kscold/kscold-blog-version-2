@@ -36,9 +36,9 @@ async function mockCurrentUser(page: Page, user: SessionUser) {
       return;
     }
 
-    // 서버가 권한 없는 세션 쿠키를 지웠다면 목 API도 더 이상 로그인으로 응답하지 않는다.
-    const headers = await route.request().allHeaders();
-    if (!/(?:^|;\s*)auth-token=[^;]+/.test(headers.cookie || '')) {
+    // WebKit은 가로챈 요청의 쿠키 헤더를 생략한다. 브라우저에서 이 주소에 유효한 쿠키만 확인한다.
+    const cookies = await page.context().cookies(route.request().url());
+    if (!cookies.some(cookie => cookie.name === 'auth-token' && cookie.value)) {
       await route.fulfill({
         status: 401,
         contentType: 'application/json',
@@ -139,9 +139,9 @@ export async function seedSession(page: Page, user: SessionUser): Promise<string
   await mockCurrentUser(page, user);
 
   const url = new URL(baseURL);
-  await page.context().addCookies([
-    { name: 'auth-token', value: accessToken, domain: url.hostname, path: '/' },
-  ]);
+  await page
+    .context()
+    .addCookies([{ name: 'auth-token', value: accessToken, domain: url.hostname, path: '/' }]);
 
   await page.addInitScript(
     ({ auth }) => {

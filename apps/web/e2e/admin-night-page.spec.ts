@@ -22,7 +22,9 @@ test.describe('Admin Night 공개 페이지 시나리오', () => {
     await page.locator('[data-testid="nav-link-admin-night"]').click();
 
     await expect(page).toHaveURL(/\/admin-night/);
-    await expect(page.getByText('퇴근 후, 각자 할 일을 끝내는 밤')).toBeVisible();
+    await expect(
+      page.getByRole('heading', { level: 1, name: '퇴근 후, 각자 할 일을 끝내는 밤', exact: true })
+    ).toBeVisible();
     await expect(page.getByText('신청 PR ➔ Merge / Meet')).toBeVisible();
     await expect(page.locator('[data-testid="admin-night-hero-primary"]')).toHaveAttribute(
       'href',
@@ -39,7 +41,9 @@ test.describe('Admin Night 공개 페이지 시나리오', () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/admin-night');
 
-    await expect(page.getByText('각자 할 일을 끝내는 밤')).toBeVisible();
+    await expect(
+      page.getByRole('heading', { level: 1, name: '퇴근 후, 각자 할 일을 끝내는 밤', exact: true })
+    ).toBeVisible();
     await expect(page.locator('[data-testid="admin-night-slot-tonight"]')).toBeAttached();
 
     const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
@@ -48,7 +52,9 @@ test.describe('Admin Night 공개 페이지 시나리오', () => {
     await page.screenshot({ path: 'test-results/screenshots/admin-night-page-mobile.png' });
   });
 
-  test('서버 날짜와 브라우저 날짜가 달라도 수화 뒤 서울 날짜로 안전하게 맞춘다', async ({ page }) => {
+  test('서버 날짜와 브라우저 날짜가 달라도 수화 뒤 서울 날짜로 안전하게 맞춘다', async ({
+    page,
+  }) => {
     const renderingErrors: string[] = [];
     page.on('console', message => {
       if (message.type() === 'error') renderingErrors.push(message.text());
@@ -67,7 +73,9 @@ test.describe('Admin Night 공개 페이지 시나리오', () => {
       .toEqual([]);
   });
 
-  test('열린 탭이 서울 자정을 넘기면 보드와 신청일과 조회 범위를 함께 갱신한다', async ({ page }) => {
+  test('열린 탭이 서울 자정을 넘기면 보드와 신청일과 조회 범위를 함께 갱신한다', async ({
+    page,
+  }) => {
     const calendarRanges: string[] = [];
     await seedSession(page, DATE_TEST_USER);
     await mockApi(page, 'GET', '**/api/admin-night/requests/me', success([]));
@@ -83,8 +91,8 @@ test.describe('Admin Night 공개 페이지 시나리오', () => {
     await page.clock.install({ time: new Date('2026-09-06T14:58:00.000Z') });
 
     // 저장된 사용자 정보로 폼이 먼저 보인다. 시계 이동으로 세션 검증 요청이 만료되지 않도록 기다린다.
-    const verified = page.waitForResponse(response =>
-      new URL(response.url()).pathname === '/api/auth/me' && response.ok()
+    const verified = page.waitForResponse(
+      response => new URL(response.url()).pathname === '/api/auth/me' && response.ok()
     );
     await page.goto('/admin-night');
     await (await verified).finished();
@@ -96,10 +104,9 @@ test.describe('Admin Night 공개 페이지 시나리오', () => {
       'data-date',
       '2026-09-06'
     );
-    await expect(page.locator('[data-testid="admin-night-date-option-2026-09-06"]')).toHaveAttribute(
-      'aria-pressed',
-      'true'
-    );
+    await expect(
+      page.locator('[data-testid="admin-night-date-option-2026-09-06"]')
+    ).toHaveAttribute('aria-pressed', 'true');
     await expect.poll(() => calendarRanges).toContain('2026-08-31|2026-09-06');
 
     await page.clock.runFor(2_100);
@@ -110,10 +117,9 @@ test.describe('Admin Night 공개 페이지 시나리오', () => {
       'data-date',
       '2026-09-07'
     );
-    await expect(page.locator('[data-testid="admin-night-date-option-2026-09-07"]')).toHaveAttribute(
-      'aria-pressed',
-      'true'
-    );
+    await expect(
+      page.locator('[data-testid="admin-night-date-option-2026-09-07"]')
+    ).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('[data-testid="admin-night-date-option-2026-09-06"]')).toHaveCount(0);
     await expect.poll(() => calendarRanges).toContain('2026-09-07|2026-09-13');
   });
