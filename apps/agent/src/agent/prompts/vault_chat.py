@@ -2,6 +2,34 @@ from __future__ import annotations
 
 from agent.tools.models import ContentAccessScope, SearchHit
 from agent.tools.intent import recent_fallback_notice
+from agent.tools.query import VaultQueryMixin
+
+
+def relevant_text(content: str, question: str, limit: int = 2400) -> str:
+    """도입부는 유지하고, 질문의 핵심 단어가 뒤에만 나오면 해당 문단도 보낸다."""
+    if len(content) <= limit:
+        return content
+    query = VaultQueryMixin()
+    current = question.rsplit("\n현재 질문: ", 1)[-1]
+    terms = set(query._content_focus_terms(query._query_terms(current)))
+    terms -= {"글에서", "그거", "블로그", "피드", "최근", "내용", "어떻게", "무엇"}
+    head = content[:limit]
+    missing = terms - {term for term in terms if term in head.lower()}
+    if not missing:
+        return head
+    # 겹치는 구간 중 서로 다른 검색어가 가장 많이 등장한 곳을 고른다.
+    prefix = limit // 4
+    separator = "\n[…]\n"
+    span = limit - prefix - len(separator)
+    best_score, best = (0, 0), None
+    for start in range(limit - span // 2, len(content), span // 2):
+        part = content[start:start + span].lower()
+        score = (sum(term in part for term in missing), sum(term in part for term in terms))
+        if score[0] and score > best_score:
+            best_score, best = score, start
+    if best is None:
+        return head
+    return content[:prefix] + separator + content[best:best + span]
 
 
 def answer_messages(
@@ -20,7 +48,7 @@ def answer_messages(
         f"path: {hit.note.path or f'/vault/{hit.note.slug}'}\n"
         f"tags: {hit.note.tags}\n"
         f"created_at: {hit.note.created_at or '작성일 미상'}\n"
-        f"content:\n{hit.note.content[:2400]}"
+        f"content:\n{relevant_text(hit.note.content, question)}"
         for index, hit in enumerate(context, start=1)
     )
     access_description = {
@@ -75,7 +103,7 @@ def follow_up_messages(question: str, answer: str, context: list[SearchHit]) -> 
     """답변 맥락에 맞는 후속 질문만 만들 수 있도록 최소 자료를 전달합니다."""
 
     context_text = "\n---\n".join(
-        f"[S{index}]\ntype: {hit.note.content_type}\ntitle: {hit.note.title}\ntags: {hit.note.tags}\ncontent: {hit.note.content[:2400]}"
+        f"[S{index}]\ntype: {hit.note.content_type}\ntitle: {hit.note.title}\ntags: {hit.note.tags}\ncontent: {relevant_text(hit.note.content, question, 900)}"
         for index, hit in enumerate(context, start=1)
     )
     return [

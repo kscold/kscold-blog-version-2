@@ -3,15 +3,42 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import MagicMock
 
+from pymongo.errors import NetworkTimeout
+
 from agent.graph.nodes.vault_rag_nodes import VaultRagNodes
 from agent.graph.state.vault_chat_state import initial_state
-from agent.prompts.vault_chat import answer_messages, follow_up_messages
+from agent.prompts.vault_chat import answer_messages, follow_up_messages, relevant_text
 from agent.tools.citations import cited_records
 from agent.tools.models import ContentAccessScope, SearchOptions
 from search_fixtures import make_store
 
 
 class AnswerGroundingTest(unittest.TestCase):
+    def test_long_post_includes_evidence_near_end_without_expanding_budget(self):
+        text = '가독 배포 기록\n' + '기존 흐름. ' * 1400 + '메모리 제한을 조정했다.'
+        for limit in (900, 2400):
+            result = relevant_text(text, '이전 질문의 주제: 가독 배포 일지\n현재 질문: 그 글에서 메모리가 왜 부족했어?', limit)
+            self.assertTrue(result.startswith('가독 배포 기록'))
+            self.assertIn('메모리 제한', result)
+            self.assertLessEqual(len(result), limit)
+            self.assertEqual(relevant_text(text, '가독 배포', limit), text[:limit])
+
+    def test_run_storage_timeout_keeps_answer_and_does_not_repeat_previous_question(self):
+        state = initial_state('이전 질문의 주제: 가독\n현재 질문: 그 글은?', '', None)
+        state['answer'] = '답변'
+        self.store.log_run = MagicMock(side_effect=NetworkTimeout())
+        nodes = VaultRagNodes(SimpleNamespace(), self.store, MagicMock())
+        with self.assertLogs(level='WARNING'):
+            self.assertEqual(nodes.complete(state)['answer'], '답변')
+        self.assertEqual(self.store.log_run.call_args.args[0], '그 글은?')
+
+    def test_external_search_never_receives_conversation_context(self):
+        search = MagicMock()
+        nodes = VaultRagNodes(SimpleNamespace(web_search_enabled=True), self.store, search)
+        state = initial_state('이전 질문의 주제: 개인 질문\n현재 질문: 그거 최신 정보는?', '', None)
+        nodes.search_web(state)
+        search.search.assert_not_called()
+
     def setUp(self):
         self.store = make_store()
         self.hits = self.store.search('최근 피드 알려줘', SearchOptions(limit=5))

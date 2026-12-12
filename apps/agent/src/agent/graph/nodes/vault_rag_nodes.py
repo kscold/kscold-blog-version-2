@@ -1,6 +1,10 @@
 from __future__ import annotations
 
+import logging
 from dataclasses import dataclass
+
+from pymongo import timeout
+from pymongo.errors import PyMongoError
 
 from agent.config import AgentConfig
 from agent.graph.state.vault_chat_state import AgentState
@@ -116,12 +120,19 @@ class VaultRagNodes:
                 "detail": "참고한 기록과 함께 답변을 정리했습니다.",
             }
         )
-        self.store.log_run(
-            state["question"],
-            state["answer"],
-            state["context"],
-            state["content_access_scope"],
-        )
+        question = state["question"]
+        if question.startswith("이전 질문의 주제: ") and "\n현재 질문: " in question:
+            question = question.split("\n현재 질문: ", 1)[1]
+        try:
+            with timeout(1):
+                self.store.log_run(
+                    question,
+                    state["answer"],
+                    state["context"],
+                    state["content_access_scope"],
+                )
+        except PyMongoError:
+            logging.getLogger(__name__).warning("Agent 실행 기록 저장 실패")
         return state
 
     def add_answer_stage(self, state: AgentState) -> AgentState:

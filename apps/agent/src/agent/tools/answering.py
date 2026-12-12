@@ -9,7 +9,7 @@ from pymongo.errors import PyMongoError
 from typing import Iterator
 from openai import Timeout
 
-from agent.prompts.vault_chat import answer_messages, follow_up_messages
+from agent.prompts.vault_chat import answer_messages, follow_up_messages, relevant_text
 from agent.tools.models import ContentAccessScope, SearchHit
 from agent.tools.stream_control import StreamControl
 from agent.tools.intent import missing_records_answer, query_intent, recent_fallback_notice
@@ -127,12 +127,12 @@ class VaultAnsweringMixin:
             )
             self._count_tokens(response, "suggestions")
             raw = response.choices[0].message.content or ""
-            return self._grounded_follow_ups(raw, context)
+            return self._grounded_follow_ups(raw, context, question)
         except Exception:
             return []
 
     @staticmethod
-    def _grounded_follow_ups(raw: str, context: list[SearchHit]) -> list[str]:
+    def _grounded_follow_ups(raw: str, context: list[SearchHit], original: str = "") -> list[str]:
         """제안마다 인용한 기록의 실제 구절을 확인하고 화면에는 질문만 전달한다."""
         try:
             suggestions = json.loads(raw)
@@ -150,7 +150,7 @@ class VaultAnsweringMixin:
             if not isinstance(topic, str) or not isinstance(question, str):
                 continue
             note = context[index - 1].note
-            evidence = f"{note.title} {' '.join(note.tags)} {note.content[:2400]}".casefold()
+            evidence = f"{note.title} {' '.join(note.tags)} {relevant_text(note.content, original, 900)}".casefold()
             topic, question = topic.strip(), question.strip()
             named_terms = re.findall(r"[a-zA-Z][a-zA-Z0-9.+#-]*|\d+(?:\.\d+)*", question)
             if (len(topic) >= 2 and topic.casefold() in evidence and topic.casefold() in question.casefold()
