@@ -56,9 +56,11 @@ export function renderGraphLabel(
   } else {
     ctx.fillStyle = focused ? 'rgba(255,255,255,0.98)' : 'rgba(255,255,255,0.88)';
     ctx.strokeStyle = focused ? `${nodeColor}aa` : 'rgba(15,23,42,0.08)';
-    ctx.shadowColor = 'rgba(0,0,0,0.12)';
-    ctx.shadowBlur = 5 / globalScale;
-    ctx.shadowOffsetY = 2 / globalScale;
+    if (!options.simplifyPaint || focused) {
+      ctx.shadowColor = 'rgba(0,0,0,0.12)';
+      ctx.shadowBlur = 5 / globalScale;
+      ctx.shadowOffsetY = 2 / globalScale;
+    }
   }
 
   ctx.fill();

@@ -19,6 +19,7 @@ export function useVaultGraphPainter({
   folderColorMap,
   theme,
   reducedEffects,
+  simplifyPaint,
 }: PainterOptions) {
   const viewport = useRef<GraphViewport | undefined>(undefined);
   const sprites = useMemo(() => new GraphNoteSprites(), []);
@@ -37,6 +38,7 @@ export function useVaultGraphPainter({
         folderColorMap,
         theme,
         reducedEffects,
+        simplifyPaint,
       });
     },
     [
@@ -48,6 +50,7 @@ export function useVaultGraphPainter({
       folderColorMap,
       theme,
       reducedEffects,
+      simplifyPaint,
     ]
   );
   const linkCanvasObject = useCallback(
@@ -58,9 +61,10 @@ export function useVaultGraphPainter({
         highlightFolderId,
         folderColorMap,
         reducedEffects,
+        simplifyPaint,
       });
     },
-    [hoverNode, highlightFolderId, folderColorMap, reducedEffects]
+    [hoverNode, highlightFolderId, folderColorMap, reducedEffects, simplifyPaint]
   );
 
   return { beginFrame, nodeCanvasObject, linkCanvasObject };

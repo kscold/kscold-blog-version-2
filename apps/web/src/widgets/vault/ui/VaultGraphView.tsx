@@ -110,7 +110,7 @@ export function VaultGraphView(props: VaultGraphViewProps) {
         }}
         onRenderFramePre={g.handleRenderStarfield}
         onEngineStop={g.handleEngineStop}
-        onZoomEnd={({ k }) => g.setZoomPct(Math.round(k * 100))}
+        onZoom={g.onZoom}
         backgroundColor="transparent"
       />
 

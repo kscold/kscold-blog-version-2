@@ -4,6 +4,7 @@ import { useMeasure } from 'react-use';
 import { ForceGraphMethods, NodeObject } from 'react-force-graph-2d';
 import { GraphNode, GraphData, GraphLink } from '@/shared/model/types/vault';
 import { usePerformanceMode } from '@/shared/model/usePerformanceMode';
+import { useGraphZoom } from './useGraphZoom';
 import { useVaultGraphHover } from './useVaultGraphHover';
 import { useVaultGraphPainter } from './useVaultGraphPainter';
 import { configureForces, renderNodeHitArea } from '../lib/graphForceConfig';
@@ -182,6 +183,9 @@ export function useVaultForceGraph({
     }
   }, []);
 
+  const { zoomPct, onZoom, simplifyPaint } = useGraphZoom(
+    !reducedGraphEffects && gData.links.length >= 500
+  );
   const { beginFrame, nodeCanvasObject, linkCanvasObject } = useVaultGraphPainter({
     activeNodeSlug,
     hoverNode,
@@ -190,6 +194,7 @@ export function useVaultForceGraph({
     folderColorMap,
     theme,
     reducedEffects: reducedGraphEffects,
+    simplifyPaint,
   });
 
   // 초기 배치 중 사용자가 움직인 화면은 자동 맞춤으로 덮어쓰지 않는다.
@@ -208,9 +213,6 @@ export function useVaultForceGraph({
     hasAutoFitRef.current = true;
     fgRef.current?.zoomToFit(420, 48);
   }, []);
-
-  // 줌 배율 HUD — 줌 동작이 끝날 때만 갱신해 리렌더 부담 최소화
-  const [zoomPct, setZoomPct] = useState(100);
 
   // ── 패럴랙스 별 필드 ──
   // 그래프와 같은 캔버스에서, 카메라 이동에 노드보다 "느리게" 반응하는 별을 그림.
@@ -265,7 +267,7 @@ export function useVaultForceGraph({
     keepUserView,
     renderNodeHitArea,
     setHoverNode,
-    setZoomPct,
+    onZoom,
     zoomBy,
     zoomToFit,
   };

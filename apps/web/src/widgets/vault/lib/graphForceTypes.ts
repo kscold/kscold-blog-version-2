@@ -22,6 +22,7 @@ export interface ConfigureForcesOptions {
 export interface RenderNodeOptions {
   viewport?: GraphViewport;
   sprites?: GraphNoteSprites;
+  simplifyPaint?: boolean;
   activeNodeSlug?: string;
   hoverNodeId?: string;
   /** 호버 중인 노드와 직접 연결된 노드 id 집합 — 나머지는 dim 처리 */
@@ -34,6 +35,7 @@ export interface RenderNodeOptions {
 }
 
 export interface LabelOptions {
+  simplifyPaint?: boolean;
   label: string;
   isFolder: boolean;
   focused: boolean;

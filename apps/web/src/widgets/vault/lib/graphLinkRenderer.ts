@@ -9,6 +9,7 @@ interface RenderGraphLinkOptions {
   highlightFolderId?: string | null;
   folderColorMap: Record<string, string>;
   reducedEffects?: boolean;
+  simplifyPaint?: boolean;
 }
 
 // 좌표 또는 색이 바뀔 때만 다시 만든다. 확대와 이동은 캔버스 변환만 바뀐다.
@@ -34,6 +35,7 @@ export function renderGraphLink(
     highlightFolderId,
     folderColorMap,
     reducedEffects = false,
+    simplifyPaint,
   }: RenderGraphLinkOptions
 ) {
   const src = link.source;
@@ -102,13 +104,13 @@ export function renderGraphLink(
     ctx.shadowColor = srcColor;
     ctx.shadowBlur = 8;
     ctx.stroke();
-  } else if (isDimmed) {
-    // 호버 중 무관한 링크: 그라디언트 생략하고 얇고 흐린 단색 곡선만
+  } else if (isDimmed || simplifyPaint) {
+    // 이동 중에도 곡선의 모양과 강조 상태는 그대로 둔다.
     ctx.beginPath();
     ctx.moveTo(src.x, src.y);
     ctx.quadraticCurveTo(controlX, controlY, tgt.x, tgt.y);
-    ctx.strokeStyle = `${srcColor}14`;
-    ctx.lineWidth = 0.8;
+    ctx.strokeStyle = isDimmed ? `${srcColor}14` : `${srcColor}40`;
+    ctx.lineWidth = isDimmed ? 0.8 : 1;
     ctx.stroke();
   } else {
     let line = lineGradients.get(link);

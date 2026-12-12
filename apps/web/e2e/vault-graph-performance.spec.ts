@@ -6,6 +6,7 @@ import {
   outsideNodeBounds,
   readGraphViewport,
 } from '../src/widgets/vault/lib/graphViewport';
+import { renderGraphLink } from '../src/widgets/vault/lib/graphLinkRenderer';
 import { mockApi, mockShellApis, success } from './support/api';
 
 function folder(id: string, children: VaultFolder[] = [], parent?: string): VaultFolder {
@@ -87,6 +88,34 @@ test.describe('Vault 그래프', () => {
     expect(outsideLinkBounds(view, -700, -300, -510, -310, -610, -278)).toBe(true);
     expect(outsideNodeBounds(view, -138, 10, 6, true)).toBe(false);
     expect(outsideNodeBounds(view, -900, 10, 6, false)).toBe(true);
+  });
+
+  test('이동 중에도 곡선을 유지하고 멈추면 원래 연결선의 색을 복원한다', () => {
+    const link = {
+      source: { ...note('a', 'one'), x: 0, y: 0 },
+      target: { ...note('b', 'two'), x: 12, y: 20 },
+    };
+    const curves: number[][] = [];
+    const ctx = {
+      save() {},
+      restore() {},
+      beginPath() {},
+      moveTo() {},
+      stroke() {},
+      quadraticCurveTo: (...coords: number[]) => curves.push(coords),
+      createLinearGradient: () => ({ addColorStop() {} }),
+    } as unknown as CanvasRenderingContext2D;
+    const options = { hoverNode: null, folderColorMap: { one: '#112233', two: '#556677' } };
+    renderGraphLink(link, ctx, options);
+    const original = ctx.strokeStyle;
+    expect(original).toBeDefined();
+    renderGraphLink(link, ctx, { ...options, simplifyPaint: true });
+    expect(typeof ctx.strokeStyle).toBe('string');
+    renderGraphLink(link, ctx, options);
+    expect(ctx.strokeStyle).toBe(original);
+    expect(curves).toHaveLength(3);
+    expect(curves[1]).toEqual(curves[0]);
+    expect(curves[2]).toEqual(curves[0]);
   });
 
   test('그래프가 실제로 그려지고 확대와 축소 후에도 노트 수가 유지된다', async ({ page }) => {

@@ -69,6 +69,7 @@ export function renderNode(
     if (isFolder || focused || folderSpotlight || globalScale > (reducedEffects ? 1.15 : 0.8)) {
       renderGraphLabel(node, ctx, globalScale, {
         label: node.name || '',
+        simplifyPaint: options.simplifyPaint,
         isFolder,
         focused,
         isDark,
