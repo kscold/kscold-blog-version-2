@@ -66,6 +66,7 @@ export function useDashboardAttention() {
 
   return {
     items,
+    unavailable: sources.filter(source => source.count === undefined).map(source => source.label),
     isLoading: accessRequests.isLoading || adminNight.isLoading || settlements.isLoading,
   };
 }

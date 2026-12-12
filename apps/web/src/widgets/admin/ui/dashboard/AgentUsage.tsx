@@ -38,8 +38,8 @@ export function AgentUsage() {
     <section aria-label="AI Agent 사용량" className="min-w-0 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-lg font-black text-surface-900">AI Agent 사용량</h2>
-          <p className="text-sm text-surface-600">블로그 대화 · 한국 시간 기준</p>
+          <h2 className="text-lg font-bold text-surface-900">AI Agent 사용량</h2>
+          <p className="text-sm text-surface-600">한국 시간 기준</p>
         </div>
         <div
           role="group"
@@ -70,7 +70,7 @@ export function AgentUsage() {
             type="button"
             disabled={isFetching}
             onClick={() => void refetch()}
-            className="min-h-11 font-semibold underline"
+            className="min-h-11 font-semibold underline disabled:opacity-60"
           >
             다시 불러오기
           </button>
@@ -95,8 +95,8 @@ function UsageSummary({ data }: { data: Usage }) {
   const calls = answerCalls + suggestionCalls;
   const peak = Math.max(1, ...daily.map(day => day.questions));
   return (
-    <div className="space-y-4 border-y border-surface-200 py-4 text-sm tabular-nums">
-      <dl className="grid grid-cols-2 gap-4 md:grid-cols-4">
+    <div className="grid gap-4 border-y border-surface-200 py-5 text-sm tabular-nums xl:grid-cols-2 xl:items-start">
+      <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4 xl:grid-cols-2">
         {Object.entries({
           질문: questions,
           대화: sessions,
@@ -110,10 +110,13 @@ function UsageSummary({ data }: { data: Usage }) {
         ))}
       </dl>
       <p className="text-surface-700">
-        비로그인 질문 {format(questions - members)}건 · 로그인 질문 {format(members)}건
+        비로그인 질문 {format(questions - members)}건, 로그인 질문 {format(members)}건
       </p>
       {daily.length > 1 && (
-        <details open={daily.length <= 7}>
+        <details
+          className="xl:col-start-2 xl:row-start-1 xl:row-span-3 xl:border-l xl:border-surface-200 xl:pl-6"
+          open={daily.length <= 7}
+        >
           <summary className="cursor-pointer py-2 font-semibold">날짜별 질문과 답변</summary>
           <table className="w-full text-right text-xs sm:text-sm">
             <thead>
@@ -152,7 +155,7 @@ function UsageSummary({ data }: { data: Usage }) {
       )}
       <div className="space-y-1 text-surface-700">
         <p className="font-semibold">
-          모델 토큰 {calls ? format(inputTokens + outputTokens) + '개' : '· 집계 기록 없음'}
+          모델 토큰 {calls ? format(inputTokens + outputTokens) + '개' : ': 집계 기록 없음'}
         </p>
         {calls > 0 && (
           <p>
@@ -160,8 +163,8 @@ function UsageSummary({ data }: { data: Usage }) {
           </p>
         )}
         <p className="text-xs leading-5 text-surface-600">
-          2026년 12월 12일 집계 시작 이후 모델이 사용량을 알려 준 답변 생성 {format(answerCalls)}
-          회와 추천 질문 생성 {format(suggestionCalls)}회 기준
+          2026.12.12부터 측정한 답변 {format(answerCalls)}
+          회와 추천 질문 {format(suggestionCalls)}회 기준
         </p>
       </div>
     </div>

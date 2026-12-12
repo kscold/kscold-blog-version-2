@@ -57,7 +57,7 @@ test.describe('어드민 라이브 스모크', () => {
 
     await capture(page, '01-dashboard', '01 대시보드', async () => {
       await page.goto('/admin');
-      await expect(page.getByText('Dashboard').first()).toBeVisible();
+      await expect(page.getByRole('heading', { name: '관리자 대시보드' })).toBeVisible();
       // 처리할 일 집계가 끝난 화면을 남기려고, 준비한 열람 요청 한 건이 반영될 때까지 기다린다.
       await expect(
         page.getByRole('region', { name: '확인이 필요한 일' }).getByText('1건')

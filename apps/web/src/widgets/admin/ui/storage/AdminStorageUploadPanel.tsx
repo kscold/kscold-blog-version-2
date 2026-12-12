@@ -20,13 +20,14 @@ export function AdminStorageUploadPanel({
   return (
     <div className="rounded-2xl border border-surface-200 bg-white p-5">
       <h2 className="text-lg font-bold text-surface-900">업로드</h2>
-      <p className="mt-2 text-sm leading-6 text-surface-500">
-        현재 경로에 이미지나 정적 파일을 바로 올릴 수 있습니다.
-      </p>
+
       <div
         className="mt-4 rounded-2xl border border-dashed border-surface-200 bg-surface-50 px-5 py-5 text-center"
         onDragOver={event => event.preventDefault()}
-        onDrop={event => void onFileDrop(event)}
+        onDrop={event => {
+          event.preventDefault();
+          if (!isMutating) void onFileDrop(event);
+        }}
         data-testid="admin-storage-dropzone"
       >
         <span className="text-sm font-semibold text-surface-900">파일 선택</span>
@@ -37,6 +38,7 @@ export function AdminStorageUploadPanel({
           {selectedFilesLabel}
         </span>
         <input
+          aria-label="업로드할 파일"
           id="admin-storage-upload"
           type="file"
           multiple
@@ -45,12 +47,10 @@ export function AdminStorageUploadPanel({
           disabled={isMutating}
           data-testid="admin-storage-upload-input"
         />
-        <div className="mt-3 text-xs text-surface-400">
-          파일을 이 영역으로 바로 끌어와도 업로드할 수 있습니다.
-        </div>
+        <div className="mt-3 text-xs text-surface-400">파일을 여기에 끌어다 놓으세요.</div>
       </div>
       <div className="mt-3 text-xs leading-5 text-surface-400">
-        업로드는 현재 경로 `{currentPrefix || '/'}`에 바로 반영됩니다.
+        업로드 위치: <code className="wrap-anywhere">{currentPrefix || '/'}</code>
       </div>
       {isUploading ? (
         <div className="mt-3 text-sm text-surface-500">파일을 업로드하는 중입니다.</div>

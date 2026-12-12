@@ -47,14 +47,22 @@ test.describe('어드민 스토리지 시나리오', () => {
     await mockAdminDashboardApis(page);
   });
 
-  test('관리자는 대시보드 빠른 작업에서 스토리지 관리 페이지로 이동할 수 있다', async ({ page }) => {
+  test('관리자는 대시보드 빠른 작업에서 스토리지 관리 페이지로 이동할 수 있다', async ({
+    page,
+  }) => {
     await seedAdminSession(page);
     await page.route('**/api/admin/storage**', async route => {
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
         body: JSON.stringify(
-          success({ bucket: 'blog', currentPrefix: '', parentPrefix: null, folders: [], objects: [] })
+          success({
+            bucket: 'blog',
+            currentPrefix: '',
+            parentPrefix: null,
+            folders: [],
+            objects: [],
+          })
         ),
       });
     });
@@ -66,7 +74,9 @@ test.describe('어드민 스토리지 시나리오', () => {
     await expect(link).toHaveAttribute('href', '/admin/storage');
     await link.click();
     await expect(page).toHaveURL(/\/admin\/storage/);
-    await expect(page.locator('[data-testid="admin-storage-page"]')).toContainText('Storage');
+    await expect(
+      page.getByTestId('admin-storage-page').getByRole('heading', { level: 1, name: '스토리지' })
+    ).toBeVisible();
   });
 
   test('관리자는 폴더 탐색과 폴더 생성, 파일 삭제 흐름을 확인할 수 있다', async ({ page }) => {

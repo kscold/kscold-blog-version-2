@@ -14,7 +14,7 @@ export function FeedManagementTable() {
       <AdminPageHeader
         eyebrow="Feed"
         title="피드 관리"
-        description="짧은 기록과 링크를 올리고, 공개 범위와 반응을 한곳에서 살펴봅니다."
+
         actions={<AdminActionLink href="/admin/feed/new">새 피드 작성</AdminActionLink>}
       />
 

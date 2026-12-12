@@ -34,9 +34,7 @@ export function Sidebar() {
     shouldLoadSidebarData
   );
 
-  const tags = (tagIndex ?? []).filter(
-    tag => !isSystemTagName(tag.name) && tag.totalCount > 0
-  );
+  const tags = (tagIndex ?? []).filter(tag => !isSystemTagName(tag.name) && tag.totalCount > 0);
   const useSolidSurface = isTouchDevice || !allowRichEffects;
   const closeSidebar = () => setSidebarOpen(false);
 
@@ -56,19 +54,24 @@ export function Sidebar() {
     { label: 'Info', href: '/info' },
   ];
 
-  const asideBaseClass = `fixed top-[88px] left-4 bottom-4 w-56 z-40 overflow-y-auto ${
-    useSolidSurface
-      ? 'bg-white border border-surface-200 rounded-2xl shadow-md'
-      : 'bg-white/60 backdrop-blur-xl border border-surface-200/50 rounded-2xl shadow-xs'
-  }`;
+  const asideBaseClass = showAdminNav
+    ? 'fixed top-16 left-0 bottom-0 w-64 max-w-full z-40 overflow-y-auto bg-surface-50 border-r border-surface-200'
+    : `fixed top-[88px] left-4 bottom-4 w-56 z-40 overflow-y-auto ${
+        useSolidSurface
+          ? 'bg-white border border-surface-200 rounded-2xl shadow-md'
+          : 'bg-white/60 backdrop-blur-xl border border-surface-200/50 rounded-2xl shadow-xs'
+      }`;
 
   const innerContent = (
-    <div className="p-6 space-y-8 relative">
+    <div className={showAdminNav ? 'px-3 py-4 space-y-5' : 'p-6 space-y-8 relative'}>
       {/* 모바일 네비게이션 링크 */}
-      <SidebarMobileNav links={mobileLinks} />
+      {!showAdminNav && <SidebarMobileNav links={mobileLinks} />}
 
       {showAdminNav ? (
-        <SidebarAdminNav pathname={pathname} />
+        <>
+          <SidebarAdminNav pathname={pathname} />
+          <SidebarMobileNav links={mobileLinks} />
+        </>
       ) : (
         <>
           {role === 'ADMIN' && (
@@ -138,7 +141,9 @@ export function Sidebar() {
 
       {/* 데스크톱 사이드바는 Vault 페이지를 제외하고 표시한다. */}
       {!isVaultPage && (
-        <aside data-chat-maximize-left className={`${asideBaseClass} hidden lg:block`}>{innerContent}</aside>
+        <aside data-chat-maximize-left className={`${asideBaseClass} hidden lg:block`}>
+          {innerContent}
+        </aside>
       )}
     </>
   );

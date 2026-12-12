@@ -2,15 +2,12 @@ import Link from 'next/link';
 import { ADMIN_NAV_GROUPS, type AdminNavItem } from '@/shared/config/adminNavigation';
 
 const LINK_CLASS =
-  'block rounded-xl px-3 py-2.5 transition-colors hover:bg-surface-50 focus:outline-hidden focus:ring-2 focus:ring-surface-900/40';
+  'block rounded-md px-3 py-2.5 transition-colors hover:bg-surface-50 focus:outline-hidden focus:ring-2 focus:ring-surface-900/40';
 
 function ShortcutLink({ item }: { item: AdminNavItem }) {
   const content = (
     <>
       <span className="block text-sm font-bold text-surface-900">{item.label}</span>
-      <span className="mt-0.5 block text-xs leading-5 text-surface-500 wrap-anywhere">
-        {item.description}
-      </span>
     </>
   );
   // 개인 문서로 들어갈 때는 공개 화면의 외부 스크립트를 이어받지 않도록 전체 페이지 이동으로 연다.
@@ -22,7 +19,12 @@ function ShortcutLink({ item }: { item: AdminNavItem }) {
     );
   }
   return (
-    <Link href={item.href} data-testid={item.dashboardTestId} className={LINK_CLASS}>
+    <Link
+      prefetch={false}
+      href={item.href}
+      data-testid={item.dashboardTestId}
+      className={LINK_CLASS}
+    >
       {content}
     </Link>
   );
@@ -37,11 +39,9 @@ export function DashboardShortcuts() {
       </h2>
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {ADMIN_NAV_GROUPS.map(group => (
-          <div key={group.key} className="rounded-3xl border border-surface-200 bg-white p-4">
-            <p className="px-3 text-[11px] font-bold tracking-[0.18em] text-surface-400">
-              {group.label}
-            </p>
-            <ul className="mt-2">
+          <div key={group.key} className="border-t border-surface-200 py-3">
+            <p className="px-3 text-xs font-semibold text-surface-600">{group.label}</p>
+            <ul className="mt-2 grid grid-cols-2">
               {group.items
                 .filter(item => !item.nested)
                 .map(item => (

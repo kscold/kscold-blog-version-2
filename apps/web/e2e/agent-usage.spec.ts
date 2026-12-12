@@ -31,7 +31,7 @@ for (const width of [320, 1440]) {
     }
     await page.goto('/admin');
     const usage = page.getByRole('region', { name: 'AI Agent 사용량' });
-    await expect(usage).toContainText('비로그인 질문 14건 · 로그인 질문 7건');
+    await expect(usage).toContainText('비로그인 질문 14건, 로그인 질문 7건');
     await expect(usage).toContainText('모델 토큰 1,200개');
     await expect(usage.locator('tbody tr')).toHaveCount(7);
     await usage.getByRole('button', { name: '오늘' }).click();

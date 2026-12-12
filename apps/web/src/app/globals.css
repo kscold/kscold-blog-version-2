@@ -1,4 +1,5 @@
 @import 'tailwindcss' source('../');
+@import './admin-workspace.css';
 @plugin '@tailwindcss/typography';
 
 @custom-variant dark (&:is(.dark *));
@@ -210,7 +211,8 @@
   }
 
   /* DOM 커서는 브라우저 최상위 계층의 dialog 뒤에 가려지므로 기본 포인터를 유지한다. */
-  html.custom-cursor-active :is(input, textarea, select, [contenteditable]:not([contenteditable='false'])),
+  html.custom-cursor-active
+    :is(input, textarea, select, [contenteditable]:not([contenteditable='false'])),
   html.custom-cursor-active [contenteditable]:not([contenteditable='false']) * {
     cursor: auto !important;
   }

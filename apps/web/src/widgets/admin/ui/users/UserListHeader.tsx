@@ -13,7 +13,7 @@ export function UserListHeader({ total, search, onSearchChange }: Props) {
     <AdminPageHeader
       eyebrow="Users"
       title="사용자 관리"
-      description={`가입한 사용자 ${total}명의 프로필과 계정 상태를 관리합니다.`}
+      description={`가입자 ${total}명`}
       actions={
         <input
           value={search}

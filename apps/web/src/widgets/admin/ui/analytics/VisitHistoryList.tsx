@@ -20,21 +20,23 @@ export function VisitHistoryList({ history, isLoading, loggedInOnly, onToggle }:
       className="bg-white border border-surface-200 rounded-2xl overflow-hidden"
     >
       <div className="px-5 py-4 border-b border-surface-100 flex items-center justify-between gap-3 flex-wrap">
-        <h3 className="text-sm font-bold text-surface-900">방문자 히스토리</h3>
+        <h3 className="text-sm font-bold text-surface-900">방문 기록</h3>
         <div className="flex items-center gap-2">
           <button
+            aria-pressed={loggedInOnly}
             onClick={() => onToggle(true)}
-            className={`px-2.5 py-1 text-[11px] font-semibold rounded-full transition-colors ${
+            className={`min-h-11 px-3 py-1 text-xs font-semibold rounded-md transition-colors ${
               loggedInOnly
                 ? 'bg-surface-900 text-white'
                 : 'bg-surface-100 text-surface-500 hover:text-surface-900'
             }`}
           >
-            로그인 유저만
+            로그인한 회원
           </button>
           <button
+            aria-pressed={!loggedInOnly}
             onClick={() => onToggle(false)}
-            className={`px-2.5 py-1 text-[11px] font-semibold rounded-full transition-colors ${
+            className={`min-h-11 px-3 py-1 text-xs font-semibold rounded-md transition-colors ${
               !loggedInOnly
                 ? 'bg-surface-900 text-white'
                 : 'bg-surface-100 text-surface-500 hover:text-surface-900'
@@ -72,10 +74,7 @@ export function VisitHistoryList({ history, isLoading, loggedInOnly, onToggle }:
                   {entry.username ?? '익명'}
                 </span>
                 <span className="text-surface-300">·</span>
-                <code
-                  className="text-xs text-surface-600 font-mono truncate"
-                  title={entry.path}
-                >
+                <code className="text-xs text-surface-600 font-mono truncate" title={entry.path}>
                   {entry.path}
                 </code>
               </div>

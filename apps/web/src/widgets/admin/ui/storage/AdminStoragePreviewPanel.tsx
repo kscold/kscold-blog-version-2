@@ -6,9 +6,7 @@ interface AdminStoragePreviewPanelProps {
   selectedObject: AdminStorageObject | null;
 }
 
-export function AdminStoragePreviewPanel({
-  selectedObject,
-}: AdminStoragePreviewPanelProps) {
+export function AdminStoragePreviewPanel({ selectedObject }: AdminStoragePreviewPanelProps) {
   return (
     <div className="rounded-2xl border border-surface-200 bg-white p-5">
       <div className="flex items-center justify-between gap-3">
@@ -41,7 +39,7 @@ export function AdminStoragePreviewPanel({
               </div>
             ) : (
               <div className="mb-4 rounded-xl border border-dashed border-surface-200 bg-white px-4 py-8 text-center text-sm text-surface-400">
-                이미지가 아닌 파일은 새 탭에서 열거나 다운로드로 확인할 수 있습니다.
+                미리보기를 지원하지 않는 형식입니다.
               </div>
             )}
 
@@ -65,7 +63,7 @@ export function AdminStoragePreviewPanel({
         </div>
       ) : (
         <div className="mt-4 rounded-2xl border border-dashed border-surface-200 bg-surface-50 px-5 py-8 text-sm text-surface-400">
-          파일을 하나 선택하면 이곳에서 바로 내용을 확인할 수 있습니다.
+          선택한 파일이 없습니다.
         </div>
       )}
     </div>

@@ -1,0 +1,81 @@
+/* Hallmark | shape: app screen | theme: KSCOLD | posture: restrained | scope: app */
+/* 관리 작업은 글과 숫자가 중심이다. 같은 위계에 같은 여백과 글자 크기를 쓴다. */
+@layer base {
+  html:has([data-workspace='admin']),
+  body:has([data-workspace='admin']) {
+    overflow-x: clip;
+  }
+}
+
+[data-workspace='admin'] :where(main, aside) :is(.text-surface-400, .text-surface-300) {
+  color: var(--color-surface-600);
+}
+
+[data-workspace='admin']
+  :is(
+    input:not([type='radio'], [type='checkbox'], [type='hidden'], [type='file']),
+    textarea,
+    select
+  ) {
+  border: 1px solid var(--color-surface-500);
+  min-height: 2.5rem;
+}
+
+[data-workspace='admin'] #post-title {
+  border: 0;
+  border-bottom: 1px solid var(--color-surface-500);
+}
+
+[data-workspace='admin'] :is(input, textarea)::placeholder {
+  color: var(--color-surface-500);
+}
+
+[data-workspace='admin'] :where(h1, h2, h3) {
+  min-width: 0;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+
+[data-workspace='admin'] :where(main, aside, header) :is(.rounded-2xl, .rounded-3xl, .rounded-xl) {
+  border-radius: var(--radius-lg);
+}
+
+[data-workspace='admin'] :where(h1, h2, h3, button, label, th, nav a) {
+  letter-spacing: 0;
+}
+
+[data-workspace='admin']
+  :is(a, button, summary, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-sky-700);
+  outline-offset: 2px;
+  transition: none;
+}
+
+[data-workspace='admin'] :is(button, a, summary, input, textarea, select, [tabindex]) {
+  scroll-margin-block: 5rem 1rem;
+}
+
+[data-workspace='admin'] :is(button:enabled, a):active {
+  opacity: 0.8;
+}
+
+[data-workspace='admin'] button:disabled {
+  cursor: not-allowed;
+}
+
+[data-workspace='admin'] .font-medium {
+  font-weight: var(--font-weight-semibold);
+}
+
+@media (max-width: 640px) {
+  [data-workspace='admin'] :is(input, select, textarea:not(#post-title)) {
+    font-size: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-workspace='admin'] * {
+    transition: none;
+    animation: none;
+  }
+}

@@ -15,7 +15,7 @@ type VaultTab = 'notes' | 'agent';
 
 const TABS = [
   { key: 'notes', label: '노트' },
-  { key: 'agent', label: 'Agent 사용 흐름' },
+  { key: 'agent', label: 'Agent 실행 기록' },
 ] as const;
 
 export function AdminVaultContainer() {
@@ -52,7 +52,7 @@ export function AdminVaultContainer() {
       <AdminPageHeader
         eyebrow="Vault"
         title="Vault 노트 관리"
-        description={`전체 ${totalElements.toLocaleString('ko-KR')}개의 노트를 관리하고, Agent가 어떤 노트를 근거로 답했는지 확인합니다.`}
+        description={`노트 ${totalElements.toLocaleString('ko-KR')}개`}
         actions={<AdminActionLink href="/admin/vault/new">새 노트 작성</AdminActionLink>}
       />
 

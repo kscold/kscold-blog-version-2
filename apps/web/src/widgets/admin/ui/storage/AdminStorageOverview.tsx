@@ -38,7 +38,7 @@ export function AdminStorageOverview({
             ))}
           </div>
           <p className="text-sm leading-6 text-surface-500 wrap-anywhere">
-            prefix: <span className="font-mono text-surface-600">{currentPrefix || '/'}</span>
+            경로: <span className="font-mono text-surface-600">{currentPrefix || '/'}</span>
           </p>
         </div>
 

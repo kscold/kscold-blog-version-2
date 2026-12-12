@@ -41,7 +41,9 @@ test.describe('관리자 진입 반응형 시나리오', () => {
           .filter(element => element.right > window.innerWidth)
           .slice(0, 5),
       }));
-      expect(layout.scrollWidth, JSON.stringify(layout.overflowingElements)).toBeLessThanOrEqual(width);
+      expect(layout.scrollWidth, JSON.stringify(layout.overflowingElements)).toBeLessThanOrEqual(
+        width
+      );
 
       // 사이드바는 데스크탑·모바일 두 벌이 렌더되어 CSS 로 숨겨지므로 :visible 로 좁힌다
       await expectWithinViewport(page, '[data-testid="sidebar-toggle"]:visible', width);
@@ -50,7 +52,7 @@ test.describe('관리자 진입 반응형 시나리오', () => {
       await page.locator('[data-testid="sidebar-link-admin"]:visible').click();
 
       await expect(page).toHaveURL(/\/admin/, { timeout: 20_000 });
-      await expect(page.getByText('Dashboard').first()).toBeVisible();
+      await expect(page.getByRole('heading', { name: '관리자 대시보드' })).toBeVisible();
     });
   }
 
@@ -65,7 +67,7 @@ test.describe('관리자 진입 반응형 시나리오', () => {
       await page.locator('[data-testid="admin-header-link"]').click();
 
       await expect(page).toHaveURL(/\/admin/, { timeout: 20_000 });
-      await expect(page.getByText('Dashboard').first()).toBeVisible();
+      await expect(page.getByRole('heading', { name: '관리자 대시보드' })).toBeVisible();
     });
   }
 });

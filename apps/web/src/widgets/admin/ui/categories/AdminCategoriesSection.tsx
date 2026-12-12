@@ -26,7 +26,7 @@ export function AdminCategoriesSection() {
       <AdminPageHeader
         eyebrow="Categories"
         title="카테고리 관리"
-        description="최대 5단계까지 계층 구조를 만들고, 제한 카테고리 운영에 필요한 흐름도 이 화면에서 함께 관리할 수 있습니다."
+        description={`카테고리는 최대 5단계까지 나눌 수 있어요.`}
         actions={
           <Button size="sm" onClick={openCreateModal}>
             새 카테고리 추가

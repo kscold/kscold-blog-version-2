@@ -12,7 +12,7 @@ export function AdminStorageHeader({ bucket, disabled, onRefresh }: AdminStorage
     <AdminPageHeader
       eyebrow="Storage"
       title="스토리지"
-      description={`MinIO 콘솔을 열지 않고 이 사이트에 연결된 ${bucket || 'blog'} 버킷을 살펴보고, 업로드와 정리 작업을 진행합니다.`}
+      description={`버킷: ${bucket || 'blog'}`}
       actions={
         <Button
           type="button"

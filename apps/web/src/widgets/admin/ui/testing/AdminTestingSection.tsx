@@ -21,11 +21,7 @@ export function AdminTestingSection() {
 
   return (
     <AdminPage testId="admin-qa-page">
-      <AdminPageHeader
-        eyebrow="Quality"
-        title="QA / E2E"
-        description="테스트 세션을 직접 시작하고, 진행 로그와 최신 스크린샷을 아래 패널에서 이어서 확인합니다."
-      />
+      <AdminPageHeader eyebrow="Quality" title="QA / E2E" />
 
       <AdminTestingRunPanel
         session={session}

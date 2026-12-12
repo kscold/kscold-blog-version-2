@@ -31,10 +31,6 @@ export function AdminStorageBrowser({
       <div className="flex items-center justify-between gap-3">
         <div className="max-w-2xl space-y-2">
           <h2 className="text-lg font-bold text-surface-900">탐색기</h2>
-          <p className="text-sm leading-6 text-surface-500">
-            폴더를 열어 이동하고, 파일을 선택해 미리보기와 다운로드를 이어서 확인할 수
-            있습니다.
-          </p>
         </div>
         {currentPrefix ? (
           <Button
@@ -73,7 +69,12 @@ export function AdminStorageBrowser({
                   </div>
                 </button>
                 <div className="mt-3 flex items-center gap-2">
-                  <Button type="button" size="sm" variant="ghost" onClick={() => onNavigate(folder.key)}>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => onNavigate(folder.key)}
+                  >
                     열기
                   </Button>
                   <Button
@@ -136,7 +137,9 @@ export function AdminStorageBrowser({
                         {object.key}
                       </div>
                     </button>
-                    <div className="text-sm text-surface-500">{formatStorageBytes(object.size)}</div>
+                    <div className="text-sm text-surface-500">
+                      {formatStorageBytes(object.size)}
+                    </div>
                     <div className="text-sm text-surface-500">
                       {formatStorageTime(object.lastModified)}
                     </div>

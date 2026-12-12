@@ -29,18 +29,16 @@ export function TagManagementContainer() {
   };
 
   const handleDelete = async (tag: Tag) => {
-    if (!confirm(`"${tag.name}" 태그를 삭제하시겠습니까?\n이 태그가 적용된 포스트에서도 제거됩니다.`))
+    if (
+      !confirm(`"${tag.name}" 태그를 삭제하시겠습니까?\n이 태그가 적용된 포스트에서도 제거됩니다.`)
+    )
       return;
     await deleteTag.mutateAsync(tag.id);
   };
 
   return (
     <AdminPage>
-      <AdminPageHeader
-        eyebrow="Tags"
-        title="태그 관리"
-        description={`총 ${tags.length}개 태그. 새 태그를 만들고, 쓰임이 겹치는 태그는 하나로 합칠 수 있습니다.`}
-      />
+      <AdminPageHeader eyebrow="Tags" title="태그 관리" description={`태그 ${tags.length}개`} />
 
       {/* 새 태그 폼 */}
       <div className="rounded-3xl border border-surface-200 bg-white p-5">

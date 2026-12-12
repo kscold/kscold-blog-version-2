@@ -5,8 +5,17 @@ import { useUserStats } from '@/entities/user';
 import { RecentUsersList } from './RecentUsersList';
 
 export function AdminUserStatsSection() {
-  const { data: stats, isLoading } = useUserStats();
+  const { data: stats, isLoading, isError, refetch } = useUserStats();
 
+  if (isError)
+    return (
+      <p role="alert">
+        가입자 통계를 불러오지 못했어요.{' '}
+        <button type="button" onClick={() => void refetch()} className="min-h-11 px-2 underline">
+          다시 불러오기
+        </button>
+      </p>
+    );
   if (isLoading || !stats) {
     return (
       <div className="animate-pulse space-y-4">
