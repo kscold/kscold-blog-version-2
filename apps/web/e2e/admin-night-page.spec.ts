@@ -82,7 +82,13 @@ test.describe('Admin Night 공개 페이지 시나리오', () => {
     });
     await page.clock.install({ time: new Date('2026-09-06T14:58:00.000Z') });
 
+    // 저장된 사용자 정보로 폼이 먼저 보인다. 시계 이동으로 세션 검증 요청이 만료되지 않도록 기다린다.
+    const verified = page.waitForResponse(response =>
+      new URL(response.url()).pathname === '/api/auth/me' && response.ok()
+    );
     await page.goto('/admin-night');
+    await (await verified).finished();
+    await expect(page.getByTestId('admin-night-date-option-2026-09-06')).toBeVisible();
     await page.clock.pauseAt(new Date('2026-09-06T14:59:59.000Z'));
     await page.evaluate(() => window.dispatchEvent(new Event('focus')));
 

@@ -73,12 +73,12 @@ test('사이트맵 갱신일은 색인 가능한 공개 콘텐츠의 최신 수�
       [
         {
           slug: 'indexed-vault-note',
-          contentLength: 1500,
+          contentLength: 2500,
           updatedAt: '2026-04-01T15:30:00Z',
         },
         {
           slug: 'thin-vault-note',
-          contentLength: 1499,
+          contentLength: 2499,
           updatedAt: '2026-09-01T00:00:00Z',
         },
       ],
