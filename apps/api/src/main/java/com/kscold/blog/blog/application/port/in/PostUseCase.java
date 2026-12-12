@@ -23,6 +23,8 @@ public interface PostUseCase {
 
     Page<Post> getAllAdmin(Pageable pageable);
 
+    Page<Post> searchAdmin(String query, Post.Status status, Pageable pageable);
+
     List<Post> getFeatured(Pageable pageable);
 
     Page<Post> getByCategory(String categoryId, Pageable pageable);

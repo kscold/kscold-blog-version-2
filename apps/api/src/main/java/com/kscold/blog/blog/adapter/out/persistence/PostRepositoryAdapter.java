@@ -88,6 +88,25 @@ public class PostRepositoryAdapter implements PostRepository {
     }
 
     @Override
+    public Page<Post> searchAdmin(String query, Post.Status status, Pageable pageable) {
+        Query filter = new Query();
+        if (status != null) filter.addCriteria(Criteria.where("status").is(status));
+        if (!query.isBlank()) {
+            String literal = java.util.regex.Pattern.quote(query);
+            filter.addCriteria(
+                    new Criteria()
+                            .orOperator(
+                                    Criteria.where("title").regex(literal, "i"),
+                                    Criteria.where("slug").regex(literal, "i")));
+        }
+        Query listed = Query.of(filter).with(pageable);
+        listed.fields().exclude("content");
+        var rows = mongoTemplate.find(listed, Post.class);
+        return org.springframework.data.support.PageableExecutionUtils.getPage(
+                rows, pageable, () -> mongoTemplate.count(filter, Post.class));
+    }
+
+    @Override
     public boolean existsBySlug(String slug) {
         return mongoPostRepository.existsBySlug(slug);
     }

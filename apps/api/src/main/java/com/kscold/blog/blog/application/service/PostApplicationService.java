@@ -177,6 +177,11 @@ public class PostApplicationService implements PostUseCase {
         return postRepository.findAll(pageable);
     }
 
+    @Override
+    public Page<Post> searchAdmin(String query, Post.Status status, Pageable pageable) {
+        return postRepository.searchAdmin(query, status, pageable);
+    }
+
     /** 최근 1달 기준 조회수 상위 포스트 조회 (공개 포스트) 1달 이내 결과가 limit에 미치지 못하면 전체 기간으로 fallback */
     public List<Post> getFeatured(Pageable pageable) {
         int limit = pageable.getPageSize();

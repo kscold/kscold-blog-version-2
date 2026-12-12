@@ -28,6 +28,28 @@ import org.springframework.data.mongodb.core.query.UpdateDefinition;
 class PostRepositoryAdapterTest {
 
     @Test
+    void adminListProjectsOutContentAndEscapesSearchText() {
+        var mongo = mock(MongoTemplate.class);
+        var adapter = new PostRepositoryAdapter(mock(MongoPostRepository.class), mongo);
+        var page = org.springframework.data.domain.PageRequest.of(1, 2);
+        when(mongo.find(any(Query.class), eq(Post.class))).thenReturn(List.of());
+        when(mongo.count(any(Query.class), eq(Post.class))).thenReturn(2L);
+        var result = adapter.searchAdmin("a.*", Post.Status.DRAFT, page);
+        var query = ArgumentCaptor.forClass(Query.class);
+        verify(mongo).find(query.capture(), eq(Post.class));
+        assertThat(query.getValue().getFieldsObject().get("content")).isEqualTo(0);
+        assertThat(query.getValue().getSkip()).isEqualTo(2L);
+        var filter = query.getValue().getQueryObject();
+        assertThat(filter.get("status")).isEqualTo(Post.Status.DRAFT);
+        for (var clause : filter.getList("$or", Document.class)) {
+            var pattern = (java.util.regex.Pattern) clause.values().iterator().next();
+            assertThat(pattern.matcher("abc").find()).isFalse();
+            assertThat(pattern.matcher("A.*").find()).isTrue();
+        }
+        assertThat(result.getTotalElements()).isEqualTo(2L);
+    }
+
+    @Test
     void countsPublishedAndPublicPostsByTagInOneMinimalAggregation() {
         MongoTemplate mongoTemplate = mock(MongoTemplate.class);
         String currentCategoryId = "507f191e810c19729de860ea";

@@ -169,6 +169,23 @@ public class PostController {
         return ResponseEntity.noContent().build();
     }
 
+    @GetMapping(value = "/admin", params = "summary=true")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<ApiResponse<Page<PostResponse>>> listAdminPosts(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(defaultValue = "") @jakarta.validation.constraints.Size(max = 100)
+                    String query,
+            @RequestParam(required = false) Post.Status status) {
+        Pageable pageable =
+                BoundedPageRequestFactory.of(
+                        page, size, stableSort(Sort.Direction.DESC, "createdAt"));
+        var posts = postUseCase.searchAdmin(query.strip(), status, pageable);
+        return ResponseEntity.ok()
+                .cacheControl(org.springframework.http.CacheControl.noStore())
+                .body(ApiResponse.success(toPublicPostResponses(posts)));
+    }
+
     @GetMapping("/admin")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ApiResponse<Page<PostResponse>>> getAdminPosts(

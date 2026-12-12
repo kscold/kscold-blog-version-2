@@ -11,6 +11,7 @@ import com.kscold.blog.blog.adapter.in.web.dto.request.TagArchiveRequest;
 import com.kscold.blog.blog.application.port.in.AccessRequestUseCase;
 import com.kscold.blog.blog.application.port.in.CategoryUseCase;
 import com.kscold.blog.blog.application.port.in.PostUseCase;
+import com.kscold.blog.blog.domain.model.Post;
 import com.kscold.blog.shared.web.ClientIdentifierResolver;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
@@ -121,6 +122,20 @@ class PostControllerStableSortTest {
         ArgumentCaptor<Pageable> captor = ArgumentCaptor.forClass(Pageable.class);
         verify(postUseCase).getAllAdmin(captor.capture());
         assertStableSort(captor.getValue(), "createdAt", Sort.Direction.DESC);
+    }
+
+    @Test
+    void adminSummaryKeepsDraftStateAndDoesNotExposeBody() {
+        var post = Post.builder().title("초안").content("본문").status(Post.Status.DRAFT).build();
+        when(postUseCase.searchAdmin(eq("초안"), eq(Post.Status.DRAFT), any()))
+                .thenReturn(new org.springframework.data.domain.PageImpl<>(List.of(post)));
+        when(categoryUseCase.getAll()).thenReturn(List.of());
+        var response = postController.listAdminPosts(0, 20, " 초안 ", Post.Status.DRAFT);
+        assertThat(response.getHeaders().getCacheControl()).contains("no-store");
+        var item = response.getBody().getData().getContent().getFirst();
+        assertThat(item.getContent()).isNull();
+        assertThat(item.getStatus()).isEqualTo(Post.Status.DRAFT);
+        verify(categoryUseCase).getAll();
     }
 
     private void assertStableSort(

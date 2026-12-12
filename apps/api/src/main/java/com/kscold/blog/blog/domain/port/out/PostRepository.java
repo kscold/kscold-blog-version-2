@@ -20,6 +20,8 @@ public interface PostRepository {
 
     Page<Post> findAll(Pageable pageable);
 
+    Page<Post> searchAdmin(String query, Post.Status status, Pageable pageable);
+
     Page<Post> findByStatus(Post.Status status, Pageable pageable);
 
     List<Post> findFeaturedPosts(Pageable pageable);
