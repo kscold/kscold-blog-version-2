@@ -92,10 +92,18 @@ test('도표 위의 한 손가락 스와이프는 본문을 스크롤한다', as
 test('확대 화면은 원본·화면 맞춤·확대와 이동이 가능하고 닫으면 읽던 위치로 돌아온다', async ({
   page,
   request,
+  browserName,
 }) => {
   await page.setViewportSize({ width: 402, height: 874 });
   const block = await openMermaidArticle({ page, request });
   const trigger = block.getByRole('button', { name: '크게 보기' });
+  await expect(trigger).toBeEnabled();
+  await block.getByRole('button', { name: '도표 원본 복사' }).focus();
+  // WebKit의 기본 키보드 탐색에서는 Option 키를 함께 눌러야 버튼까지 이동한다.
+  await page.keyboard.press(browserName === 'webkit' ? 'Alt+Tab' : 'Tab');
+  await expect(trigger).toBeFocused();
+  await expect(trigger).toHaveCSS('outline-style', 'solid');
+  await expect(trigger).toHaveCSS('outline-width', '2px');
   const svgId = await block.locator('.mermaid-diagram > svg').getAttribute('id');
   await trigger.click();
   const scrollPosition = await page.evaluate(() => scrollY);

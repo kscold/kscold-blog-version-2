@@ -130,7 +130,7 @@ export default function ChatModal({
           {/* 오버레이 */}
           <motion.div
             className={`fixed inset-0 z-1300 transition-colors ${
-              resize.isMaximized ? 'bg-black/20' : 'bg-black/60 backdrop-blur-sm'
+              resize.isMaximized ? 'bg-black/20' : 'bg-black/40'
             }`}
             initial={allowRichEffects ? { opacity: 0 } : false}
             animate={{ opacity: 1 }}
@@ -146,16 +146,14 @@ export default function ChatModal({
             role="dialog"
             aria-modal="true"
             aria-label={title}
-            className="fixed z-1400 flex min-h-0 flex-col overflow-hidden border border-surface-200 bg-white shadow-2xl
-                       inset-x-2 bottom-[calc(var(--chat-keyboard-inset,0px)+0.5rem)] h-[calc(var(--chat-visible-height,100dvh)-0.5rem)] max-h-[calc(var(--chat-visible-height,100dvh)-0.5rem)] rounded-[24px]
-                       sm:inset-x-auto sm:bottom-(--chat-modal-bottom) sm:right-4 sm:h-[var(--chat-height,720px)] sm:max-h-(--chat-modal-max-height) sm:w-[var(--chat-width,440px)] sm:min-w-[360px] sm:max-w-[calc(100vw-2rem)] sm:rounded-[24px] focus:outline-hidden"
+            className="fixed z-1400 flex min-h-0 flex-col overflow-hidden bg-white shadow-xl
+                       inset-x-2 bottom-[calc(var(--chat-keyboard-inset,0px)+0.5rem)] h-[calc(var(--chat-visible-height,100dvh)-0.5rem)] max-h-[calc(var(--chat-visible-height,100dvh)-0.5rem)] rounded-lg
+                       sm:inset-x-auto sm:bottom-(--chat-modal-bottom) sm:right-4 sm:h-[var(--chat-height,720px)] sm:max-h-(--chat-modal-max-height) sm:w-[var(--chat-width,440px)] sm:min-w-[360px] sm:max-w-[calc(100vw-2rem)] focus:outline-hidden"
             style={modalPositionStyle}
-            initial={allowRichEffects ? { opacity: 0, y: 80 } : false}
+            initial={allowRichEffects ? { opacity: 0, y: 12 } : false}
             animate={{ opacity: 1, y: 0 }}
-            exit={allowRichEffects ? { opacity: 0, y: 80 } : { opacity: 0 }}
-            transition={
-              allowRichEffects ? { type: 'spring', stiffness: 400, damping: 30 } : { duration: 0 }
-            }
+            exit={allowRichEffects ? { opacity: 0, y: 12 } : { opacity: 0 }}
+            transition={{ duration: allowRichEffects ? 0.16 : 0, ease: 'easeOut' }}
             onClick={e => e.stopPropagation()}
           >
             <ChatResizeHandles resize={resize} />

@@ -13,7 +13,7 @@ interface MermaidToolbarProps {
 export function MermaidToolbar({ theme, chart, canExpand, onExpand }: MermaidToolbarProps) {
   const { copy, label } = useClipboardCopy(chart);
   const buttonClass =
-    'inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold transition-colors hover:bg-surface-400/15 active:bg-surface-400/25 focus-visible:outline-2 focus-visible:outline-primary-600 disabled:opacity-40';
+    'inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold transition-colors enabled:hover:bg-surface-400/15 enabled:active:bg-surface-400/25 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-current disabled:opacity-40';
 
   return (
     <div
