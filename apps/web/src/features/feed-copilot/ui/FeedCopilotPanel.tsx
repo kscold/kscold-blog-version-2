@@ -190,9 +190,7 @@ export function FeedCopilotPanel({
         </span>
         <span className="min-w-0 flex-1">
           <span className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-[0.18em] text-surface-500">
-              Feed Copilot
-            </span>
+            <span className="text-xs font-bold uppercase text-surface-500">Feed Copilot</span>
             <span className="rounded-full border border-surface-200 bg-surface-50 px-2 py-0.5 text-[11px] font-semibold text-surface-500">
               초안 도우미
             </span>

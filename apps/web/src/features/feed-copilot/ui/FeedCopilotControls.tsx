@@ -48,10 +48,8 @@ export function FeedCopilotControls({
             placeholder="예: 이 글을 보고 지금 만드는 Agent의 검색 흐름을 다시 생각하게 됐어요."
             rows={isChat ? 5 : 4}
             aria-invalid={Boolean(memoError)}
-            aria-describedby={
-              memoError ? 'feed-copilot-memo-error' : 'feed-copilot-memo-count'
-            }
-            className="mt-3 w-full resize-y rounded-2xl border border-surface-200 bg-white px-4 py-3 text-sm leading-6 text-surface-700 placeholder:text-surface-400 outline-hidden transition focus:border-surface-400 focus:ring-4 focus:ring-surface-100"
+            aria-describedby={memoError ? 'feed-copilot-memo-error' : 'feed-copilot-memo-count'}
+            className="mt-3 w-full resize-y rounded-2xl border border-surface-200 bg-white px-4 py-3 text-sm leading-6 text-surface-700 placeholder:text-surface-500 outline-hidden transition focus:border-surface-400 focus:ring-4 focus:ring-surface-100"
           />
           <span className="mt-2 flex items-start justify-between gap-3 text-xs">
             {memoError ? (
@@ -63,7 +61,7 @@ export function FeedCopilotControls({
                 {memoError}
               </span>
             ) : null}
-            <span id="feed-copilot-memo-count" className="ml-auto shrink-0 text-surface-400">
+            <span id="feed-copilot-memo-count" className="ml-auto shrink-0 text-surface-500">
               {memo.length.toLocaleString('ko-KR')} /{' '}
               {FEED_COPILOT_MEMO_MAX_LENGTH.toLocaleString('ko-KR')}자
             </span>
@@ -102,7 +100,7 @@ export function FeedCopilotControls({
             aria-describedby={
               sourceUrlError ? 'feed-copilot-link-error' : 'feed-copilot-link-count'
             }
-            className="mt-3 w-full rounded-2xl border border-surface-200 bg-white px-4 py-3 text-sm text-surface-700 placeholder:text-surface-400 outline-hidden transition focus:border-surface-400 focus:ring-4 focus:ring-surface-100"
+            className="mt-3 w-full rounded-2xl border border-surface-200 bg-white px-4 py-3 text-sm text-surface-700 placeholder:text-surface-500 outline-hidden transition focus:border-surface-400 focus:ring-4 focus:ring-surface-100"
           />
           <span className="mt-2 flex items-start justify-between gap-3 text-xs">
             {sourceUrlError ? (
@@ -114,7 +112,7 @@ export function FeedCopilotControls({
                 {sourceUrlError}
               </span>
             ) : null}
-            <span id="feed-copilot-link-count" className="ml-auto shrink-0 text-surface-400">
+            <span id="feed-copilot-link-count" className="ml-auto shrink-0 text-surface-500">
               {sourceUrl.length.toLocaleString('ko-KR')} /{' '}
               {FEED_INPUT_LIMITS.linkUrlLength.toLocaleString('ko-KR')}자
             </span>

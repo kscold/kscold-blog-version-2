@@ -15,8 +15,7 @@ const LINK_PREVIEW = success({
   url: 'https://kscold.com/info/team',
   title: 'Colding 소개',
   description: '브랜드와 프로젝트 방향을 소개하는 안내 페이지입니다.',
-  image:
-    'https://images.ctfassets.net/kftzwdyauwt9/example/preview/Hero_16x9.png',
+  image: 'https://images.ctfassets.net/kftzwdyauwt9/example/preview/Hero_16x9.png',
   siteName: 'KSCOLD',
 });
 
@@ -73,7 +72,17 @@ test.describe('공개 피드 작성기 시나리오', () => {
       await page.setViewportSize({ width: viewport.width, height: viewport.height });
       await page.goto('/feed');
 
-      await expect(page.locator('[data-testid="feed-composer"]')).toBeVisible();
+      const composer = page.getByTestId('feed-composer');
+      await expect(composer).toBeVisible();
+      for (const element of [
+        page.getByRole('heading', { name: 'Feed', exact: true, level: 1 }),
+        composer.getByRole('heading', { level: 2 }).first(),
+        composer.getByText('SHARE A NOTE'),
+        page.getByTestId('feed-composer-content'),
+      ]) {
+        await expect(element).toHaveCSS('font-family', /^["']?Pretendard Variable/);
+        await expect(element).toHaveCSS('letter-spacing', /^(normal|0px)$/);
+      }
       await expect(page.getByText('지금 흐름 남기기')).toBeVisible();
       await expect(page.getByText('이미지 바로 첨부')).toBeVisible();
       await expect(page.getByText('계획부터 함께 정리')).toBeVisible();

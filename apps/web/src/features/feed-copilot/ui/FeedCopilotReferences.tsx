@@ -22,7 +22,7 @@ export function FeedCopilotReferences({
 
   return (
     <div className="mt-5 border-t border-surface-100 pt-4">
-      <p className="text-xs font-bold uppercase tracking-[0.16em] text-surface-400">
+      <p className="text-xs font-bold uppercase text-surface-500">
         {canSelectStyle ? '말투에 참고할 내 기록' : '함께 참고한 내 기록'}
       </p>
       {canSelectStyle ? (

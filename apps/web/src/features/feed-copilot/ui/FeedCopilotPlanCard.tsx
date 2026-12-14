@@ -22,9 +22,7 @@ export function FeedCopilotPlanCard({
     <div className="rounded-[24px] border border-surface-200 bg-white p-4 shadow-[0_10px_30px_rgba(15,23,42,0.035)] sm:p-5">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.16em] text-surface-500">
-            작성 방향
-          </p>
+          <p className="text-xs font-bold uppercase text-surface-500">작성 방향</p>
           <h3 className="mt-2 text-lg font-bold text-surface-900">{plan.title}</h3>
           <p className="mt-2 text-sm leading-6 text-surface-600">{plan.angle}</p>
         </div>

@@ -33,41 +33,34 @@ export default function FeedActionBar({
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   return (
-    <aside data-testid="feed-editor-sidebar" className="space-y-4 xl:sticky xl:top-24 xl:self-start">
+    <aside
+      data-testid="feed-editor-sidebar"
+      className="space-y-4 xl:sticky xl:top-24 xl:self-start"
+    >
       <div className="rounded-[28px] border border-surface-200 bg-white p-5 shadow-xs">
-        <p className="text-xs font-semibold uppercase tracking-[0.25em] text-surface-400">
-          Compose
-        </p>
-        <h3 className="mt-3 text-xl font-black tracking-tight text-surface-900">피드 설정</h3>
+        <p className="text-xs font-semibold uppercase text-surface-500">Compose</p>
+        <h3 className="mt-3 text-xl font-bold text-surface-900">피드 설정</h3>
         <p className="mt-2 text-sm leading-relaxed text-surface-500">
           짧은 문장, 이미지, 링크를 한 번에 정리해서 바로 게시할 수 있습니다.
         </p>
 
         <div className="mt-5 grid grid-cols-3 gap-3">
           <div className="rounded-2xl border border-surface-200 bg-surface-50 px-3 py-3">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-surface-400">
-              Text
-            </p>
-            <p className="mt-2 text-xl font-black tracking-tight text-surface-900">
+            <p className="text-xs font-semibold uppercase text-surface-500">Text</p>
+            <p className="mt-2 text-xl font-bold text-surface-900">
               {contentLength.toLocaleString('ko-KR')} /{' '}
               {FEED_INPUT_LIMITS.contentLength.toLocaleString('ko-KR')}
             </p>
           </div>
           <div className="rounded-2xl border border-surface-200 bg-surface-50 px-3 py-3">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-surface-400">
-              Image
-            </p>
-            <p className="mt-2 text-xl font-black tracking-tight text-surface-900">
+            <p className="text-xs font-semibold uppercase text-surface-500">Image</p>
+            <p className="mt-2 text-xl font-bold text-surface-900">
               {imageCount} / {FEED_INPUT_LIMITS.imageCount}
             </p>
           </div>
           <div className="rounded-2xl border border-surface-200 bg-surface-50 px-3 py-3">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-surface-400">
-              Link
-            </p>
-            <p className="mt-2 text-xl font-black tracking-tight text-surface-900">
-              {hasLink ? 'ON' : 'OFF'}
-            </p>
+            <p className="text-xs font-semibold uppercase text-surface-500">Link</p>
+            <p className="mt-2 text-xl font-bold text-surface-900">{hasLink ? 'ON' : 'OFF'}</p>
           </div>
         </div>
 
@@ -78,7 +71,13 @@ export default function FeedActionBar({
           disabled={isUploading || imageCount >= FEED_INPUT_LIMITS.imageCount}
           className="mt-5 flex w-full items-center justify-center gap-2 rounded-full border border-surface-200 bg-surface-50 px-4 py-3 text-sm font-semibold text-surface-700 transition-colors hover:bg-surface-100 hover:text-surface-900 disabled:cursor-not-allowed disabled:opacity-60"
         >
-          <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+          <svg
+            className="w-5 h-5"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            strokeWidth={2}
+          >
             <path
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -107,9 +106,7 @@ export default function FeedActionBar({
         />
 
         <div className="mt-5">
-          <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-surface-400">
-            Visibility
-          </p>
+          <p className="mb-2 text-xs font-semibold uppercase text-surface-500">Visibility</p>
           <div
             data-testid="feed-editor-visibility"
             className="inline-flex w-full rounded-full border border-surface-200 bg-surface-50 p-1"
@@ -138,11 +135,10 @@ export default function FeedActionBar({
       </div>
 
       <div className="rounded-[28px] border border-surface-200 bg-surface-900 p-5 text-white shadow-[0_20px_50px_rgba(15,23,42,0.14)]">
-        <p className="text-xs font-semibold uppercase tracking-[0.25em] text-white/50">Ready</p>
-        <h3 className="mt-3 text-xl font-black tracking-tight">지금 상태로 저장합니다</h3>
+        <p className="text-xs font-semibold uppercase text-white/50">Ready</p>
+        <h3 className="mt-3 text-xl font-bold">지금 상태로 저장합니다</h3>
         <p className="mt-2 text-sm leading-relaxed text-white/70">
-          문장을 조금만 적어도 괜찮아요. 이미지나 링크와 함께 지금의 흐름을 편하게 남겨
-          주세요.
+          문장을 조금만 적어도 괜찮아요. 이미지나 링크와 함께 지금의 흐름을 편하게 남겨 주세요.
         </p>
         <button
           type="button"

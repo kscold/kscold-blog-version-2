@@ -10,23 +10,23 @@ test.beforeEach(async ({ page }) => {
   );
 });
 
-test('방명록 본문과 제목, 입력창에서 가독의 두 한글 서체를 쓴다', async ({ page }) => {
+test('방명록 제목과 입력창에서 한글과 영문에 같은 가변 서체를 쓴다', async ({ page }) => {
   await page.goto('/guestbook');
   const input = page.getByTestId('guestbook-textarea');
   await expect(input).toBeVisible();
-  await expect(input).toHaveCSS('font-family', /^["']?GaDoc Sans/);
+  await expect(input).toHaveCSS('font-family', /^["']?Pretendard Variable/);
   await expect(page.getByRole('heading', { level: 1, name: /방명록/ })).toHaveCSS(
     'font-family',
-    /^["']?GaDoc Sans/
+    /^["']?Pretendard Variable/
   );
   const loaded = await page.evaluate(async () => {
-    await document.fonts.ready;
-    return Array.from(document.fonts)
-      .filter(font => font.family.includes('GaDoc Sans') && font.status === 'loaded')
-      .map(font => font.weight)
-      .sort();
+    const faces = await Promise.all([
+      document.fonts.load('400 16px "Pretendard Variable"', '방명록'),
+      document.fonts.load('700 16px "Pretendard Variable"', 'Guestbook'),
+    ]);
+    return faces.every(group => group.length > 0 && group.every(face => face.status === 'loaded'));
   });
-  expect(loaded).toEqual(['400', '700']);
+  expect(loaded).toBe(true);
   await expect
     .poll(() =>
       page

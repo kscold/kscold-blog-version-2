@@ -10,7 +10,7 @@ export function FeedComposerHeader({
   return (
     <div className="border-b border-surface-200 bg-surface-50/80 px-5 py-5 sm:px-6">
       <div className="flex items-start gap-4">
-        <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-surface-900 text-base font-black text-white">
+        <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-surface-900 text-base font-bold text-white">
           {currentUser.avatar ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
@@ -25,10 +25,8 @@ export function FeedComposerHeader({
         <div className="min-w-0 flex-1">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.25em] text-surface-400">
-                SHARE A NOTE
-              </p>
-              <h2 className="mt-2 text-balance text-2xl font-black tracking-tight text-surface-900 break-keep sm:text-3xl">
+              <p className="text-xs font-semibold uppercase text-surface-500">SHARE A NOTE</p>
+              <h2 className="mt-2 text-balance text-xl font-bold leading-snug text-surface-900 break-keep sm:text-2xl">
                 {currentUser.displayName}님, 지금 하고 있는 흐름을 남겨보세요
               </h2>
             </div>

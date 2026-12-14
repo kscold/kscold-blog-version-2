@@ -5,7 +5,7 @@ export function AdminNightHeroSection() {
   return (
     <header className="gallery-intro flex flex-wrap items-center justify-between gap-5 border-b border-surface-300 pb-7 sm:pb-9">
       <div className="min-w-0">
-        <p className="flex items-center gap-2 font-serif text-xl text-surface-800 sm:text-2xl">
+        <p className="flex items-center gap-2 text-xl font-semibold text-surface-800 sm:text-2xl">
           <Moon size={17} aria-hidden="true" />
           Admin Night
         </p>

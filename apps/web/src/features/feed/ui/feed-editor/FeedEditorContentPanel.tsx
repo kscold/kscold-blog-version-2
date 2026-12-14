@@ -24,15 +24,13 @@ export function FeedEditorContentPanel({
     >
       <div className="border-b border-surface-200 bg-surface-50/80 px-5 py-5 sm:px-8">
         <div className="space-y-2">
-          <p className="text-xs font-semibold uppercase tracking-[0.25em] text-surface-400">
-            Writing Flow
-          </p>
-          <h2 className="text-3xl font-black tracking-tight text-surface-900 sm:text-4xl">
+          <p className="text-xs font-semibold uppercase text-surface-500">Writing Flow</p>
+          <h2 className="text-3xl font-bold text-surface-900 sm:text-4xl">
             {isEditing ? '기록을 다듬고 있습니다' : '지금 떠오른 흐름을 남겨 보세요'}
           </h2>
           <p className="max-w-2xl text-sm leading-relaxed text-surface-500 sm:text-base">
-            본문을 먼저 쓰고, 필요한 이미지는 붙여넣거나 드래그해서 더해 주세요. 링크가 있다면
-            카드 미리보기까지 한 번에 확인할 수 있습니다.
+            본문을 먼저 쓰고, 필요한 이미지는 붙여넣거나 드래그해서 더해 주세요. 링크가 있다면 카드
+            미리보기까지 한 번에 확인할 수 있습니다.
           </p>
         </div>
       </div>
@@ -68,7 +66,7 @@ export function FeedEditorContentPanel({
             data-testid="feed-editor-content"
             aria-invalid={Boolean(contentError)}
             aria-describedby={contentError ? 'feed-editor-content-error' : undefined}
-            className="min-h-[260px] w-full resize-none border-0 bg-transparent p-0 text-lg leading-8 text-surface-900 placeholder:text-surface-300 focus:outline-hidden sm:text-[1.15rem]"
+            className="min-h-[260px] w-full resize-none border-0 bg-transparent p-0 text-lg leading-8 text-surface-900 placeholder:text-surface-500 focus:outline-hidden sm:text-[1.15rem]"
           />
           {contentError ? (
             <p
@@ -79,7 +77,7 @@ export function FeedEditorContentPanel({
               {contentError}
             </p>
           ) : (
-            <p className="mt-4 text-sm text-surface-400">
+            <p className="mt-4 text-sm text-surface-500">
               이미지를 이 영역에 드래그하거나 붙여넣으면 바로 첨부됩니다.
             </p>
           )}

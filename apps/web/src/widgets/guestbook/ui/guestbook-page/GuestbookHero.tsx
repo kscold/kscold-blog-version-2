@@ -4,7 +4,7 @@ export function GuestbookHero({ totalEntries }: { totalEntries?: number }) {
   return (
     <header className="gallery-intro relative isolate min-w-0 bg-surface-50 xl:sticky xl:top-24">
       <div className="flex items-baseline justify-between gap-3 border-b border-surface-300 pb-3 text-surface-600">
-        <span className="font-serif text-xl text-surface-900 sm:text-2xl">Guestbook</span>
+        <span className="text-xl font-semibold text-surface-900 sm:text-2xl">Guestbook</span>
         {totalEntries !== undefined && (
           <p className="text-sm tabular-nums">전체 {totalEntries.toLocaleString('ko-KR')}개</p>
         )}

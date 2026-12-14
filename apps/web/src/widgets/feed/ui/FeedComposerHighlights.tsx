@@ -24,9 +24,7 @@ export function FeedComposerHighlights() {
           key={item.label}
           className="h-full rounded-2xl border border-surface-200 bg-surface-50 px-4 py-4"
         >
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-surface-400">
-            {item.label}
-          </p>
+          <p className="text-xs font-semibold uppercase text-surface-500">{item.label}</p>
           <p className="mt-2 text-balance text-base font-semibold leading-6 text-surface-900">
             {item.title}
           </p>

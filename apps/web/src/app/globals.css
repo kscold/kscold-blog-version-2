@@ -1,5 +1,6 @@
 @import 'tailwindcss' source('../');
 @import './admin-workspace.css';
+@import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
 @import './gallery.css';
 @plugin '@tailwindcss/typography';
 
@@ -188,7 +189,6 @@
   :root {
     --font-reading:
       'Pretendard Variable', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
-    --font-gadoc: 'GaDoc Sans', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
     --font-playfair: 'Playfair Display', Georgia, serif;
     --font-jetbrains: 'JetBrains Mono', 'Fira Code', Consolas, monospace;
   }
@@ -208,12 +208,6 @@
     @apply bg-white text-surface-900;
     @apply font-sans antialiased;
     @apply transition-colors duration-300;
-  }
-
-  /* 공통 화면과 그 위에 뜨는 대화창만 같은 서체로 묶고 독립 페이지는 그대로 둔다. */
-  body:has([data-blog-shell]) {
-    --font-reading: var(--font-gadoc);
-    font-synthesis-weight: none;
   }
 
   html.custom-cursor-active body,

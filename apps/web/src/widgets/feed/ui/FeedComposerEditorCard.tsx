@@ -71,7 +71,7 @@ export function FeedComposerEditorCard({
         aria-label="피드 본문"
         aria-invalid={Boolean(contentError)}
         aria-describedby={contentError ? 'feed-composer-content-error' : undefined}
-        className="min-h-[140px] w-full resize-none overflow-hidden border-0 bg-transparent p-0 text-base leading-8 text-surface-900 placeholder:text-surface-300 focus:outline-hidden sm:min-h-[180px] sm:text-[1.05rem]"
+        className="min-h-[140px] w-full resize-none overflow-hidden border-0 bg-transparent p-0 text-base leading-8 text-surface-900 placeholder:text-surface-500 focus:outline-hidden sm:min-h-[180px] sm:text-[1.05rem]"
       />
 
       {contentError ? (
@@ -83,7 +83,7 @@ export function FeedComposerEditorCard({
           {contentError}
         </p>
       ) : (
-        <p className="mt-4 text-sm leading-6 text-surface-400">
+        <p className="mt-4 text-sm leading-6 text-surface-500">
           이미지는 이 영역에 드래그하거나 붙여넣으면 바로 첨부됩니다.
         </p>
       )}

@@ -20,10 +20,11 @@ export function FeedEditorHighlights() {
   return (
     <div className="grid gap-3 md:grid-cols-3">
       {HIGHLIGHTS.map(item => (
-        <div key={item.label} className="rounded-2xl border border-surface-200 bg-surface-50 px-4 py-4">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-surface-400">
-            {item.label}
-          </p>
+        <div
+          key={item.label}
+          className="rounded-2xl border border-surface-200 bg-surface-50 px-4 py-4"
+        >
+          <p className="text-xs font-semibold uppercase text-surface-500">{item.label}</p>
           <p className="mt-2 text-base font-semibold text-surface-900">{item.title}</p>
           <p className="mt-1 text-sm text-surface-500">{item.description}</p>
         </div>

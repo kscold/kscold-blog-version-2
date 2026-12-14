@@ -55,7 +55,9 @@ export function FeedComposerExpandedPanels({
                 data-testid="feed-composer-images"
                 className="rounded-[24px] border border-dashed border-surface-200 bg-white px-5 py-8 text-center"
               >
-                <p className="text-base font-semibold text-surface-900">아직 첨부된 이미지가 없습니다</p>
+                <p className="text-base font-semibold text-surface-900">
+                  아직 첨부된 이미지가 없습니다
+                </p>
                 <p className="mt-2 text-sm leading-6 text-surface-500">
                   아래 버튼으로 이미지를 고르거나, 본문에 붙여넣어서 바로 올릴 수 있습니다.
                 </p>
@@ -93,10 +95,8 @@ export function FeedComposerExpandedPanels({
               placeholder="링크를 붙여 넣으면 미리보기가 바로 준비됩니다."
               data-testid="feed-composer-link-input"
               aria-invalid={Boolean(linkError)}
-              aria-describedby={
-                linkError ? 'feed-composer-link-error' : 'feed-composer-link-count'
-              }
-              className="w-full rounded-2xl border border-surface-200 bg-white px-4 py-3 text-sm text-surface-700 placeholder:text-surface-400 focus:outline-hidden focus:ring-1 focus:ring-surface-900"
+              aria-describedby={linkError ? 'feed-composer-link-error' : 'feed-composer-link-count'}
+              className="w-full rounded-2xl border border-surface-200 bg-white px-4 py-3 text-sm text-surface-700 placeholder:text-surface-500 focus:outline-hidden focus:ring-1 focus:ring-surface-900"
             />
             <div className="mt-2 flex items-start justify-between gap-3 text-xs">
               {linkError ? (
@@ -109,7 +109,7 @@ export function FeedComposerExpandedPanels({
                   {linkError}
                 </p>
               ) : null}
-              <p id="feed-composer-link-count" className="ml-auto shrink-0 text-surface-400">
+              <p id="feed-composer-link-count" className="ml-auto shrink-0 text-surface-500">
                 {linkUrl.length.toLocaleString('ko-KR')} /{' '}
                 {FEED_INPUT_LIMITS.linkUrlLength.toLocaleString('ko-KR')}자
               </p>
