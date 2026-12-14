@@ -105,7 +105,7 @@ export function PostHeader({
         </div>
 
         {/* 제목 */}
-        <h1 className="mb-6 text-3xl font-sans font-black leading-snug tracking-tight text-surface-900 break-keep wrap-anywhere text-pretty sm:text-5xl sm:leading-tight">
+        <h1 className="mb-6 text-3xl font-sans font-bold leading-snug text-surface-900 break-keep wrap-anywhere text-pretty sm:text-5xl sm:leading-tight">
           {title}
         </h1>
 

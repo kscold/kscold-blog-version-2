@@ -49,6 +49,7 @@ export function ClientLayout({ children, footer, initialViewer }: ClientLayoutPr
   return (
     <ViewerProvider initialViewer={initialViewer}>
       <div
+        data-blog-shell=""
         data-workspace={isAdminPage ? 'admin' : undefined}
         className={`flex flex-col relative z-0 ${isVaultPage ? 'h-dvh overflow-hidden' : 'min-h-screen'}`}
       >

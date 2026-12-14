@@ -3,9 +3,9 @@ import { ADMIN_NIGHT_HERO_TITLE } from '@/widgets/admin-night/lib/adminNight';
 
 export function AdminNightHeroSection() {
   return (
-    <header className="flex flex-wrap items-center justify-between gap-5 rounded-3xl border border-surface-200 bg-white p-5 shadow-xs sm:rounded-4xl sm:p-8">
+    <header className="gallery-intro flex flex-wrap items-center justify-between gap-5 border-b border-surface-300 pb-7 sm:pb-9">
       <div className="min-w-0">
-        <p className="flex items-center gap-2 text-sm font-semibold text-sky-800">
+        <p className="flex items-center gap-2 font-serif text-xl text-surface-800 sm:text-2xl">
           <Moon size={17} aria-hidden="true" />
           Admin Night
         </p>

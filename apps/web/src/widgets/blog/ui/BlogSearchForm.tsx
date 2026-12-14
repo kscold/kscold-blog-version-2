@@ -12,7 +12,7 @@ interface BlogSearchFormProps {
 export function BlogSearchForm({ query, onChange, onSubmit }: BlogSearchFormProps) {
   return (
     <form
-      className="relative mx-auto mb-4 max-w-2xl"
+      className="relative w-full min-w-0 sm:w-72"
       onSubmit={event => {
         event.preventDefault();
         onSubmit();
@@ -40,7 +40,7 @@ function BlogSearchInput({ query, onChange }: Pick<BlogSearchFormProps, 'query' 
       value={query}
       onChange={event => onChange(event.target.value)}
       placeholder="포스트 검색..."
-      className="w-full px-5 py-3 pr-14 bg-white border border-surface-500/85 rounded-full text-surface-900 placeholder:text-surface-500 shadow-xs focus:outline-hidden focus:ring-1 focus:ring-surface-900 focus:border-surface-900 transition-colors"
+      className="h-11 w-full px-5 pr-14 bg-white border border-surface-500 rounded-full text-surface-900 placeholder:text-surface-500 shadow-xs focus:outline-hidden focus:ring-1 focus:ring-surface-900 focus:border-surface-900 transition-colors"
     />
   );
 }

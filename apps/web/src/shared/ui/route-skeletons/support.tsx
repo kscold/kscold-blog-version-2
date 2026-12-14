@@ -5,13 +5,13 @@ export function GuestbookPageSkeleton() {
   return (
     <div
       aria-hidden="true"
-      className="mx-auto grid w-full max-w-6xl items-start gap-4 px-4 py-6 sm:gap-6 sm:px-6 sm:py-8 lg:px-8 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]"
+      className="mx-auto grid w-full max-w-6xl items-start gap-5 px-5 py-7 sm:gap-7 sm:px-6 sm:py-10 lg:px-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.9fr)] xl:gap-14 xl:py-14"
     >
-      <SurfaceCard className="p-5 sm:p-7 xl:p-8">
+      <div className="min-h-36 sm:min-h-52">
         <Skeleton className="h-4 w-28 rounded-full" />
-        <Skeleton className="mt-4 h-8 w-3/4 xl:h-20" />
+        <Skeleton className="mt-6 h-16 w-2/3 sm:h-9 xl:h-20" />
         <SkeletonTextGroup className="mt-4" widths={['w-5/6']} />
-      </SurfaceCard>
+      </div>
       <div className="space-y-4">
         <Skeleton className="h-24 w-full rounded-3xl" />
         <SkeletonCommentCards count={3} />

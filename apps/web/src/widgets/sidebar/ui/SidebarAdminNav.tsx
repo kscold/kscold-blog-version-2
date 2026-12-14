@@ -61,7 +61,7 @@ const icons: Record<string, LucideIcon> = {
 function navLinkClass(active: boolean) {
   return `flex items-center gap-2.5 min-h-10 rounded-md px-3 py-2 text-sm font-medium transition-colors ${
     active
-      ? 'bg-sky-100 text-sky-900 font-bold'
+      ? 'bg-surface-900 text-white font-bold'
       : 'text-surface-600 hover:bg-surface-50 hover:text-surface-900'
   }`;
 }

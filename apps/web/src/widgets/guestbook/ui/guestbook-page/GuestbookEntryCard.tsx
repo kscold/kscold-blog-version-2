@@ -36,11 +36,11 @@ export function GuestbookEntryCard({
   return (
     <article
       data-testid="guestbook-entry"
-      className="min-w-0 wrap-anywhere rounded-3xl border border-surface-200 bg-white p-5 shadow-xs sm:p-6"
+      className="min-w-0 wrap-anywhere rounded-3xl border border-surface-200 bg-white p-5 shadow-gallery sm:p-7"
     >
       <div className="flex items-start justify-between gap-2">
         <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1">
-          <span className="text-sm font-bold text-surface-900">{entry.authorName}</span>
+          <span className="text-base font-bold text-surface-900">{entry.authorName}</span>
           {entry.isAdmin && <span className="text-xs font-semibold text-sky-800">관리자</span>}
           <time
             dateTime={entry.createdAt}
@@ -65,12 +65,14 @@ export function GuestbookEntryCard({
         )}
       </div>
 
-      <p className="mt-3 whitespace-pre-wrap break-keep text-sm leading-relaxed text-surface-800 sm:text-base sm:leading-relaxed">
-        {entry.content}
-      </p>
+      <div className="mt-4 space-y-4 whitespace-pre-wrap break-keep text-pretty text-base leading-7 text-surface-800 sm:leading-8">
+        {entry.content.split(/\r?\n(?:[ \t]*\r?\n)+/).map((paragraph, index) => (
+          <p key={index}>{paragraph}</p>
+        ))}
+      </div>
 
       {entry.reply && (
-        <div className="mt-4 rounded-2xl bg-surface-100 px-4 py-3">
+        <div className="mt-5 border-l-2 border-surface-300 pl-4">
           <div className="flex flex-wrap items-center gap-2">
             <CornerDownRight size={16} aria-hidden="true" className="text-surface-600" />
             <span className="text-sm font-semibold text-surface-900">주인장 답글</span>
@@ -81,7 +83,7 @@ export function GuestbookEntryCard({
               {formatRelativeTime(entry.reply.repliedAt)}
             </span>
           </div>
-          <p className="mt-1.5 whitespace-pre-wrap break-keep text-sm leading-6 text-surface-800">
+          <p className="mt-1.5 whitespace-pre-wrap break-keep text-pretty text-sm leading-6 text-surface-700 sm:text-base sm:leading-7">
             {entry.reply.content}
           </p>
         </div>

@@ -74,7 +74,7 @@ export function GuestbookPageClient() {
   };
 
   return (
-    <div className="mx-auto grid w-full max-w-6xl items-start gap-4 px-4 py-6 **:focus-visible:outline-2 **:focus-visible:outline-sky-700 **:focus-visible:outline-offset-2 sm:gap-6 sm:px-6 sm:py-8 lg:px-8 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+    <div className="guestbook mx-auto grid w-full max-w-6xl items-start gap-5 px-5 py-7 **:focus-visible:outline-2 **:focus-visible:outline-sky-700 **:focus-visible:outline-offset-2 sm:gap-7 sm:px-6 sm:py-10 lg:px-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.9fr)] xl:gap-14 xl:py-14">
       <GuestbookHero totalEntries={data?.totalElements} />
       <div className="min-w-0 space-y-4 sm:space-y-5">
         <GuestbookComposerCard

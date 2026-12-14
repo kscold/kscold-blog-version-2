@@ -72,7 +72,7 @@ export function PostCard({
     <article
       className={`group relative min-w-0 h-full motion-safe:transition-transform motion-safe:duration-200 motion-safe:hover:-translate-y-1 ${featured ? 'col-span-2 row-span-2' : ''}`}
     >
-      <div className="flex h-full flex-col rounded-3xl border border-surface-200 bg-white p-5 sm:p-6 transition-colors group-hover:border-surface-300 group-hover:bg-surface-50">
+      <div className="flex h-full flex-col rounded-3xl border border-surface-200 bg-white p-5 shadow-gallery sm:p-6 motion-safe:transition-[box-shadow,border-color] group-hover:border-surface-300 group-hover:shadow-gallery-hover">
         <Link
           href={`/blog/${post.category.slug}/${post.slug}`}
           prefetch={false}
@@ -106,12 +106,12 @@ export function PostCard({
           )}
           <span className="text-xs font-semibold text-surface-900">{post.category.name}</span>
           <span className="text-xs text-surface-400">•</span>
-          <time className="text-xs text-surface-500 font-mono">{formattedDate}</time>
+          <time className="text-xs text-surface-600 tabular-nums">{formattedDate}</time>
           {isRestricted && <RestrictedPostBadge />}
         </div>
 
         <Heading
-          className={`break-keep wrap-anywhere font-sans font-bold text-surface-900 mb-3 group-hover:text-surface-600 transition-colors ${
+          className={`break-keep wrap-anywhere font-sans font-bold text-surface-900 mb-3 leading-snug ${
             featured ? 'text-3xl' : 'text-xl'
           }`}
         >
@@ -119,7 +119,7 @@ export function PostCard({
         </Heading>
 
         <p
-          className={`mb-6 text-sm leading-relaxed text-surface-600 wrap-anywhere ${
+          className={`mb-6 text-base leading-7 text-surface-600 break-keep wrap-anywhere ${
             featured ? 'line-clamp-4' : 'line-clamp-3'
           }`}
         >

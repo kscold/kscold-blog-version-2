@@ -101,6 +101,10 @@ const nextConfig = {
   async headers() {
     return [
       {
+        source: '/fonts/gadoc-sans/v0.1/:path*',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
+      },
+      {
         source: '/admin/documents/:path*',
         headers: [
           { key: 'Cache-Control', value: 'private, no-store' },

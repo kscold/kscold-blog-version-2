@@ -1,11 +1,11 @@
 'use client';
 
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 
 interface SidebarMobileLink {
   label: string;
   href: string;
-  highlighted?: boolean;
 }
 
 interface SidebarMobileNavProps {
@@ -13,23 +13,26 @@ interface SidebarMobileNavProps {
 }
 
 export function SidebarMobileNav({ links }: SidebarMobileNavProps) {
+  const pathname = usePathname();
   return (
-    <div className="lg:hidden pb-6 border-b border-surface-200/50 space-y-1 mt-2">
+    <nav
+      aria-label="모바일 메뉴"
+      className="lg:hidden pb-6 border-b border-surface-200/50 space-y-1 mt-2"
+    >
       {links.map(link => (
         <Link
           key={link.href}
           href={link.href}
           prefetch={false}
           data-testid={`sidebar-link-${link.label.toLowerCase().replace(/\s+/g, '-')}`}
-          className={`block px-4 py-2.5 rounded-xl text-sm font-medium transition-colors ${
-            link.highlighted
-              ? 'bg-surface-900 text-white hover:bg-surface-800'
-              : 'text-surface-600 hover:text-surface-900 hover:bg-surface-50'
-          }`}
+          aria-current={
+            pathname === link.href || pathname.startsWith(link.href + '/') ? 'page' : undefined
+          }
+          className="gallery-tab flex min-h-11 items-center px-4 text-base"
         >
           {link.label}
         </Link>
       ))}
-    </div>
+    </nav>
   );
 }

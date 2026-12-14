@@ -22,7 +22,7 @@ const SidebarAdminNav = dynamic(() => import('@/widgets/sidebar/ui/SidebarAdminN
 export function Sidebar() {
   const { sidebarOpen, setSidebarOpen } = useUiStore();
   const { role } = useViewer();
-  const { isTouchDevice, isDesktopViewport, allowRichEffects } = usePerformanceMode();
+  const { isTouchDevice, isDesktopViewport, allowRichEffects, reduceMotion } = usePerformanceMode();
   const pathname = usePathname();
   const isVaultPage = pathname.startsWith('/vault');
   const showAdminNav = role === 'ADMIN' && isAdminPath(pathname);
@@ -44,7 +44,7 @@ export function Sidebar() {
   }, [pathname, setSidebarOpen]);
 
   const mobileLinks = [
-    ...(role === 'ADMIN' ? [{ label: 'Admin', href: '/admin', highlighted: true }] : []),
+    ...(role === 'ADMIN' ? [{ label: 'Admin', href: '/admin' }] : []),
     { label: 'Home', href: '/' },
     { label: 'Blog', href: '/blog' },
     { label: 'Feed', href: '/feed' },
@@ -63,15 +63,15 @@ export function Sidebar() {
           : 'bg-white/60 backdrop-blur-xl border border-surface-200/50 rounded-2xl shadow-xs'
       }`;
 
-  const innerContent = (
+  const renderContent = (mobile: boolean) => (
     <div className={showAdminNav ? 'px-3 py-4 space-y-5' : 'p-5 space-y-6 relative'}>
       {/* 모바일 네비게이션 링크 */}
-      {!showAdminNav && <SidebarMobileNav links={mobileLinks} />}
+      {mobile && !showAdminNav && <SidebarMobileNav links={mobileLinks} />}
 
       {showAdminNav ? (
         <>
           <SidebarAdminNav pathname={pathname} />
-          <SidebarMobileNav links={mobileLinks} />
+          {mobile && <SidebarMobileNav links={mobileLinks} />}
         </>
       ) : (
         <>
@@ -129,7 +129,7 @@ export function Sidebar() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
+            transition={{ duration: reduceMotion ? 0 : 0.2 }}
             onClick={closeSidebar}
           />
         )}
@@ -143,9 +143,13 @@ export function Sidebar() {
             initial={{ x: -20, opacity: 0 }}
             animate={{ x: 0, opacity: 1 }}
             exit={{ x: -20, opacity: 0 }}
-            transition={{ type: 'spring', stiffness: 500, damping: 40, mass: 0.6 }}
+            transition={
+              reduceMotion
+                ? { duration: 0 }
+                : { type: 'spring', stiffness: 500, damping: 40, mass: 0.6 }
+            }
           >
-            {innerContent}
+            {renderContent(true)}
           </motion.aside>
         )}
       </AnimatePresence>
@@ -153,7 +157,7 @@ export function Sidebar() {
       {/* 데스크톱 사이드바는 Vault 페이지를 제외하고 표시한다. */}
       {!isVaultPage && (
         <aside data-chat-maximize-left className={`${asideBaseClass} hidden lg:block`}>
-          {innerContent}
+          {renderContent(false)}
         </aside>
       )}
     </>

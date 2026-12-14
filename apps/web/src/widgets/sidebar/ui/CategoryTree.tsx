@@ -1,5 +1,6 @@
 'use client';
 
+import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import type { Category } from '@/shared/model/types/blog';
 
@@ -24,6 +25,7 @@ function CategoryList({
   items: Category[];
   byParent: Map<string, Category[]>;
 }) {
+  const pathname = usePathname();
   return (
     <ul className={items[0]?.depth ? 'ml-3 mt-1 space-y-1' : 'space-y-1'}>
       {items.map(category => {
@@ -35,15 +37,16 @@ function CategoryList({
             <Link
               href={`/blog/${category.slug}`}
               prefetch={false}
-              className="group flex min-h-11 min-w-0 items-center gap-2 rounded-lg px-2 text-sm text-surface-700 transition-colors hover:bg-surface-100 hover:text-surface-950 active:bg-surface-200 focus-visible:outline-2 focus-visible:outline-sky-700"
+              aria-current={pathname === `/blog/${category.slug}` ? 'page' : undefined}
+              className="gallery-tab group flex min-h-11 min-w-0 items-center gap-2 px-3 text-sm"
             >
               {category.icon && (
-                <span aria-hidden="true" className="shrink-0 text-surface-600">
+                <span aria-hidden="true" className="shrink-0">
                   {category.icon}
                 </span>
               )}
               <span className="min-w-0 flex-1 wrap-anywhere font-medium">{category.name}</span>
-              <span className="shrink-0 text-xs tabular-nums text-surface-600">
+              <span className="shrink-0 text-xs tabular-nums text-surface-600 group-aria-[current=page]:text-surface-200">
                 {category.postCount}
               </span>
             </Link>

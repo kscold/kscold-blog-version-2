@@ -13,14 +13,14 @@ for (const width of [390, 1440]) {
         return {
           size,
           lineHeight: parseFloat(style.lineHeight) / size,
-          letterSpacing: parseFloat(style.letterSpacing) / size,
+          letterSpacing: style.letterSpacing === 'normal' ? 0 : parseFloat(style.letterSpacing),
           overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
         };
       });
       expect(metrics.size).toBeGreaterThan(0);
       expect(metrics.size).toBeLessThanOrEqual(width < 640 ? 30 : 38);
       expect(metrics.lineHeight).toBeGreaterThanOrEqual(1.3);
-      expect(metrics.letterSpacing).toBeGreaterThan(-0.02);
+      expect(metrics.letterSpacing).toBe(0);
       expect(metrics.overflow).toBeLessThanOrEqual(1);
     }).toPass({ timeout: 10_000 });
   });

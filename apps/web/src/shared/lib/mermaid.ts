@@ -1,7 +1,7 @@
 /**
  * Mermaid가 측정한 노드 박스가 실제 렌더된 텍스트보다 작아 잘리는 경우,
  * SVG를 화면 밖에 잠시 마운트해 각 노드 라벨의 실제 크기를 재고 박스를 키움.
- * (Pretendard 같은 웹폰트는 Mermaid 측정 폰트와 미세하게 달라 잘림이 생긴다)
+ * (사용 중인 웹폰트는 Mermaid 측정 폰트와 미세하게 달라 잘림이 생긴다)
  */
 export function fitNodesToText(rawSvg: string): string {
   if (typeof document === 'undefined') return rawSvg;
@@ -101,8 +101,7 @@ export async function loadMermaid(theme: 'light' | 'dark') {
     // Mermaid 12의 기본 ELK/neo 전환 뒤에도 기존 글의 배치와 모양을 유지한다.
     layout: 'dagre',
     look: 'classic',
-    fontFamily:
-      'Pretendard Variable, -apple-system, BlinkMacSystemFont, system-ui, sans-serif',
+    fontFamily: getComputedStyle(document.body).fontFamily,
     flowchart: {
       htmlLabels: true,
       useMaxWidth: true,
@@ -120,7 +119,10 @@ export async function loadMermaid(theme: 'light' | 'dark') {
 export async function ensureMermaidFonts() {
   if (typeof document !== 'undefined' && document.fonts) {
     try {
-      await document.fonts.load('400 16px "Pretendard Variable"');
+      const family = getComputedStyle(document.body).fontFamily;
+      await Promise.all(
+        [400, 700].map(weight => document.fonts.load(`${weight} 16px ${family}`, '가독'))
+      );
       await document.fonts.ready;
     } catch {
       /* 폰트 로드 실패 시 그대로 진행 */

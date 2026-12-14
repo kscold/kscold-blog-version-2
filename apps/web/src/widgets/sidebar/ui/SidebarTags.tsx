@@ -1,5 +1,6 @@
 'use client';
 
+import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { useMemo } from 'react';
 import type { TagUsage } from '@/shared/model/types/blog';
@@ -14,6 +15,7 @@ const UNCATEGORIZED = '기타';
 const MAX_VISIBLE_TAGS = 12;
 
 export function SidebarTags({ tags, isLoading }: SidebarTagsProps) {
+  const pathname = usePathname();
   const groups = useMemo(() => {
     const byCategory = new Map<string, TagUsage[]>();
     tags.slice(0, MAX_VISIBLE_TAGS).forEach(tag => {
@@ -58,23 +60,26 @@ export function SidebarTags({ tags, isLoading }: SidebarTagsProps) {
                 </p>
               )}
               <div className="flex flex-wrap gap-2">
-                {group.items.map(tag => (
-                  <Link
-                    key={tag.name}
-                    href={
-                      tag.slug && tag.postCount > 0
-                        ? `/blog/tags/${encodeURIComponent(tag.slug)}`
-                        : `/tags/${encodeURIComponent(tag.name)}`
-                    }
-                    prefetch={false}
-                    className="inline-flex min-h-9 min-w-0 max-w-full items-center gap-1 rounded-full border border-surface-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-surface-700 transition-colors hover:border-surface-500 active:bg-surface-100 focus-visible:outline-2 focus-visible:outline-sky-700"
-                  >
-                    <span className="min-w-0 wrap-anywhere">#{tag.name}</span>
-                    <span className="shrink-0 font-normal tabular-nums text-surface-600">
-                      {tag.totalCount}
-                    </span>
-                  </Link>
-                ))}
+                {group.items.map(tag => {
+                  const href =
+                    tag.slug && tag.postCount > 0
+                      ? `/blog/tags/${encodeURIComponent(tag.slug)}`
+                      : `/tags/${encodeURIComponent(tag.name)}`;
+                  return (
+                    <Link
+                      key={tag.name}
+                      href={href}
+                      aria-current={pathname === href ? 'page' : undefined}
+                      prefetch={false}
+                      className="gallery-tab group inline-flex min-h-9 min-w-0 max-w-full items-center gap-1 border px-2.5 py-1.5 text-xs font-semibold"
+                    >
+                      <span className="min-w-0 wrap-anywhere">#{tag.name}</span>
+                      <span className="shrink-0 font-normal tabular-nums text-surface-600 group-aria-[current=page]:text-surface-200">
+                        {tag.totalCount}
+                      </span>
+                    </Link>
+                  );
+                })}
               </div>
             </div>
           ))}

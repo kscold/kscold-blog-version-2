@@ -19,7 +19,7 @@
   gap: theme('spacing.4');
   color: theme('colors.surface.500');
   font-size: theme('fontSize.xs');
-  letter-spacing: 0.08em;
+  letter-spacing: 0;
 }
 .metaAccent {
   color: theme('colors.surface.600');
@@ -43,7 +43,7 @@
   color: theme('colors.surface.500');
   font-size: theme('fontSize.xs');
   font-weight: 500;
-  letter-spacing: 0.08em;
+  letter-spacing: 0;
 }
 .eyebrow > span:first-child {
   width: theme('spacing.1');
@@ -60,11 +60,12 @@
 }
 .title {
   display: block;
-  font-size: clamp(1.75rem, 3.65cqw, 3.25rem);
+  font-size: theme('fontSize.4xl');
   line-height: 1.38;
-  letter-spacing: -0.045em;
+  letter-spacing: 0;
   font-weight: 600;
-  white-space: nowrap;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
 .description {
   margin-top: theme('spacing.6');
@@ -72,7 +73,7 @@
   font-size: theme('fontSize.sm');
   font-weight: 400;
   line-height: 1.9;
-  letter-spacing: -0.015em;
+  letter-spacing: 0;
   word-break: keep-all;
 }
 .description a {
@@ -227,7 +228,7 @@
   align-items: center;
   gap: theme('spacing.2');
   font-size: theme('fontSize.2xl');
-  letter-spacing: 0.08em;
+  letter-spacing: 0;
   font-weight: 600;
   line-height: 1;
 }
@@ -262,7 +263,7 @@
   }
   .meta {
     font-size: 0.625rem;
-    letter-spacing: 0.07em;
+    letter-spacing: 0;
   }
   .metaAccent {
     display: none;
@@ -288,7 +289,7 @@
     font-size: 0.6875rem;
   }
   .title {
-    font-size: clamp(1.65rem, 7.6cqw, 2rem);
+    font-size: theme('fontSize.3xl');
     line-height: 1.35;
   }
   .description {
@@ -319,7 +320,20 @@
     display: none;
   }
 }
+@container (min-width: 76rem) {
+  .title {
+    font-size: theme('fontSize.5xl');
+  }
+}
+@container (max-width: 48rem) {
+  .title {
+    font-size: theme('fontSize.3xl');
+  }
+}
 @media (max-width: 359px) {
+  .title {
+    font-size: theme('fontSize.2xl');
+  }
   .hero {
     padding-inline: theme('spacing.5');
   }

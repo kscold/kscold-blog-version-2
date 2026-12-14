@@ -77,7 +77,7 @@ export function Header() {
                       ? 'page'
                       : undefined
                   }
-                  className="inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-2.5 xl:px-4 text-sm text-surface-700 hover:bg-surface-100 hover:text-surface-900 active:bg-surface-200 aria-[current=page]:font-semibold aria-[current=page]:text-sky-800 aria-[current=page]:bg-sky-50"
+                  className="gallery-tab inline-flex min-h-11 items-center whitespace-nowrap px-2.5 text-sm xl:px-4 xl:text-base"
                 >
                   {item.label}
                 </Link>
@@ -124,7 +124,8 @@ export function Header() {
                   <Link
                     href="/admin"
                     data-testid="admin-header-link"
-                    className="hidden sm:inline-flex min-h-10 items-center rounded-full border border-surface-200 px-3 py-1.5 text-xs font-semibold text-surface-900 hover:bg-surface-100 transition-colors xl:px-4 sm:py-2 sm:text-sm"
+                    aria-current={admin ? 'page' : undefined}
+                    className="hidden sm:inline-flex min-h-10 items-center rounded-full border border-surface-200 px-3 py-1.5 text-xs font-semibold text-surface-900 hover:bg-surface-100 aria-[current=page]:bg-surface-900 aria-[current=page]:text-white transition-colors xl:px-4 sm:py-2 sm:text-sm"
                   >
                     {admin ? '대시보드' : 'Admin'}
                   </Link>

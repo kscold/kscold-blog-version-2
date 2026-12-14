@@ -1,14 +1,11 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import {
-  type FeedPreview,
-  toFeedTitle,
-} from '@/shared/lib/seo/text';
+import { type FeedPreview, toFeedTitle } from '@/shared/lib/seo/text';
 import { LinkifiedText } from '@/shared/ui/LinkifiedText';
 
-const MarkdownContent = dynamic(
-  () => import('@/shared/ui/MarkdownContent').then(module => module.MarkdownContent)
+const MarkdownContent = dynamic(() =>
+  import('@/shared/ui/MarkdownContent').then(module => module.MarkdownContent)
 );
 
 interface FeedContentProps {
@@ -34,7 +31,7 @@ export function FeedContent({
     const title = toFeedTitle(content, linkPreviewTitle, `${authorName}의 피드`);
 
     return (
-      <div className="px-5 py-6 sm:px-7 sm:py-8 [&_.markdown-source-h1]:mb-6 [&_.markdown-source-h1]:text-[1.75rem] [&_.markdown-source-h1]:leading-[1.4] [&_.markdown-source-h1]:tracking-[-0.012em] sm:[&_.markdown-source-h1]:mb-8 sm:[&_.markdown-source-h1]:text-[2.25rem]">
+      <div className="px-5 py-6 sm:px-7 sm:py-8 [&_.markdown-source-h1]:mb-6 [&_.markdown-source-h1]:text-[1.75rem] [&_.markdown-source-h1]:leading-[1.4] sm:[&_.markdown-source-h1]:mb-8 sm:[&_.markdown-source-h1]:text-[2.25rem]">
         <h1 className="sr-only">{title}</h1>
         <MarkdownContent content={content} prioritizeFirstImage demotePrimaryHeading />
       </div>
@@ -48,14 +45,14 @@ export function FeedContent({
   return (
     <div className="px-4 py-3 [&_a]:relative [&_a]:z-20">
       {preview.heading && (
-        <h2 className="mb-2 text-base font-bold leading-snug tracking-[-0.01em] text-surface-900 sm:text-lg">
+        <h2 className="mb-2 break-keep wrap-anywhere text-lg font-bold leading-snug text-surface-900 sm:text-xl">
           {preview.heading}
         </h2>
       )}
       {preview.text && (
         <LinkifiedText
           text={preview.text}
-          className="text-sm leading-relaxed text-surface-800"
+          className="break-keep wrap-anywhere text-base leading-7 text-surface-800"
           // 제목이 서면 카드 상단의 작성자 이름과 겹치므로 이름 접두사를 빼고 본문만 읽히게 둔다.
           prefix={
             preview.heading ? undefined : (

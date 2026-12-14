@@ -57,7 +57,7 @@ export function GuestbookComposerCard({
         placeholder="남길 말을 적어 주세요."
         maxLength={500}
         rows={3}
-        className="block w-full resize-y rounded-2xl border border-white/55 bg-white/10 px-4 py-3 text-base leading-6 text-white placeholder:text-surface-300 focus:border-sky-200 focus-visible:ring-2 focus-visible:ring-sky-200"
+        className="block w-full resize-y rounded-2xl border border-white/45 bg-white/10 px-4 py-3 text-base leading-6 text-white placeholder:text-surface-300 focus:border-white focus-visible:ring-2 focus-visible:ring-white/50 focus-visible:outline-none"
         aria-required="true"
       />
       <div className="flex flex-wrap items-center justify-between gap-3">

@@ -8,14 +8,7 @@ export { glassmorphism, antiGravity, easing, duration, borderRadius, zIndex } fr
 
 export const typography = {
   fontFamily: {
-    sans: [
-      'var(--font-pretendard)',
-      '-apple-system',
-      'BlinkMacSystemFont',
-      'system-ui',
-      'Roboto',
-      'sans-serif',
-    ].join(', '),
+    sans: 'var(--font-reading)',
     serif: ['var(--font-playfair)', 'Georgia', 'serif'].join(', '),
     mono: ['var(--font-jetbrains)', 'Fira Code', 'Consolas', 'monospace'].join(', '),
   },
