@@ -96,6 +96,9 @@ updates:
       - dependency-name: gradle
         update-types:
           - version-update:semver-minor
+      # API 빌드에서 24.10 패키지 저장소가 404를 반환함 (#64).
+      - dependency-name: ubuntu
+        versions: ['24.10']
     groups:
       docker-minor-patch:
         patterns:
@@ -117,6 +120,9 @@ updates:
         update-types:
           - version-update:semver-major
           - version-update:semver-minor
+      # Agent의 Ubuntu 24.04 실행 기준을 바꿀 때 함께 검토함 (#56).
+      - dependency-name: ubuntu
+        versions: ['26.04']
     groups:
       docker-agent-patch:
         patterns:
