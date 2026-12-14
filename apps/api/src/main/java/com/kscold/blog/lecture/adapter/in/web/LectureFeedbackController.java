@@ -7,6 +7,7 @@ import com.kscold.blog.lecture.adapter.in.web.dto.request.LectureFeedbackRequest
 import com.kscold.blog.lecture.adapter.in.web.dto.response.LectureFeedbackResponse;
 import com.kscold.blog.lecture.application.port.in.LectureFeedbackUseCase;
 import com.kscold.blog.shared.web.ApiResponse;
+import com.kscold.blog.shared.web.ratelimit.TrustedProxyClientAddress;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import java.time.Duration;
@@ -21,6 +22,7 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequiredArgsConstructor
 public class LectureFeedbackController {
+    private final TrustedProxyClientAddress addresses;
     private final LectureFeedbackUseCase useCase;
     // 같은 교육장 공유망에서도 제출할 수 있도록 여유를 두고 과도한 연속 요청만 제한한다.
     // 주소는 응답 DB에 저장하지 않으며 메모리 제한 기록은 30분 뒤 만료된다.
@@ -33,7 +35,7 @@ public class LectureFeedbackController {
     @PostMapping("/lectures/hansalim/feedback")
     public ResponseEntity<ApiResponse<Void>> submit(
             @Valid @RequestBody LectureFeedbackRequest body, HttpServletRequest request) {
-        if (requests.get(request.getRemoteAddr(), key -> new AtomicInteger()).incrementAndGet()
+        if (requests.get(addresses.resolve(request), key -> new AtomicInteger()).incrementAndGet()
                 > 300) {
             throw new RateLimitExceededException("요청이 많습니다. 잠시 후 다시 제출해주세요.");
         }

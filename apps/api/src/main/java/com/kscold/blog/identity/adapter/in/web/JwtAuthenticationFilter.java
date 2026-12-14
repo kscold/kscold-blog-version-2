@@ -68,6 +68,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         // 파일 내려받기 같은 스트리밍 응답은 본문을 보낸 뒤 같은 요청이 필터를 한 번 더 지난다. 이 필터는 그때 다시 돌지 않으므로
         // 인증 결과를 요청에 남겨 두지 않으면, 이미 통과한 요청이 "인증 없음"으로 거절되어 응답이 비정상 종료된다.
         securityContextRepository.saveContext(context, request, response);
+        request.setAttribute("blog.access.userId", user.id());
     }
 
     private String resolveToken(HttpServletRequest request) {

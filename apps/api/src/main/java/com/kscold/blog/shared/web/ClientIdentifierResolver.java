@@ -1,6 +1,7 @@
 package com.kscold.blog.shared.web;
 
 import com.kscold.blog.shared.security.OneWayIdentifierHasher;
+import com.kscold.blog.shared.web.ratelimit.TrustedProxyClientAddress;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.stereotype.Component;
 
@@ -11,14 +12,13 @@ import org.springframework.stereotype.Component;
  * 조합하고, 원문은 요청 경계에서 즉시 단방향 해시한다.
  */
 @Component
+@lombok.RequiredArgsConstructor
 public class ClientIdentifierResolver {
 
+    private final TrustedProxyClientAddress addresses;
+
     public String resolve(HttpServletRequest request) {
-        String forwarded = request.getHeader("X-Forwarded-For");
-        String ip =
-                (forwarded != null && !forwarded.isBlank())
-                        ? forwarded.split(",")[0].trim()
-                        : request.getRemoteAddr();
+        String ip = addresses.resolve(request);
 
         String userAgent = request.getHeader("User-Agent");
         String browser =

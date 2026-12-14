@@ -8,7 +8,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.Optional;
-import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.NonNull;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -23,7 +22,6 @@ import tools.jackson.databind.ObjectMapper;
  *
  * <p>로그인 정보를 읽은 뒤에 돌아야 하므로 보안 필터 체인에서 JWT 필터 다음에 둔다. 로그인한 요청은 사용자별로, 아니면 클라이언트 IP별로 센다.
  */
-@Slf4j
 @Component
 public class ApiRateLimitFilter extends OncePerRequestFilter {
 
@@ -62,12 +60,8 @@ public class ApiRateLimitFilter extends OncePerRequestFilter {
         long retryAfterSeconds =
                 limiter.tryAcquire(policy.get().name() + "|" + client, policy.get());
         if (retryAfterSeconds > 0) {
-            // 클라이언트 식별 정보는 남기지 않는다.
-            log.warn(
-                    "[RATE_LIMIT] {} {} {}",
-                    policy.get().name(),
-                    request.getMethod(),
-                    requestPath(request));
+            request.setAttribute(
+                    "blog.access.limitKey", client.startsWith("user:") ? "user" : "ip");
             writeTooManyRequests(response, retryAfterSeconds);
             return;
         }

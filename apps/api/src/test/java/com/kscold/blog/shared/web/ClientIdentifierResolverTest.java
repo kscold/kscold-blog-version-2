@@ -7,7 +7,9 @@ import org.springframework.mock.web.MockHttpServletRequest;
 
 class ClientIdentifierResolverTest {
 
-    private final ClientIdentifierResolver resolver = new ClientIdentifierResolver();
+    private final ClientIdentifierResolver resolver =
+            new ClientIdentifierResolver(
+                    new com.kscold.blog.shared.web.ratelimit.TrustedProxyClientAddress(""));
 
     @Test
     void 원본_IP와_브라우저_정보를_고정_길이_식별자로_변환한다() {

@@ -2,38 +2,49 @@ package com.kscold.blog.shared.web.ratelimit;
 
 import jakarta.servlet.http.HttpServletRequest;
 import java.net.InetAddress;
-import java.net.UnknownHostException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-/**
- * 요청을 보낸 클라이언트 IP를 고른다.
- *
- * <p>바로 앞 연결이 믿을 프록시(운영 Nginx 등)일 때만 X-Forwarded-For를 보고, 그 안에서도 믿을 프록시가 아닌 가장 오른쪽 주소를 쓴다. 그 밖의 연결이
- * 보낸 X-Forwarded-For는 위조할 수 있으므로 무시한다.
- */
-final class TrustedProxyClientAddress {
+/** 허용한 프록시에서만 IP 헤더를 읽는다. */
+@org.springframework.stereotype.Component
+public final class TrustedProxyClientAddress {
+
+    public record Address(String ip, String source) {}
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public TrustedProxyClientAddress(ApiRateLimitProperties properties) {
+        this(properties.getTrustedProxies());
+    }
 
     private static final int MAX_FORWARDED_LENGTH = 1024;
     private static final int MAX_FORWARDED_ENTRIES = 8;
 
     private final List<AddressRange> trustedProxies;
 
-    TrustedProxyClientAddress(String configured) {
+    public TrustedProxyClientAddress(String configured) {
         this.trustedProxies = parseRanges(configured);
     }
 
-    String resolve(HttpServletRequest request) {
+    public String resolve(HttpServletRequest request) {
+        return identify(request).ip();
+    }
+
+    public Address identify(HttpServletRequest request) {
         InetAddress remote = parseLiteral(request.getRemoteAddr());
-        if (remote == null) {
-            return "unknown";
+        if (remote == null) return new Address("unknown", "socket");
+        if (isTrusted(remote)) {
+            var headers = Collections.list(request.getHeaders("X-Real-IP"));
+            if (headers.size() == 1) {
+                var real = parseLiteral(headers.getFirst().trim());
+                if (real != null) return new Address(real.getHostAddress(), "x-real-ip");
+            } else if (headers.isEmpty()) {
+                // 이전 프록시는 X-Real-IP 없이 전달 체인만 보낸다.
+                InetAddress forwarded = forwardedClient(request);
+                if (forwarded != null) return new Address(forwarded.getHostAddress(), "forwarded");
+            }
         }
-        if (!isTrusted(remote)) {
-            return remote.getHostAddress();
-        }
-        InetAddress forwarded = forwardedClient(request);
-        return (forwarded == null ? remote : forwarded).getHostAddress();
+        return new Address(remote.getHostAddress(), "socket");
     }
 
     private InetAddress forwardedClient(HttpServletRequest request) {
@@ -83,8 +94,8 @@ final class TrustedProxyClientAddress {
             return null;
         }
         try {
-            return InetAddress.getByName(value);
-        } catch (UnknownHostException exception) {
+            return InetAddress.ofLiteral(value);
+        } catch (IllegalArgumentException exception) {
             return null;
         }
     }

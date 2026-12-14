@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+    <include resource="org/springframework/boot/logging/logback/defaults.xml"/>
+    <include resource="org/springframework/boot/logging/logback/console-appender.xml"/>
+
+    <appender name="REQUEST_STDOUT" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <charset>UTF-8</charset>
+            <pattern>%msg%n</pattern>
+        </encoder>
+    </appender>
+    <springProfile name="prod">
+        <springProperty name="accessFile" source="logging.file.name" defaultValue="logs/access.log"/>
+        <appender name="REQUEST_FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+            <file>${accessFile}</file>
+            <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+                <fileNamePattern>${accessFile}.%d{yyyy-MM-dd}.%i.gz</fileNamePattern>
+                <maxFileSize>20MB</maxFileSize>
+                <maxHistory>7</maxHistory>
+                <cleanHistoryOnStart>true</cleanHistoryOnStart>
+            </rollingPolicy>
+            <encoder>
+                <charset>UTF-8</charset>
+                <pattern>%msg%n</pattern>
+            </encoder>
+        </appender>
+        <logger name="com.kscold.blog.shared.web.HttpAccessLogFilter" level="INFO" additivity="false">
+            <appender-ref ref="REQUEST_STDOUT"/>
+            <appender-ref ref="REQUEST_FILE"/>
+        </logger>
+    </springProfile>
+    <springProfile name="!prod">
+        <logger name="com.kscold.blog.shared.web.HttpAccessLogFilter" level="INFO" additivity="false">
+            <appender-ref ref="REQUEST_STDOUT"/>
+        </logger>
+    </springProfile>
+    <root level="INFO">
+        <appender-ref ref="CONSOLE"/>
+    </root>
+</configuration>

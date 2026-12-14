@@ -19,8 +19,10 @@ import com.kscold.blog.notification.application.port.in.NotificationUseCase;
 import com.kscold.blog.notification.domain.model.NotificationMessage;
 import com.kscold.blog.shared.web.FallbackErrorController;
 import com.kscold.blog.shared.web.HealthController;
+import com.kscold.blog.shared.web.HttpAccessLogFilter;
 import com.kscold.blog.shared.web.ratelimit.ApiRateLimitFilter;
 import com.kscold.blog.shared.web.ratelimit.ApiRateLimitProperties;
+import com.kscold.blog.shared.web.ratelimit.TrustedProxyClientAddress;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -85,6 +87,19 @@ class ServletDispatchSecurityTest {
                 .thenReturn(
                         Optional.of(
                                 new UserQueryPort.AuthenticationInfo("admin-1", "관리자", true, 0L)));
+    }
+
+    @Test
+    void preservesRequestIdOnSecurityRejection() throws Exception {
+        var response =
+                client.send(
+                        request("GET", "/admin/users")
+                                .header("X-Request-Id", "integration.test-123")
+                                .build(),
+                        HttpResponse.BodyHandlers.ofString());
+        assertThat(response.statusCode()).isIn(401, 403);
+        assertThat(response.headers().allValues("X-Request-Id"))
+                .containsExactly("integration.test-123");
     }
 
     @Test
@@ -200,6 +215,9 @@ class ServletDispatchSecurityTest {
     })
     @Import({
         SecurityConfig.class,
+        HttpAccessLogFilter.class,
+        TrustedProxyClientAddress.class,
+        ApiRateLimitProperties.class,
         JacksonConfig.class,
         GlobalExceptionHandler.class,
         HealthController.class,
