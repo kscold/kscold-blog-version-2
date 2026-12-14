@@ -23,7 +23,7 @@ export async function FeaturedPostsSection() {
               <span className="h-px w-8 bg-surface-300" aria-hidden="true" />
               Featured
             </p>
-            <h2 className="text-3xl sm:text-5xl font-sans font-black text-surface-900 mb-2 tracking-tight">
+            <h2 className="text-3xl sm:text-5xl font-sans font-bold text-surface-900 mb-2">
               Featured <span className="text-accent-dark">Posts</span>
             </h2>
             <p className="text-sm sm:text-base text-surface-500">최근 1달 기준 조회수 TOP 3</p>
@@ -48,7 +48,7 @@ export async function FeaturedPostsSection() {
 
         {featuredPosts && featuredPosts.length > 0 ? (
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6">
-            {featuredPosts.map((post) => (
+            {featuredPosts.map(post => (
               <div key={post.id}>
                 <PostCard post={post} />
               </div>

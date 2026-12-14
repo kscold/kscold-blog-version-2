@@ -20,10 +20,7 @@ export function CategoryHeader({ category, subcategories, postCount }: CategoryH
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4 }}
       >
-        <Link
-          href="/blog"
-          className="hover:text-surface-900 transition-colors"
-        >
+        <Link href="/blog" className="hover:text-surface-900 transition-colors">
           Blog
         </Link>
         <span className="text-surface-300">/</span>
@@ -39,18 +36,12 @@ export function CategoryHeader({ category, subcategories, postCount }: CategoryH
       >
         <div className="flex items-center gap-3 mb-4">
           {category.icon && <span className="text-4xl">{category.icon}</span>}
-          <h1 className="text-5xl font-sans font-black tracking-tight text-surface-900">
-            {category.name}
-          </h1>
+          <h1 className="text-5xl font-sans font-bold text-surface-900">{category.name}</h1>
         </div>
         {category.description && (
-          <p className="text-lg text-surface-500 max-w-3xl">
-            {category.description}
-          </p>
+          <p className="text-lg text-surface-500 max-w-3xl">{category.description}</p>
         )}
-        <div className="mt-4 text-sm text-surface-400">
-          {postCount}개의 포스트
-        </div>
+        <div className="mt-4 text-sm text-surface-400">{postCount}개의 포스트</div>
       </motion.div>
 
       {/* 하위 카테고리 */}

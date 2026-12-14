@@ -31,21 +31,21 @@ export function AiAgentBloomConfirmSection({
     >
       <div className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr]">
         <div className="space-y-4">
-          <div className="inline-flex rounded-full bg-surface-100 px-4 py-2 text-xs font-black uppercase tracking-[0.3em] text-surface-500">
+          <div className="inline-flex rounded-full bg-surface-100 px-4 py-2 text-xs font-medium uppercase text-surface-500">
             07 · Before Payment Window
           </div>
-          <h2 className="text-3xl font-black tracking-tight">결제창 직전 화면</h2>
+          <h2 className="text-3xl font-semibold">결제창 직전 화면</h2>
           <p className="text-sm leading-7 text-surface-600">
             카카오페이 결제창으로 이동하기 직전 화면입니다. 상품명, 판매자, 결제수단, 금액을 최종
             확인할 수 있습니다.
           </p>
           {unavailable && (
-            <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm font-bold leading-6 text-amber-950">
+            <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm font-medium leading-6 text-amber-950">
               현재 카카오페이 결제를 이용할 수 없습니다. 잠시 후 다시 시도해주세요.
             </div>
           )}
           {paymentStatus && (
-            <div className="rounded-2xl border border-cyan-200 bg-cyan-50 p-4 text-sm font-bold leading-6 text-cyan-950">
+            <div className="rounded-2xl border border-cyan-200 bg-cyan-50 p-4 text-sm font-medium leading-6 text-cyan-950">
               {paymentStatus}
             </div>
           )}
@@ -54,12 +54,12 @@ export function AiAgentBloomConfirmSection({
         <div className="rounded-[1.75rem] border border-surface-200 bg-surface-950 p-5 text-white">
           <div className="rounded-3xl border border-white/10 bg-white/6 p-5">
             <div className="flex items-center justify-between gap-3">
-              <span className="rounded-full bg-white/10 px-4 py-2 text-xs font-black uppercase tracking-[0.3em] text-cyan-100">
+              <span className="rounded-full bg-white/10 px-4 py-2 text-xs font-medium uppercase text-cyan-100">
                 Confirm
               </span>
-              <span className="text-sm font-black text-cyan-100">KakaoPay</span>
+              <span className="text-sm font-medium text-cyan-100">KakaoPay</span>
             </div>
-            <h3 className="mt-5 text-2xl font-black">결제 정보 확인</h3>
+            <h3 className="mt-5 text-2xl font-semibold">결제 정보 확인</h3>
             <div className="mt-5 space-y-3 text-sm">
               <PaymentInfoRow label="판매자" value="KSCOLD" dark />
               <PaymentInfoRow label="상품명" value={displayConfig.orderName} dark />
@@ -79,7 +79,7 @@ export function AiAgentBloomConfirmSection({
             <button
               type="submit"
               disabled={isPreparing || !canPay || !paymentAvailable}
-              className="mt-6 inline-flex w-full justify-center rounded-2xl bg-white px-5 py-4 text-sm font-black text-surface-950 transition hover:bg-cyan-50 disabled:cursor-not-allowed disabled:bg-surface-600 disabled:text-surface-300"
+              className="mt-6 inline-flex w-full justify-center rounded-2xl bg-white px-5 py-4 text-sm font-semibold text-surface-950 transition hover:bg-cyan-50 disabled:cursor-not-allowed disabled:bg-surface-600 disabled:text-surface-300"
             >
               {!canPay
                 ? '로그인 또는 안내받은 결제 링크가 필요합니다'

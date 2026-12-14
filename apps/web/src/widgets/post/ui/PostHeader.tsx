@@ -45,7 +45,7 @@ function LockIcon() {
 function RestrictedPostBadge() {
   return (
     <span
-      className="inline-flex items-center gap-1.5 rounded-full border border-surface-200 bg-white px-3 py-1 text-xs font-black uppercase tracking-[0.16em] text-surface-500 shadow-xs"
+      className="inline-flex items-center gap-1.5 rounded-full border border-surface-200 bg-white px-3 py-1 text-xs font-semibold uppercase text-surface-500 shadow-xs"
       title="제한 글"
       aria-label="제한 글"
     >

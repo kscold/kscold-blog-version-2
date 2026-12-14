@@ -19,9 +19,7 @@ export function CategoryPostContainer({
   categoriesDegraded,
 }: CategoryArchiveData) {
   const { allowRichEffects } = usePerformanceMode();
-  const { data: categories } = useCategories(
-    categoriesDegraded ? undefined : initialCategories
-  );
+  const { data: categories } = useCategories(categoriesDegraded ? undefined : initialCategories);
   const posts = initialPosts.content;
   const subcategories = categories?.filter(cat => cat.parent === category.id) || [];
 
@@ -42,21 +40,29 @@ export function CategoryPostContainer({
               className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-12"
               initial={allowRichEffects ? 'hidden' : false}
               animate={allowRichEffects ? 'visible' : undefined}
-              variants={allowRichEffects ? {
-                visible: {
-                  transition: {
-                    staggerChildren: 0.1,
-                  },
-                },
-              } : undefined}
+              variants={
+                allowRichEffects
+                  ? {
+                      visible: {
+                        transition: {
+                          staggerChildren: 0.1,
+                        },
+                      },
+                    }
+                  : undefined
+              }
             >
               {posts.map(post => (
                 <motion.div
                   key={post.id}
-                  variants={allowRichEffects ? {
-                    hidden: { opacity: 0, y: 20 },
-                    visible: { opacity: 1, y: 0 },
-                  } : undefined}
+                  variants={
+                    allowRichEffects
+                      ? {
+                          hidden: { opacity: 0, y: 20 },
+                          visible: { opacity: 1, y: 0 },
+                        }
+                      : undefined
+                  }
                   transition={allowRichEffects ? { duration: 0.5 } : undefined}
                 >
                   <PostCard post={post} headingLevel={2} />
@@ -73,12 +79,8 @@ export function CategoryPostContainer({
           </>
         ) : (
           <div className="text-center py-20">
-            <h2 className="text-2xl font-black text-surface-900 mb-2">
-              아직 포스트가 없습니다
-            </h2>
-            <p className="text-surface-500 mb-6">
-              이 카테고리에는 작성된 포스트가 없습니다.
-            </p>
+            <h2 className="text-2xl font-bold text-surface-900 mb-2">아직 포스트가 없습니다</h2>
+            <p className="text-surface-500 mb-6">이 카테고리에는 작성된 포스트가 없습니다.</p>
             <Link
               href="/blog"
               className="inline-flex items-center gap-2 px-6 py-3 bg-surface-900 text-white rounded-lg hover:bg-surface-700 transition-colors font-medium"

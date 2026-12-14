@@ -38,10 +38,8 @@ export function ProductSalesPage() {
     <main className="min-h-screen bg-surface-50 px-4 py-10 text-surface-900 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-4xl space-y-6">
         <header className="space-y-2">
-          <p className="text-[11px] font-black uppercase tracking-[0.28em] text-cyan-600">
-            Product
-          </p>
-          <h1 className="text-3xl font-black tracking-tight sm:text-4xl">판매 상품</h1>
+          <p className="text-xs font-medium uppercase text-cyan-700">Product</p>
+          <h1 className="text-3xl font-bold sm:text-4xl">판매 상품</h1>
           <p className="text-sm leading-7 text-surface-600">
             콜딩(Colding)에서 판매하는 상품입니다. 상품을 선택하면 결제 화면으로 이동합니다.
           </p>
@@ -50,27 +48,27 @@ export function ProductSalesPage() {
         <article className="overflow-hidden rounded-[28px] border border-surface-200 bg-white shadow-xs">
           <div className="border-b border-surface-100 p-6 sm:p-8">
             <div className="flex flex-wrap items-start justify-between gap-4">
-              <div className="space-y-2">
-                <div className="flex items-center gap-2">
-                  <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-black text-emerald-700">
+              <div className="min-w-0 space-y-2 wrap-anywhere">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700">
                     판매중
                   </span>
-                  <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-black text-emerald-700">
+                  <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700">
                     카카오페이 결제
                   </span>
-                  <span className="rounded-full bg-surface-100 px-3 py-1 text-xs font-black text-surface-500">
+                  <span className="rounded-full bg-surface-100 px-3 py-1 text-xs font-medium text-surface-600">
                     디지털 · 오프라인 세션
                   </span>
                 </div>
-                <h2 className="text-2xl font-black tracking-tight">{productName}</h2>
+                <h2 className="text-2xl font-semibold">{productName}</h2>
                 <p className="max-w-xl text-sm leading-7 text-surface-600">
                   AI Agent를 함께 만들어보는 오프라인 세션 참가권입니다. 작은 LLM 호출에서 시작해
                   LangGraph 기반 구성까지 직접 따라가며 실습합니다.
                 </p>
               </div>
               <div className="text-right">
-                <p className="text-3xl font-black tracking-tight">{amount}원</p>
-                <p className="mt-1 text-xs font-bold text-surface-400">부가세 포함</p>
+                <p className="text-3xl font-semibold tabular-nums">{amount}원</p>
+                <p className="mt-1 text-xs font-medium text-surface-600">부가세 포함</p>
               </div>
             </div>
 
@@ -87,15 +85,15 @@ export function ProductSalesPage() {
           <div className="space-y-4 bg-surface-50/60 p-6 sm:p-8">
             <dl className="grid gap-3 text-sm sm:grid-cols-2">
               <div>
-                <dt className="text-xs font-black text-surface-400">서비스 제공 기간</dt>
-                <dd className="mt-1 font-bold text-surface-800">{servicePeriod}</dd>
+                <dt className="text-xs font-medium text-surface-600">서비스 제공 기간</dt>
+                <dd className="mt-1 font-medium leading-6 text-surface-800">{servicePeriod}</dd>
                 <dd className="mt-2 text-xs font-medium leading-5 text-surface-500">
                   {SERVICE_PERIOD_NOTICE}
                 </dd>
               </div>
               <div>
-                <dt className="text-xs font-black text-surface-400">취소·환불</dt>
-                <dd className="mt-1 font-bold text-surface-800">
+                <dt className="text-xs font-medium text-surface-600">취소·환불</dt>
+                <dd className="mt-1 font-medium leading-6 text-surface-800">
                   세션 시작 전까지 전액 환불 (이메일 문의)
                 </dd>
               </div>
@@ -105,14 +103,14 @@ export function ProductSalesPage() {
               {paymentAvailable && (
                 <Link
                   href="/kakaopay/payment-path"
-                  className="inline-flex rounded-2xl bg-surface-900 px-6 py-4 text-sm font-black text-white transition-colors hover:bg-surface-800"
+                  className="inline-flex rounded-2xl bg-surface-900 px-6 py-4 text-sm font-semibold text-white transition-colors hover:bg-surface-800"
                 >
                   카카오페이로 결제하기
                 </Link>
               )}
               <Link
                 href="/admin-night/ai-agent-bloom"
-                className="inline-flex rounded-2xl border border-surface-200 bg-white px-6 py-4 text-sm font-black text-surface-600 transition-colors hover:bg-surface-50"
+                className="inline-flex rounded-2xl border border-surface-200 bg-white px-6 py-4 text-sm font-semibold text-surface-600 transition-colors hover:bg-surface-50"
               >
                 상품 상세 보기
               </Link>
@@ -126,21 +124,21 @@ export function ProductSalesPage() {
         </article>
 
         <section className="rounded-[24px] border border-surface-200 bg-white p-6 text-sm leading-7 text-surface-600">
-          <h2 className="text-base font-black text-surface-900">판매자 정보</h2>
+          <h2 className="text-base font-semibold text-surface-900">판매자 정보</h2>
           <div className="mt-3 grid gap-1 sm:grid-cols-2">
             <p>
-              <span className="font-bold text-surface-500">상호</span> 콜딩(Colding)
+              <span className="font-medium text-surface-600">상호</span> 콜딩(Colding)
             </p>
             <p>
-              <span className="font-bold text-surface-500">대표</span> 김승찬
+              <span className="font-medium text-surface-600">대표</span> 김승찬
             </p>
             <p>
-              <span className="font-bold text-surface-500">사업자등록번호</span> 457-49-00942
+              <span className="font-medium text-surface-600">사업자등록번호</span> 457-49-00942
             </p>
           </div>
           <Link
             href="/privacy"
-            className="mt-4 inline-flex font-bold text-surface-900 underline underline-offset-2"
+            className="mt-4 inline-flex font-medium text-surface-900 underline underline-offset-2"
           >
             개인정보 처리방침
           </Link>

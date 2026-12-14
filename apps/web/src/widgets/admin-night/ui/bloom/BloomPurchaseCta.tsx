@@ -30,7 +30,7 @@ export function BloomPurchaseCta() {
       className="scroll-mt-20 border-t border-surface-200 pt-5 xl:border-t-0 xl:border-l xl:pt-0 xl:pl-8"
     >
       <h2 className="text-sm font-semibold text-surface-700">AI Agent Bloom 참가권</h2>
-      <p className="mt-1 text-2xl font-bold tabular-nums text-surface-950">{amount}원</p>
+      <p className="mt-1 text-2xl font-semibold tabular-nums text-surface-950">{amount}원</p>
       <p className="mt-2 text-sm leading-6 text-surface-700">
         서비스 제공 기간: {config?.servicePeriod ?? SERVICE_PERIOD}
       </p>

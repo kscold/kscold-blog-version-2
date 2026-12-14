@@ -18,7 +18,7 @@ export function FeedDetail({ initialFeed }: { initialFeed: Feed }) {
     return (
       <div className="min-h-screen bg-surface-50 flex items-center justify-center">
         <div className="text-center">
-          <h2 className="text-2xl font-black text-surface-900 mb-2">피드를 찾을 수 없습니다</h2>
+          <h2 className="text-2xl font-bold text-surface-900 mb-2">피드를 찾을 수 없습니다</h2>
           <Link
             href="/feed"
             className="text-sm text-surface-500 hover:text-surface-900 transition-colors"
@@ -48,7 +48,13 @@ export function FeedDetail({ initialFeed }: { initialFeed: Feed }) {
             href="/feed"
             className="inline-flex items-center gap-2 text-sm text-surface-500 hover:text-surface-900 transition-colors font-medium"
           >
-            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+            <svg
+              className="w-4 h-4"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              strokeWidth={2}
+            >
               <path strokeLinecap="round" strokeLinejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
             </svg>
             피드로 돌아가기
