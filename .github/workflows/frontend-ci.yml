@@ -62,6 +62,19 @@ jobs:
       - name: 의존성 설치
         run: pnpm install --frozen-lockfile
 
+      - name: 편집기·PDF·CSS 고정 버전과 설치 결과 비교
+        run: |
+          node <<'NODE'
+          const { readFileSync } = require('node:fs');
+          const pkg = require('./apps/web/package.json');
+          const declared = { ...pkg.dependencies, ...pkg.devDependencies };
+          for (const name of ['@tiptap/pm', 'pdfjs-dist', 'postcss']) {
+            const actual = JSON.parse(readFileSync(`apps/web/node_modules/${name}/package.json`, 'utf8')).version;
+            const expected = declared[name].replace(/^\^/, '');
+            if (actual !== expected) throw new Error(`${name}: 선언 ${expected}, 설치 ${actual}. pnpm-workspace.yaml의 overrides를 확인하세요.`);
+          }
+          NODE
+
       - name: 린트 검사
         run: pnpm --dir apps/web lint
 
