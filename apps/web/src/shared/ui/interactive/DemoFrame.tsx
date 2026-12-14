@@ -1,3 +1,4 @@
+import { useHydrated } from '@/shared/lib/useBrowserSnapshot';
 import type { ReactNode } from 'react';
 
 interface DemoFrameProps {
@@ -8,15 +9,28 @@ interface DemoFrameProps {
 
 // 글 사이에 들어가는 데모의 공통 틀. 본문 목차에 섞이지 않도록 제목은 heading 대신 문단으로 둔다.
 export function DemoFrame({ title, description, children }: DemoFrameProps) {
+  const hydrated = useHydrated();
+
   return (
     <section
       aria-label={title}
       className="rounded-2xl border border-surface-200 bg-white p-5 shadow-xs sm:p-6 dark:border-surface-800 dark:bg-surface-900"
     >
-      <p className="text-xs font-semibold tracking-[0.18em] text-primary-600 dark:text-primary-300">직접 해 보기</p>
+      <p className="text-xs font-semibold tracking-[0.18em] text-primary-600 dark:text-primary-300">
+        직접 해 보기
+      </p>
       <p className="mt-1.5 text-lg font-bold text-surface-900 dark:text-white">{title}</p>
-      <p className="mt-1 text-sm leading-relaxed text-surface-600 dark:text-surface-300">{description}</p>
-      <div className="mt-5 space-y-5">{children}</div>
+      <p className="mt-1 text-sm leading-relaxed text-surface-600 dark:text-surface-300">
+        {description}
+      </p>
+      {/* 서버가 그린 버튼은 해당 데모의 이벤트가 연결된 뒤 활성화한다. */}
+      <fieldset
+        disabled={!hydrated}
+        aria-label={title}
+        className="mt-5 min-w-0 space-y-5 disabled:opacity-60"
+      >
+        {children}
+      </fieldset>
     </section>
   );
 }
@@ -35,7 +49,12 @@ interface ChoiceGroupProps<T extends string | number> {
 }
 
 // 여러 값 중 하나를 고르는 버튼 묶음. 고른 버튼은 aria-pressed로 알린다.
-export function ChoiceGroup<T extends string | number>({ label, options, value, onChange }: ChoiceGroupProps<T>) {
+export function ChoiceGroup<T extends string | number>({
+  label,
+  options,
+  value,
+  onChange,
+}: ChoiceGroupProps<T>) {
   return (
     <div role="group" aria-label={label} className="flex flex-wrap gap-2">
       {options.map(option => {

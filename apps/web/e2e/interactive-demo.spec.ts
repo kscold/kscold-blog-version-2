@@ -1,7 +1,17 @@
 import { expect, test } from '@playwright/test';
 import { findInteractiveDemoId } from '../src/shared/ui/interactive/interactiveDemoIds';
-import { createNodes, getMajority, pickPrimary, toggleNode } from '../src/shared/ui/interactive/replica-set/replicaSetModel';
-import { DEMO_QUERIES, getDistribution, getRouteStage, getTargetShards } from '../src/shared/ui/interactive/shard-key/shardKeyModel';
+import {
+  createNodes,
+  getMajority,
+  pickPrimary,
+  toggleNode,
+} from '../src/shared/ui/interactive/replica-set/replicaSetModel';
+import {
+  DEMO_QUERIES,
+  getDistribution,
+  getRouteStage,
+  getTargetShards,
+} from '../src/shared/ui/interactive/shard-key/shardKeyModel';
 
 const DEMO_POST = '/blog/engineering/ci-interactive-demo';
 
@@ -27,10 +37,15 @@ test('샤드 키에 따라 데이터 분포와 조회 대상 샤드가 실험 �
   expect(getDistribution('workspace-channel').map(share => share.docs)).toEqual([10220, 9776]);
 
   expect(getTargetShards('workspace', queryFilter('hot-workspace'))).toEqual(['shard-b']);
-  expect(getTargetShards('workspace-channel', queryFilter('hot-workspace'))).toEqual(['shard-a', 'shard-b']);
+  expect(getTargetShards('workspace-channel', queryFilter('hot-workspace'))).toEqual([
+    'shard-a',
+    'shard-b',
+  ]);
   expect(getTargetShards('workspace-channel', queryFilter('hot-channel'))).toEqual(['shard-b']);
   expect(getTargetShards('hashed-id', queryFilter('one-channel'))).toEqual(['shard-a', 'shard-b']);
-  expect(getRouteStage(getTargetShards('workspace', queryFilter('full-search')))).toBe('SHARD_MERGE');
+  expect(getRouteStage(getTargetShards('workspace', queryFilter('full-search')))).toBe(
+    'SHARD_MERGE'
+  );
 });
 
 test('interactive 블록은 첫 줄의 이름이 등록된 데모일 때만 데모로 본다', () => {
@@ -66,7 +81,12 @@ test('샤드 키 데모는 키와 조회에 따라 보내는 샤드를 바꾼다
   await expect(route).toContainText('SINGLE_SHARD');
   await expect(demo.locator('[data-shard="shard-b"]')).toContainText('88.9%');
 
-  await demo.getByRole('button', { name: "find({ workspaceId: 'ws-07' })", exact: true }).click();
+  const hotWorkspace = demo.getByRole('button', {
+    name: "find({ workspaceId: 'ws-07' })",
+    exact: true,
+  });
+  await hotWorkspace.click();
+  await expect(hotWorkspace).toHaveAttribute('aria-pressed', 'true');
   await expect(route).toContainText('shard-b 한 곳에만 물어요');
 
   await demo.getByRole('button', { name: '{ workspaceId: 1, channelId: 1 }', exact: true }).click();
@@ -74,12 +94,16 @@ test('샤드 키 데모는 키와 조회에 따라 보내는 샤드를 바꾼다
   await expect(demo.locator('[data-shard="shard-a"]')).toContainText('51.1%');
 });
 
-test('데모는 코드 상자 밖에 본문 글꼴로 그리고, 모르는 데모 이름은 코드 블록으로 남긴다', async ({ page }) => {
+test('데모는 코드 상자 밖에 본문 글꼴로 그리고, 모르는 데모 이름은 코드 블록으로 남긴다', async ({
+  page,
+}) => {
   await page.goto(DEMO_POST);
   await expect(page.locator('[data-interactive-demo]')).toHaveCount(2);
   await expect(page.locator('pre [data-interactive-demo]')).toHaveCount(0);
 
-  const description = page.locator('[data-interactive-demo="replica-set-election"] section > p').nth(2);
+  const description = page
+    .locator('[data-interactive-demo="replica-set-election"] section > p')
+    .nth(2);
   await expect(description).toBeVisible();
   const style = await description.evaluate(node => getComputedStyle(node));
   expect(style.whiteSpace).toBe('normal');
