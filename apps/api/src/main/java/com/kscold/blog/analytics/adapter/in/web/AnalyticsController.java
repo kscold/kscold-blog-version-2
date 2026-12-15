@@ -1,7 +1,5 @@
 package com.kscold.blog.analytics.adapter.in.web;
 
-import static com.kscold.blog.shared.security.AuthenticatedPrincipalPolicy.normalize;
-
 import com.kscold.blog.analytics.adapter.in.web.dto.request.PageVisitRequest;
 import com.kscold.blog.analytics.application.port.in.PageVisitUseCase;
 import com.kscold.blog.analytics.application.service.PageExistenceChecker;
@@ -9,6 +7,7 @@ import com.kscold.blog.analytics.domain.model.DailyStat;
 import com.kscold.blog.analytics.domain.model.PathStat;
 import com.kscold.blog.analytics.domain.model.VisitEntry;
 import com.kscold.blog.identity.application.port.in.UserQueryPort;
+import com.kscold.blog.shared.security.AuthenticatedPrincipalPolicy;
 import com.kscold.blog.shared.web.ApiResponse;
 import com.kscold.blog.shared.web.ClientIdentifierResolver;
 import jakarta.servlet.http.HttpServletRequest;
@@ -81,7 +80,8 @@ public class AnalyticsController {
     }
 
     private String resolveUserId(String raw) {
-        return normalize(raw);
+        // 같은 이름의 경로 정규화 메서드에 가려지지 않게 정책 클래스를 직접 부른다.
+        return AuthenticatedPrincipalPolicy.normalize(raw);
     }
 
     private String resolveUsername(String userId) {
