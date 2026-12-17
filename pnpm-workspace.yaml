@@ -16,6 +16,8 @@ supportedArchitectures:
 
 # pnpm 11+에서는 루트 package.json의 pnpm 설정을 읽지 않는다.
 overrides:
+  "semver@6": "6.3.2"
+  "semver@7": "7.8.6"
   "@ungap/structured-clone": "1.4.0"
   "@humanfs/node": "0.16.8"
   "@tiptap/core": "3.35.2"

@@ -11,12 +11,12 @@ RUN apt-get update \
     && apt-get upgrade -y \
     && apt-get install -y --no-install-recommends ca-certificates curl tzdata \
     && case "${TARGETARCH}" in \
-         amd64) JDK_ARCH=x64; JDK_SHA256=68982529869257d0ee6b824ec5aa270ff8b118bb438670da0b97ebdab178d7fb ;; \
-         arm64) JDK_ARCH=aarch64; JDK_SHA256=bb5b2ded252f21c6090cf780b0a408ad0d83bbb557e702955643557f13231880 ;; \
+         amd64) JDK_ARCH=x64; JDK_SHA256=760f91b22c3efc9bd1b64ff950598231be82928cc807e30691a0e7a2995a62c0 ;; \
+         arm64) JDK_ARCH=aarch64; JDK_SHA256=c37879e0d08eeb1baa69fcbb7758cd455b7b1c0ceab1e2a136ccb1713c530984 ;; \
          *) echo "Unsupported architecture: ${TARGETARCH}" >&2; exit 1 ;; \
        esac \
     && curl --fail --location --retry 3 \
-       "https://github.com/adoptium/temurin25-binaries/releases/download/jdk-25.0.5%2B8/OpenJDK25U-jdk_${JDK_ARCH}_linux_hotspot_25.0.5_8.tar.gz" \
+       "https://github.com/adoptium/temurin25-binaries/releases/download/jdk-25.0.5.1%2B2/OpenJDK25U-jdk_${JDK_ARCH}_linux_hotspot_25.0.5.1_2.tar.gz" \
        --output /tmp/jdk.tar.gz \
     && echo "${JDK_SHA256}  /tmp/jdk.tar.gz" | sha256sum --check - \
     && mkdir -p "${JAVA_HOME}" \
@@ -49,12 +49,12 @@ RUN apt-get update \
     && apt-get upgrade -y \
     && apt-get install -y --no-install-recommends ca-certificates curl wget tzdata \
     && case "${TARGETARCH}" in \
-         amd64) JRE_ARCH=x64; JRE_SHA256=6fac98f0c8202efc3135a9e9e42aa61963ec42d1c5cbb40caf231e7b14a24ef6 ;; \
-         arm64) JRE_ARCH=aarch64; JRE_SHA256=963931723891302ebb2687178532c3d793d71e2577cd058061c7efb396140a86 ;; \
+         amd64) JRE_ARCH=x64; JRE_SHA256=2edef9e4f81ec5ee426d023336d4cfbd7b4644e99884e7a73a6a867b70b17acf ;; \
+         arm64) JRE_ARCH=aarch64; JRE_SHA256=c6161dcfb365024fbfbcda265343d562d6f821c78dd8e7aeaeaf294893f6ff8b ;; \
          *) echo "Unsupported architecture: ${TARGETARCH}" >&2; exit 1 ;; \
        esac \
     && curl --fail --location --retry 3 \
-       "https://github.com/adoptium/temurin25-binaries/releases/download/jdk-25.0.5%2B8/OpenJDK25U-jre_${JRE_ARCH}_linux_hotspot_25.0.5_8.tar.gz" \
+       "https://github.com/adoptium/temurin25-binaries/releases/download/jdk-25.0.5.1%2B2/OpenJDK25U-jre_${JRE_ARCH}_linux_hotspot_25.0.5.1_2.tar.gz" \
        --output /tmp/jre.tar.gz \
     && echo "${JRE_SHA256}  /tmp/jre.tar.gz" | sha256sum --check - \
     && mkdir -p "${JAVA_HOME}" \
