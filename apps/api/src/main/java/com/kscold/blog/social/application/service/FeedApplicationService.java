@@ -49,6 +49,7 @@ public class FeedApplicationService implements FeedUseCase {
         Feed feed =
                 Feed.builder()
                         .content(input.content())
+                        .tags(FeedHashtags.extract(input.content()))
                         .images(new ArrayList<>(input.images()))
                         .author(
                                 Feed.AuthorInfo.builder()
@@ -71,6 +72,9 @@ public class FeedApplicationService implements FeedUseCase {
         PreparedUpdate input = feedInputPolicy.prepareUpdate(feed, command);
         Feed.LinkPreview linkPreview = resolveLink(feed.getLinkPreview(), input.linkUpdate());
 
+        if (command.getContent() != null || feed.getVisibility() != input.visibility()) {
+            feed.setTags(FeedHashtags.onEdit(feed, input.content()));
+        }
         feed.setContent(input.content());
         feed.setImages(new ArrayList<>(input.images()));
         feed.setVisibility(input.visibility());

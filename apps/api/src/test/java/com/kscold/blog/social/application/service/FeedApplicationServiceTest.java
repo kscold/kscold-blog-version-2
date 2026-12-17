@@ -65,6 +65,32 @@ class FeedApplicationServiceTest {
     }
 
     @Test
+    @DisplayName("글 끝의 해시태그만 중복 없이 색인하고 원문을 보존한다")
+    void indexesTrailingHashtagsOnCreate() {
+        stubFeedCreation();
+        String body = "# 제목\n본문 #예시\n\n#AI #SaaS #가독\r\n#AI #사이드프로젝트 #비공개";
+        Feed created =
+                feedApplicationService.create(
+                        FeedCreateCommand.builder().content(body).build(), "user-1");
+        assertThat(created.getTags()).containsExactly("AI", "SaaS", "가독", "사이드프로젝트");
+        assertThat(created.getContent()).isEqualTo(body);
+    }
+
+    @Test
+    @DisplayName("수정한 태그만 교체하고 수동 태그와 관리자가 통합한 이름은 유지한다")
+    void updatesOnlyBodyTags() {
+        Feed feed = existingFeed(null);
+        feed.setTags(List.of("수동", "이전", "통합"));
+        feed.setContent("기존 내용\n#이전 #옛이름");
+        when(feedRepository.findById("feed-1")).thenReturn(java.util.Optional.of(feed));
+        when(feedRepository.save(feed)).thenReturn(feed);
+        Feed updated =
+                feedApplicationService.update(
+                        "feed-1", FeedUpdateCommand.builder().content("새 내용\n#옛이름 #신규").build());
+        assertThat(updated.getTags()).containsExactly("수동", "통합", "신규");
+    }
+
+    @Test
     @DisplayName("시나리오: 본문 없이 이미지만 있는 피드도 작성할 수 있다")
     void createAllowsImageOnlyFeed() {
         stubFeedCreation();
