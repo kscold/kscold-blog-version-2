@@ -5,6 +5,7 @@ import type { Feed } from '@/shared/model/types/social';
 import type { PageResponse } from '@/shared/model/types/api';
 import { FeedDetail } from '@/widgets/feed/detail';
 import { PROFILE } from '@/entities/profile';
+import { splitFeedTags } from '@/shared/lib/feedTags';
 import {
   absoluteUrl,
   buildBreadcrumbJsonLd,
@@ -13,6 +14,8 @@ import {
   fetchPublicApi,
   isIndexableFeed,
   RECENT_DETAIL_PRERENDER_COUNT,
+  stripFirstMarkdownHeading,
+  stripRichText,
   toFeedTitle,
   toMetaDescription,
   toOgImage,
@@ -31,7 +34,26 @@ export async function generateStaticParams() {
     .map(feed => ({ id: feed.id }));
 }
 
-const getFeed = cache((id: string) => fetchPublicApi<Feed>(`/feeds/${id}`));
+const getFeed = cache(async (id: string) => {
+  const feed = await fetchPublicApi<Feed>(`/feeds/${id}`);
+  if (!feed || feed.visibility !== 'PUBLIC') notFound();
+
+  const { content, tags } = splitFeedTags(feed.content, feed.tags);
+  const title = toFeedTitle(content, feed.linkPreview?.title, `${feed.author.name}의 피드`);
+  const text = stripRichText(stripFirstMarkdownHeading(content));
+  const description = toMetaDescription(text, title);
+  const image = feed.images[0] || extractFirstMarkdownImage(content) || feed.linkPreview?.image;
+  const isOwner = feed.author.username === PROFILE.handle;
+  const author = {
+    name: isOwner ? PROFILE.name : feed.author.name,
+    url: isOwner
+      ? absoluteUrl('/info')
+      : feed.author.username
+        ? absoluteUrl(`/profile/${encodeURIComponent(feed.author.username)}`)
+        : undefined,
+  };
+  return { feed, title, description, text, tags, image, author, isOwner };
+});
 
 export async function generateMetadata({
   params,
@@ -39,58 +61,26 @@ export async function generateMetadata({
   params: Promise<{ id: string }>;
 }): Promise<Metadata> {
   const { id } = await params;
-  const feed = await getFeed(id);
-
-  if (!feed || feed.visibility !== 'PUBLIC') {
-    notFound();
-  }
-
-  const title = toFeedTitle(
-    feed.content,
-    feed.linkPreview?.title,
-    `${feed.author.name}의 피드`
-  );
-  const description = toMetaDescription(feed.content, '일상, 개발, 그리고 생각의 조각들');
-  const image =
-    feed.images[0] || extractFirstMarkdownImage(feed.content) || feed.linkPreview?.image;
+  const { feed, title, description, tags, image, author } = await getFeed(id);
 
   return buildPageMetadata({
     title,
     description,
     path: `/feed/${feed.id}`,
-    keywords: uniqueKeywords(['피드', feed.author.name, feed.linkPreview?.siteName]),
+    keywords: uniqueKeywords([...tags, author.name, feed.linkPreview?.siteName]),
+    articleTags: tags,
     type: 'article',
     image,
     publishedTime: feed.createdAt,
     modifiedTime: feed.updatedAt,
-    authors: [{
-      name: feed.author.username === PROFILE.handle ? PROFILE.name : feed.author.name,
-      url: feed.author.username === PROFILE.handle
-        ? absoluteUrl('/info')
-        : feed.author.username
-          ? absoluteUrl(`/profile/${encodeURIComponent(feed.author.username)}`)
-          : undefined,
-    }],
+    authors: [author],
     noIndex: !isIndexableFeed(feed.content),
   });
 }
 
-export default async function FeedDetailPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
+export default async function FeedDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const feed = await getFeed(id);
-
-  if (!feed || feed.visibility !== 'PUBLIC') {
-    notFound();
-  }
-
-  const description = toMetaDescription(feed.content, '일상, 개발, 그리고 생각의 조각들');
-  const headline = toFeedTitle(feed.content, feed.linkPreview?.title, description);
-  const image =
-    feed.images[0] || extractFirstMarkdownImage(feed.content) || feed.linkPreview?.image;
+  const { feed, title, description, text, tags, image, author, isOwner } = await getFeed(id);
   const canonicalPath = `/feed/${feed.id}`;
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -99,18 +89,19 @@ export default async function FeedDetailPage({
         '@type': 'SocialMediaPosting',
         '@id': `${absoluteUrl(canonicalPath)}#posting`,
         url: absoluteUrl(canonicalPath),
-        headline,
+        headline: title,
+        description,
+        text: text || undefined,
+        inLanguage: 'ko-KR',
+        keywords: tags.length ? tags : undefined,
+        isPartOf: { '@id': `${absoluteUrl('/feed')}#collection` },
         datePublished: toSeoDateTime(feed.createdAt),
         dateModified: toSeoDateTime(feed.updatedAt),
-        author: feed.author.username === 'kscold'
-          ? { '@id': `${absoluteUrl('/')}#person` }
-          : {
-              '@type': 'Person',
-              name: feed.author.name,
-              url: feed.author.username
-                ? absoluteUrl(`/profile/${feed.author.username}`)
-                : undefined,
-            },
+        author: {
+          '@type': 'Person',
+          '@id': isOwner ? `${absoluteUrl('/')}#person` : undefined,
+          ...author,
+        },
         image: [toOgImage(image)],
         interactionStatistic: [
           {
@@ -129,7 +120,7 @@ export default async function FeedDetailPage({
       buildBreadcrumbJsonLd([
         { name: '홈', path: '/' },
         { name: '피드', path: '/feed' },
-        { name: description, path: canonicalPath },
+        { name: title, path: canonicalPath },
       ]),
     ],
   };

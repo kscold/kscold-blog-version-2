@@ -14,9 +14,11 @@ export function UnifiedTagContainer({ tagName }: { tagName: string }) {
   const page = parseArchivePage(params.get('page') ?? undefined);
   const feedPage = parseArchivePage(params.get('feedPage') ?? undefined);
   const tags = useTagIndex();
-  const tag = tags.data?.find(
-    tag => tag.name.toLowerCase() === tagName.toLowerCase() || tag.slug === tagName
-  );
+  const tag =
+    tags.data?.find(tag => tag.name === tagName) ??
+    tags.data?.find(
+      tag => tag.name.toLowerCase() === tagName.toLowerCase() || tag.slug === tagName
+    );
   const posts = usePostsByTag({
     tagId: tag?.id ?? '',
     page: (page ?? 1) - 1,

@@ -66,7 +66,12 @@ const featuredPost = {
   updatedAt: '2026-01-01T00:00:00Z',
 };
 const featuredPostSummary = { ...featuredPost, content: null };
-const koreanSlugPost = { ...featuredPost, id: 'ci-korean-post', title: 'CI 한글 주소 글', slug: '한글-주소-글' };
+const koreanSlugPost = {
+  ...featuredPost,
+  id: 'ci-korean-post',
+  title: 'CI 한글 주소 글',
+  slug: '한글-주소-글',
+};
 // 글 본문의 ```interactive 블록이 데모로 바뀌는지 확인하는 글. 마지막 블록은 없는 데모 이름이다.
 const interactiveDemoPost = {
   ...featuredPost,
@@ -182,10 +187,16 @@ function getResponseData(requestUrl) {
     return [featuredPostSummary];
   }
   if (pathname === '/api/posts/slug/ci-frontend-verification/navigation') {
-    return { previous: { title: 'CI 이전 글', slug: 'ci-older', categorySlug: 'engineering' }, next: null };
+    return {
+      previous: { title: 'CI 이전 글', slug: 'ci-older', categorySlug: 'engineering' },
+      next: null,
+    };
   }
   if (pathname === '/api/posts/slug/ci-older/navigation') {
-    return { previous: null, next: { title: featuredPost.title, slug: featuredPost.slug, categorySlug: 'engineering' } };
+    return {
+      previous: null,
+      next: { title: featuredPost.title, slug: featuredPost.slug, categorySlug: 'engineering' },
+    };
   }
   if (pathname === '/api/posts/slug/ci-older') {
     return { ...featuredPost, id: 'ci-older', title: 'CI 이전 글', slug: 'ci-older' };
@@ -221,18 +232,38 @@ function getResponseData(requestUrl) {
     if (searchParams.get('tag') === 'Public') {
       const number = Number(searchParams.get('page') || 0);
       const size = Number(searchParams.get('size') || 12);
-      const feeds = Array.from({ length: 25 }, (_, index) => ({ ...likeFeed,
-        id: `ci-tag-feed-${index + 1}`, content: `# 태그 피드 ${index + 1}\n공개 태그 피드입니다.`,
-        tags: ['Public'], views: index + 1 }));
+      const feeds = Array.from({ length: 25 }, (_, index) => ({
+        ...likeFeed,
+        id: `ci-tag-feed-${index + 1}`,
+        content: `# 태그 피드 ${index + 1}\n공개 태그 피드입니다.`,
+        tags: ['Public'],
+        views: index + 1,
+      }));
       if (searchParams.get('sort') === 'popular') feeds.reverse();
       const content = feeds.slice(number * size, (number + 1) * size);
-      return { content, number, size, totalElements: 25, totalPages: Math.ceil(25 / size),
-        first: number === 0, last: (number + 1) * size >= 25, empty: content.length === 0 };
+      return {
+        content,
+        number,
+        size,
+        totalElements: 25,
+        totalPages: Math.ceil(25 / size),
+        first: number === 0,
+        last: (number + 1) * size >= 25,
+        empty: content.length === 0,
+      };
     }
     return emptyPage;
   }
   if (pathname === '/api/feeds/ci-like-feed') {
     return likeFeed;
+  }
+  if (pathname === '/api/feeds/ci-hashtags') {
+    return {
+      ...likeFeed,
+      id: 'ci-hashtags',
+      content:
+        '# 도구를 직접 만들다\n\n사내에서 가독을 만들었습니다.\n\n#AI #SaaS #가독 #사이드프로젝트',
+    };
   }
   if (pathname === '/api/vault/notes/slug/ci-vault-wikilink') {
     return vaultWikiLinkNote;
@@ -259,7 +290,7 @@ const server = createServer(async (request, response) => {
   }
   if (requestUrl.pathname === '/__request-count') {
     const pathname = requestUrl.searchParams.get('pathname');
-    const count = pathname ? requestCountsByPath.get(pathname) ?? 0 : requestCount;
+    const count = pathname ? (requestCountsByPath.get(pathname) ?? 0) : requestCount;
     response.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' });
     response.end(String(count));
     return;

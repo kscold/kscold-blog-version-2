@@ -58,21 +58,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }
 
   const posts = postItems;
-  const categories = flattenCategories(categoryTree).filter(
-    category => !category.restricted
-  );
+  const categories = flattenCategories(categoryTree).filter(category => !category.restricted);
   // 제한 글은 상세 메타데이터가 noindex 이므로 사이트맵에서도 제외해 크롤링 신호를 일치시킨다.
-  const indexablePosts = posts.filter(
-    post => post.status === 'PUBLISHED' && !post.restricted
-  );
+  const indexablePosts = posts.filter(post => post.status === 'PUBLISHED' && !post.restricted);
   const indexableFeeds = feeds.filter(feed => isIndexableFeedLength(feed.contentLength));
   const publicPostCountsByTagId = new Map<string, number>();
   indexablePosts.forEach(post => {
     post.tags.forEach(tag => {
-      publicPostCountsByTagId.set(
-        tag.id,
-        (publicPostCountsByTagId.get(tag.id) || 0) + 1
-      );
+      publicPostCountsByTagId.set(tag.id, (publicPostCountsByTagId.get(tag.id) || 0) + 1);
     });
   });
   const indexableTags = tags
@@ -94,7 +87,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   // 홈은 최신 글 목록을 보여 주므로 가장 최근에 바뀐 공개 글 날짜를 쓴다.
   const latestPostModifiedAt = latestModifiedAt(
-    ...indexablePosts.map(post => latestModifiedAt(post.updatedAt, post.publishedAt, post.createdAt))
+    ...indexablePosts.map(post =>
+      latestModifiedAt(post.updatedAt, post.publishedAt, post.createdAt)
+    )
   );
 
   return [
@@ -111,6 +106,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
     {
       url: `${SITE_URL}/feed`,
+      lastModified: toSitemapDate(
+        latestModifiedAt(...feeds.map(feed => feed.updatedAt || feed.createdAt))
+      ),
       changeFrequency: 'daily',
       priority: 0.8,
     },
@@ -174,9 +172,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })),
     ...indexableTags.map(tag => ({
       url: `${SITE_URL}/blog/tags/${encodeURIComponent(tag.slug)}`,
-      lastModified: toSitemapDate(
-        latestModifiedAt(tag.createdAt, latestPostByTagId.get(tag.id))
-      ),
+      lastModified: toSitemapDate(latestModifiedAt(tag.createdAt, latestPostByTagId.get(tag.id))),
       changeFrequency: 'weekly' as const,
       priority: 0.65,
     })),

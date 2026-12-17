@@ -17,6 +17,7 @@ interface BuildPageMetadataInput {
   description: string;
   path: string;
   keywords?: string[];
+  articleTags?: string[];
   type?: OpenGraphType;
   image?: string | null;
   publishedTime?: string;
@@ -59,6 +60,7 @@ export function buildPageMetadata({
   description,
   path,
   keywords = [],
+  articleTags,
   type = 'website',
   image,
   publishedTime,
@@ -89,6 +91,7 @@ export function buildPageMetadata({
       locale: 'ko_KR',
       type,
       images: [socialImage],
+      ...(type === 'article' && articleTags?.length ? { tags: articleTags } : {}),
       ...(publishedTime ? { publishedTime: toSeoDateTime(publishedTime) } : {}),
       ...(modifiedTime ? { modifiedTime: toSeoDateTime(modifiedTime) } : {}),
       ...(authors?.length ? { authors: authors.map(author => author.name) } : {}),

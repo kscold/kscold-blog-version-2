@@ -20,10 +20,12 @@ export function TagPostContainer(archive: TagArchiveData) {
             Blog
           </Link>
           <span className="text-surface-300">/</span>
-          <span className="text-surface-900 font-medium">#{tag.name}</span>
+          <span className="min-w-0 wrap-anywhere text-surface-900 font-medium">#{tag.name}</span>
         </nav>
         <header className="mb-8">
-          <h1 className="text-5xl font-sans font-bold text-surface-900 mb-2">#{tag.name}</h1>
+          <h1 className="mb-2 wrap-anywhere font-sans text-3xl font-semibold text-surface-900 sm:text-4xl">
+            #{tag.name}
+          </h1>
           <p className="text-sm text-surface-500">
             전체 {initialPosts.totalElements + tag.feedCount}개 · 블로그{' '}
             {initialPosts.totalElements}편 · 피드 {tag.feedCount}개

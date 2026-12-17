@@ -106,6 +106,14 @@ test.describe('피드 카드 링크와 이미지 접근성', () => {
     await expect(page).toHaveURL(/\/feed\/feed-accessible$/);
   });
 
+  test('태그를 누르면 카드 대신 태그 모음이 열린다', async ({ page }) => {
+    await loadFeedCard(page);
+    const tag = page.getByRole('list', { name: '해시태그' }).getByRole('link');
+    await expect(tag).toHaveText('#접근성');
+    await tag.click();
+    await expect(page).toHaveURL(`/tags/${encodeURIComponent('접근성')}`);
+  });
+
   test('좁은 화면에서도 이미지 번호 버튼은 사진만 바꾸고 사이 여백은 피드를 연다', async ({
     page,
   }) => {

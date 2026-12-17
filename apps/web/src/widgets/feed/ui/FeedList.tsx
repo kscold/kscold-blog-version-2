@@ -8,7 +8,7 @@ import { useAuth } from '@/features/auth';
 import { usePaginationScroll } from '@/shared/model/usePaginationScroll';
 import { Pagination } from '@/shared/ui/Pagination';
 import { AdSenseScript } from '@/shared/ui/AdSenseScript';
-import { isIndexableFeed } from '@/shared/lib/seo/indexability';
+import { canShowFeedAds } from '@/shared/lib/seo/indexability';
 import type { PageResponse } from '@/shared/model/types/api';
 import type { Feed } from '@/shared/model/types/social';
 
@@ -64,7 +64,7 @@ export function FeedList({ initialFeeds }: FeedListProps = {}) {
   }
 
   // 목록에 분량 있는 피드가 하나도 없으면 광고를 붙이지 않는다(단문만 나열된 화면 방지).
-  const hasAdworthyContent = feeds.some(item => isIndexableFeed(item.content));
+  const hasAdworthyContent = feeds.some(item => canShowFeedAds(item.content));
 
   return (
     <>

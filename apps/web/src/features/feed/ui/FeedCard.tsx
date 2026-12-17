@@ -9,9 +9,11 @@ import { usePerformanceMode } from '@/shared/model/usePerformanceMode';
 import { ImageCarousel } from '@/shared/ui/ImageCarousel';
 import { LinkPreviewCard } from '@/shared/ui/LinkPreviewCard';
 import { formatRelativeTime } from '@/shared/lib/format-utils';
+import { formatPublishedDate, toSeoDateTime } from '@/shared/lib/seo/date';
 import { toFeedPreview, toFeedTitle, type FeedPreview } from '@/shared/lib/seo/text';
-import { filterVisibleTagNames } from '@/shared/lib/tags';
+import { splitFeedTags } from '@/shared/lib/feedTags';
 import { FeedContent } from './FeedContent';
+import { FeedHashtags } from './FeedHashtags';
 
 type FeedCardFields = Pick<
   Feed,
@@ -50,19 +52,24 @@ export function FeedCard({
   const reaction = useFeedLike(feed.id);
   const isLiked = Boolean(feed.isLiked);
   const likesCount = feed.likesCount;
-  const visibleTags = filterVisibleTagNames(feed.tags);
-  const contentPreview = feed.preview ?? toFeedPreview(feed.content);
+  const { content, tags } = splitFeedTags(feed.content, feed.tags);
+  const contentPreview = feed.preview ?? toFeedPreview(content);
 
   const isDetail = variant === 'detail';
   const feedTitle =
     contentPreview.heading ||
     toFeedTitle(
-      feed.content ?? contentPreview.text,
+      content || contentPreview.text,
       feed.linkPreview?.title,
       `${feed.author.name}의 피드`
     );
   // 상세는 본문 폭에 맞춰 여백을 넓게 쓰고, 목록은 기존 카드 여백을 그대로 둔다.
   const gutter = isDetail ? 'px-5 sm:px-7' : 'px-4';
+  const published = (
+    <time className="block text-xs text-surface-600" dateTime={toSeoDateTime(feed.createdAt)}>
+      {isDetail ? formatPublishedDate(feed.createdAt) : formatRelativeTime(feed.createdAt)}
+    </time>
+  );
 
   // 반응은 글과 링크를 다 본 뒤에 누르는 동작이라 항상 카드 맨 아래에 둔다.
   // 이미지 없는 글이 많아 예전처럼 위에 두면 본문보다 먼저 보여 어색했다.
@@ -178,7 +185,13 @@ export function FeedCard({
           >
             <div className="relative w-9 h-9 bg-surface-200 rounded-full flex items-center justify-center overflow-hidden shrink-0">
               {feed.author.avatar ? (
-                <Image src={feed.author.avatar} alt="" width={36} height={36} className="h-full w-full object-cover" />
+                <Image
+                  src={feed.author.avatar}
+                  alt=""
+                  width={36}
+                  height={36}
+                  className="h-full w-full object-cover"
+                />
               ) : (
                 <span className="text-sm font-bold text-surface-600">
                   {feed.author.name.charAt(0).toUpperCase()}
@@ -186,15 +199,23 @@ export function FeedCard({
               )}
             </div>
             <div className="min-w-0">
-              <p className="text-sm font-bold text-surface-900 group-hover:text-surface-600 transition-colors">{feed.author.name}</p>
-              <p className="text-xs text-surface-600">{formatRelativeTime(feed.createdAt)}</p>
+              <p className="text-sm font-bold text-surface-900 group-hover:text-surface-600 transition-colors">
+                {feed.author.name}
+              </p>
+              {published}
             </div>
           </Link>
         ) : (
           <div className="flex items-center gap-3 flex-1 min-w-0">
             <div className="relative w-9 h-9 bg-surface-200 rounded-full flex items-center justify-center overflow-hidden shrink-0">
               {feed.author.avatar ? (
-                <Image src={feed.author.avatar} alt="" width={36} height={36} className="h-full w-full object-cover" />
+                <Image
+                  src={feed.author.avatar}
+                  alt=""
+                  width={36}
+                  height={36}
+                  className="h-full w-full object-cover"
+                />
               ) : (
                 <span className="text-sm font-bold text-surface-600">
                   {feed.author.name.charAt(0).toUpperCase()}
@@ -203,7 +224,7 @@ export function FeedCard({
             </div>
             <div className="min-w-0">
               <p className="text-sm font-bold text-surface-900">{feed.author.name}</p>
-              <p className="text-xs text-surface-600">{formatRelativeTime(feed.createdAt)}</p>
+              {published}
             </div>
           </div>
         )}
@@ -226,26 +247,13 @@ export function FeedCard({
       {/* 본문 */}
       <FeedContent
         authorName={feed.author.name}
-        content={feed.content}
+        content={content}
         preview={contentPreview}
         linkPreviewTitle={feed.linkPreview?.title}
         variant={variant}
       />
 
-      {/* 해시태그 */}
-      {visibleTags.length > 0 && (
-        <div className={`${gutter} pb-3 flex flex-wrap gap-1.5`}>
-          {visibleTags.map(tag => (
-            <Link
-              key={tag}
-              href={`/tags/${encodeURIComponent(tag)}`}
-              className="relative z-20 text-xs font-bold text-surface-600 hover:text-surface-900 transition-colors"
-            >
-              #{tag}
-            </Link>
-          ))}
-        </div>
-      )}
+      <FeedHashtags tags={tags} detail={isDetail} />
 
       {/* 링크 미리보기 */}
       {feed.linkPreview && (

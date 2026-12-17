@@ -18,7 +18,9 @@ const feedJsonLd = {
   '@id': `${SITE_URL}/feed#collection`,
   url: `${SITE_URL}/feed`,
   name: '피드',
+  inLanguage: 'ko-KR',
   description: FEED_DESCRIPTION,
+  mainEntity: { '@id': `${SITE_URL}/feed#posts` },
   isPartOf: {
     '@id': `${SITE_URL}/#website`,
   },
