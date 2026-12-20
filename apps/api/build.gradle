@@ -68,7 +68,7 @@ dependencies {
     implementation 'org.jspecify:jspecify'
 
     // AWS S3 SDK (MinIO S3 호환)
-    implementation 'software.amazon.awssdk:s3:2.60.4'
+    implementation 'software.amazon.awssdk:s3:2.61.2'
 
     // Jsoup (HTML 파싱 / OG 메타데이터 스크래핑)
     implementation 'org.jsoup:jsoup:1.24.1'
@@ -77,7 +77,7 @@ dependencies {
     implementation 'com.github.ben-manes.caffeine:caffeine'
 
     // Discord JDA (채팅 브릿지)
-    implementation 'net.dv8tion:JDA:6.7.0'
+    implementation 'net.dv8tion:JDA:6.8.0'
 
     // gRPC (Vault Agent bridge)
     implementation "io.grpc:grpc-netty-shaded:${grpcVersion}"
