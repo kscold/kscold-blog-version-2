@@ -1,19 +1,21 @@
-/* ColdingBlox 전용 화면. 블로그 디자인 토큰 대신 채널 로고·배너와 같은 색을 쓴다. */
+/* ColdingBlox 전용 화면. 블로그 디자인 토큰 대신 채널 로고와 같은 색을 단색으로만 쓴다(그라데이션 없음). */
 .cb-page {
-  --cb-night: #050b1f;
-  --cb-navy: #10275a;
+  --cb-night: #071331;
+  --cb-panel: #0d1f4a;
   --cb-blue: #1f6fe0;
   --cb-cyan: #5fd8ff;
   --cb-ice: #dff7ff;
   --cb-text: #eaf6ff;
-  --cb-muted: #9fc4e0;
-  --cb-line: rgba(95, 216, 255, 0.18);
-  --cb-card: rgba(16, 39, 90, 0.55);
-  --cb-icon-cut: var(--cb-navy);
+  --cb-muted: #9fbfdc;
+  --cb-line: #1c3570;
+  --cb-icon-cut: var(--cb-panel);
+  --cb-ease: cubic-bezier(0.22, 1, 0.36, 1);
   position: relative;
   min-height: 100dvh;
   overflow: hidden;
-  background: linear-gradient(160deg, var(--cb-navy) 0%, var(--cb-night) 62%);
+  background-color: var(--cb-night);
+  background-image: radial-gradient(circle, rgba(191, 239, 255, 0.07) 1px, transparent 1.5px);
+  background-size: 22px 22px;
   color: var(--cb-text);
   font-family:
     'Pretendard',
@@ -25,19 +27,50 @@
   cursor: auto;
 }
 
-.cb-glow {
+/* 등장: 아래에서 살짝 떠오르며 차례로 나타난다. */
+.cb-rise {
+  opacity: 0;
+  animation: cb-rise 0.7s var(--cb-ease) forwards;
+}
+
+@keyframes cb-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.cb-cubes {
   position: absolute;
-  inset: -20% -30% auto;
-  height: 70vh;
-  background: radial-gradient(closest-side, rgba(95, 216, 255, 0.28), transparent);
+  inset: 0;
   pointer-events: none;
+}
+
+.cb-cube {
+  position: absolute;
+  opacity: 0.32;
+  animation: cb-drift 16s ease-in-out infinite;
+}
+
+@keyframes cb-drift {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-18px) rotate(8deg);
+  }
 }
 
 .cb-column {
   position: relative;
   max-width: 440px;
   margin: 0 auto;
-  padding: 12px 16px 40px;
+  padding: 12px 16px 48px;
 }
 
 .cb-topbar {
@@ -53,6 +86,9 @@
   color: var(--cb-muted);
   font-size: 13px;
   text-decoration: none;
+  transition:
+    color 0.2s,
+    border-color 0.2s;
 }
 
 .cb-lang:hover,
@@ -65,15 +101,24 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 8px 0 24px;
+  padding: 8px 0 28px;
   text-align: center;
 }
 
 .cb-emblem {
   border-radius: 24px;
-  box-shadow:
-    0 0 0 1px var(--cb-line),
-    0 12px 40px rgba(95, 216, 255, 0.25);
+  box-shadow: 0 0 0 1px var(--cb-line);
+  animation: cb-hover 6s ease-in-out 0.8s infinite;
+}
+
+@keyframes cb-hover {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
 }
 
 .cb-wordmark {
@@ -100,14 +145,18 @@
   overflow: hidden;
   border: 1px solid var(--cb-line);
   border-radius: 20px;
-  background: var(--cb-card);
-  backdrop-filter: blur(6px);
+  background: var(--cb-panel);
 }
 
 .cb-game-image {
   display: block;
   width: 100%;
   height: auto;
+  transition: transform 0.6s var(--cb-ease);
+}
+
+.cb-game:hover .cb-game-image {
+  transform: scale(1.03);
 }
 
 .cb-game-body {
@@ -128,20 +177,49 @@
 }
 
 .cb-play {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 10px;
   min-height: 56px;
   margin: 16px 18px 0;
+  overflow: hidden;
   border-radius: 14px;
-  background: linear-gradient(135deg, var(--cb-cyan), var(--cb-blue));
+  background: var(--cb-cyan);
   color: var(--cb-night);
   font-size: 18px;
   font-weight: 900;
   text-decoration: none;
-  box-shadow: 0 10px 30px rgba(31, 111, 224, 0.45);
-  transition: transform 0.15s ease;
+  transition:
+    transform 0.25s var(--cb-ease),
+    background-color 0.2s;
+}
+
+/* 눈길을 끄는 한 줄 빛. 몇 초에 한 번만 지나간다. */
+.cb-play::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 -40%;
+  width: 30%;
+  background: rgba(255, 255, 255, 0.35);
+  transform: skewX(-20deg);
+  animation: cb-sheen 4.5s var(--cb-ease) 1.2s infinite;
+}
+
+@keyframes cb-sheen {
+  0% {
+    left: -40%;
+  }
+  30%,
+  100% {
+    left: 130%;
+  }
+}
+
+.cb-play:hover {
+  background: var(--cb-ice);
+  transform: translateY(-2px);
 }
 
 .cb-play:active {
@@ -162,10 +240,8 @@
 }
 
 .cb-event {
-  margin-top: 14px;
-  padding: 14px 18px;
-  border: 1px dashed var(--cb-line);
-  border-radius: 16px;
+  margin-top: 18px;
+  padding: 0 4px;
 }
 
 .cb-event h3 {
@@ -206,14 +282,29 @@
   padding: 10px 14px;
   border: 1px solid var(--cb-line);
   border-radius: 14px;
-  background: var(--cb-card);
+  background: var(--cb-panel);
   color: var(--cb-text);
   text-decoration: none;
-  transition: border-color 0.15s ease;
+  transition:
+    transform 0.25s var(--cb-ease),
+    border-color 0.2s;
 }
 
 .cb-channel:hover {
   border-color: var(--cb-cyan);
+  transform: translateY(-2px);
+}
+
+.cb-channel:active {
+  transform: scale(0.98);
+}
+
+.cb-channel .cb-icon {
+  transition: transform 0.3s var(--cb-ease);
+}
+
+.cb-channel:hover .cb-icon {
+  transform: scale(1.12);
 }
 
 .cb-channel-text {
@@ -240,16 +331,26 @@
   flex-shrink: 0;
 }
 
-.cb-footer {
-  margin-top: 32px;
-  color: var(--cb-muted);
-  font-size: 12px;
-  text-align: center;
-  opacity: 0.7;
-}
-
 @media (max-width: 340px) {
   .cb-channels {
     grid-template-columns: 1fr;
+  }
+}
+
+/* 움직임 줄이기를 켠 사람에게는 애니메이션 없이 바로 보여 준다. */
+@media (prefers-reduced-motion: reduce) {
+  .cb-rise,
+  .cb-cube,
+  .cb-emblem,
+  .cb-play::after {
+    animation: none;
+  }
+
+  .cb-rise {
+    opacity: 1;
+  }
+
+  .cb-play::after {
+    display: none;
   }
 }

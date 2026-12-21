@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { ChannelIcon } from './ChannelIcon';
+import { FloatingCubes } from './FloatingCubes';
 import {
   COLDINGBLOX_CHANNELS,
   LANDING_COPY,
@@ -20,9 +21,9 @@ export function ColdingBloxLanding({ language }: ColdingBloxLandingProps) {
 
   return (
     <main className="cb-page" lang={language}>
-      <div className="cb-glow" aria-hidden="true" />
+      <FloatingCubes />
       <div className="cb-column">
-        <nav className="cb-topbar">
+        <nav className="cb-topbar cb-rise" style={{ animationDelay: '0ms' }}>
           <Link
             href={`/coldingblox?lang=${otherLanguage}`}
             className="cb-lang"
@@ -32,7 +33,7 @@ export function ColdingBloxLanding({ language }: ColdingBloxLandingProps) {
           </Link>
         </nav>
 
-        <header className="cb-brand">
+        <header className="cb-brand cb-rise" style={{ animationDelay: '60ms' }}>
           <Image
             src="/coldingblox/emblem.png"
             alt=""
@@ -47,7 +48,11 @@ export function ColdingBloxLanding({ language }: ColdingBloxLandingProps) {
           <p className="cb-tagline">{copy.tagline}</p>
         </header>
 
-        <section className="cb-game" aria-labelledby="cb-game-name">
+        <section
+          className="cb-game cb-rise"
+          style={{ animationDelay: '160ms' }}
+          aria-labelledby="cb-game-name"
+        >
           <Image
             src="/coldingblox/sand-worm-escape.jpg"
             alt={copy.gameName}
@@ -68,18 +73,26 @@ export function ColdingBloxLanding({ language }: ColdingBloxLandingProps) {
           <p className="cb-play-note">{copy.playNote}</p>
         </section>
 
-        <section className="cb-event">
+        <section className="cb-event cb-rise" style={{ animationDelay: '240ms' }}>
           <h3>{copy.eventTitle}</h3>
           <p>{copy.eventBody}</p>
         </section>
 
-        <section aria-labelledby="cb-channels">
+        <section
+          className="cb-rise"
+          style={{ animationDelay: '300ms' }}
+          aria-labelledby="cb-channels"
+        >
           <h2 id="cb-channels" className="cb-section-title">
             {copy.channelsTitle}
           </h2>
           <ul className="cb-channels">
-            {COLDINGBLOX_CHANNELS.map(channel => (
-              <li key={channel.code}>
+            {COLDINGBLOX_CHANNELS.map((channel, index) => (
+              <li
+                key={channel.code}
+                className="cb-rise"
+                style={{ animationDelay: `${340 + index * 50}ms` }}
+              >
                 <a href={`/go/${channel.code}`} className="cb-channel">
                   <ChannelIcon name={channel.icon} />
                   <span className="cb-channel-text">
@@ -91,8 +104,6 @@ export function ColdingBloxLanding({ language }: ColdingBloxLandingProps) {
             ))}
           </ul>
         </section>
-
-        <footer className="cb-footer">{copy.footer}</footer>
       </div>
     </main>
   );

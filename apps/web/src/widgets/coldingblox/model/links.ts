@@ -31,7 +31,6 @@ interface LandingCopy {
   eventBody: string;
   channelsTitle: string;
   switchLanguage: string;
-  footer: string;
 }
 
 export const LANDING_COPY: Record<ColdingBloxLanguage, LandingCopy> = {
@@ -47,7 +46,6 @@ export const LANDING_COPY: Record<ColdingBloxLanguage, LandingCopy> = {
       '한 판에 25m 이상 달린 뒤 게임 안 의견을 1번 남기면 영구 소장. 2027년 1월 3일까지, 능력치 없는 꾸미기예요.',
     channelsTitle: '채널',
     switchLanguage: 'English',
-    footer: '© ColdingBlox',
   },
   en: {
     tagline: 'Roblox games, built block by block.',
@@ -61,7 +59,6 @@ export const LANDING_COPY: Record<ColdingBloxLanguage, LandingCopy> = {
       'Run 25 m or more in one round, then leave any in-game feedback once to keep it forever. Until January 3, 2027 (KST). Cosmetic only, no stat boosts.',
     channelsTitle: 'Channels',
     switchLanguage: '한국어',
-    footer: '© ColdingBlox',
   },
 };
 
