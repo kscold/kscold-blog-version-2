@@ -128,6 +128,12 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
         description: '알림톡과 이메일이 실제로 도착했는지 확인합니다',
       },
       {
+        key: 'short-links',
+        label: '짧은 주소',
+        href: '/admin/short-links',
+        description: '/go/ 주소를 만들고 채널별 클릭 수를 확인합니다',
+      },
+      {
         key: 'payment-preview',
         label: '결제 화면',
         href: '/admin/payment-preview',
