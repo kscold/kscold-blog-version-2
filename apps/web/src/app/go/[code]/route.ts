@@ -4,13 +4,13 @@ import { API_BASE_URL } from '@/shared/lib/seo/constants';
 // 짧은 주소는 매번 서버가 판단해야 집계가 맞다. 캐시하지 않는다.
 export const dynamic = 'force-dynamic';
 
+const FALLBACK_PATH = '/';
 const CODE_PATTERN = /^[a-z0-9][a-z0-9-]{0,39}$/i;
 const FORWARDED_HEADERS = ['user-agent', 'referer', 'x-real-ip', 'x-forwarded-for'] as const;
 
 /** 백엔드가 정한 목적지로 302 이동한다. 집계와 크롤러 판별은 백엔드가 맡는다. */
 async function redirectShortLink(request: NextRequest, code: string) {
-  const fallback = new URL('/', request.url);
-  if (!CODE_PATTERN.test(code)) return NextResponse.redirect(fallback, 302);
+  if (!CODE_PATTERN.test(code)) return redirectTo(FALLBACK_PATH);
 
   const headers = new Headers();
   for (const name of FORWARDED_HEADERS) {
@@ -27,19 +27,22 @@ async function redirectShortLink(request: NextRequest, code: string) {
       cache: 'no-store',
       signal: AbortSignal.timeout(3000),
     });
-    const location = response.headers.get('location');
-    const target = location ? new URL(location, request.url) : fallback;
-    return withNoStore(NextResponse.redirect(target, 302));
+    return redirectTo(response.headers.get('location') || FALLBACK_PATH);
   } catch {
     // 백엔드가 잠시 멈춰도 방문자를 빈 화면에 두지 않는다.
-    return withNoStore(NextResponse.redirect(fallback, 302));
+    return redirectTo(FALLBACK_PATH);
   }
 }
 
-function withNoStore(response: NextResponse) {
-  response.headers.set('Cache-Control', 'no-store');
-  response.headers.set('X-Robots-Tag', 'noindex');
-  return response;
+/**
+ * 내부 경로는 상대 주소 그대로 Location에 둔다. 서버 안에서 본 request.url은 컨테이너 주소(0.0.0.0:3000)라
+ * 절대 주소로 바꾸면 방문자가 엉뚱한 곳으로 간다.
+ */
+function redirectTo(location: string) {
+  return new NextResponse(null, {
+    status: 302,
+    headers: { Location: location, 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' },
+  });
 }
 
 type RouteContext = { params: Promise<{ code: string }> };
