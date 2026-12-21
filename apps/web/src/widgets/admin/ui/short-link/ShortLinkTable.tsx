@@ -11,9 +11,10 @@ const formatDateTime = (value?: string | null) =>
 interface ShortLinkTableProps {
   links: ShortLink[];
   onEdit: (link: ShortLink) => void;
+  onSelect: (code: string) => void;
 }
 
-export function ShortLinkTable({ links, onEdit }: ShortLinkTableProps) {
+export function ShortLinkTable({ links, onEdit, onSelect }: ShortLinkTableProps) {
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
 
   const copy = async (code: string) => {

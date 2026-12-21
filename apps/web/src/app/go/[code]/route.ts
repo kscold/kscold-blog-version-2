@@ -6,7 +6,13 @@ export const dynamic = 'force-dynamic';
 
 const FALLBACK_PATH = '/';
 const CODE_PATTERN = /^[a-z0-9][a-z0-9-]{0,39}$/i;
-const FORWARDED_HEADERS = ['user-agent', 'referer', 'x-real-ip', 'x-forwarded-for'] as const;
+const FORWARDED_HEADERS = [
+  'user-agent',
+  'referer',
+  'accept-language',
+  'x-real-ip',
+  'x-forwarded-for',
+] as const;
 
 /** 백엔드가 정한 목적지로 302 이동한다. 집계와 크롤러 판별은 백엔드가 맡는다. */
 async function redirectShortLink(request: NextRequest, code: string) {
