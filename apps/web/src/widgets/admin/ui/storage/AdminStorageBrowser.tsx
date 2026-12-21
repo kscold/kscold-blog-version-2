@@ -102,7 +102,7 @@ export function AdminStorageBrowser({
       <div className="mt-6">
         <div className="text-xs font-semibold uppercase tracking-wide text-surface-400">파일</div>
         <div className="mt-3 overflow-hidden rounded-2xl border border-surface-200">
-          <div className="hidden gap-3 bg-surface-50 px-4 py-3 text-xs font-semibold uppercase tracking-wide text-surface-400 md:grid md:grid-cols-[minmax(0,1fr)_5rem_8.5rem_9rem]">
+          <div className="hidden gap-3 bg-surface-50 px-4 py-3 text-xs font-semibold uppercase tracking-wide text-surface-400">
             <span>이름</span>
             <span>크기</span>
             <span>수정 시각</span>
@@ -120,14 +120,14 @@ export function AdminStorageBrowser({
                 return (
                   <div
                     key={object.key}
-                    className={`grid grid-cols-1 gap-3 px-4 py-4 md:grid-cols-[minmax(0,1fr)_5rem_8.5rem_9rem] ${
+                    className={`grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-2 px-4 py-4 sm:grid-cols-[auto_auto_1fr] ${
                       isSelected ? 'bg-surface-50' : 'bg-white'
                     }`}
                   >
                     <button
                       type="button"
                       onClick={() => onSelectObject(object.key)}
-                      className="min-w-0 text-left"
+                      className="col-span-full min-w-0 text-left"
                       data-testid={`admin-storage-object-${object.name}`}
                     >
                       <div className="text-sm font-semibold leading-6 text-surface-900 wrap-anywhere">
@@ -143,7 +143,7 @@ export function AdminStorageBrowser({
                     <div className="whitespace-nowrap text-sm text-surface-500">
                       {formatStorageTime(object.lastModified)}
                     </div>
-                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <div className="col-span-full flex flex-wrap items-center gap-x-3 gap-y-1 sm:col-span-1 sm:justify-end">
                       <a
                         href={previewUrl}
                         target="_blank"
