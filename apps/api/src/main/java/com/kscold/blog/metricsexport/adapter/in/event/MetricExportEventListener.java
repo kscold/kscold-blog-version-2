@@ -1,5 +1,6 @@
 package com.kscold.blog.metricsexport.adapter.in.event;
 
+import com.kscold.blog.metricsexport.application.port.in.ChannelStatsUseCase;
 import com.kscold.blog.metricsexport.application.port.in.MetricExportUseCase;
 import com.kscold.blog.shared.domain.event.PageVisitedEvent;
 import com.kscold.blog.shared.domain.event.ShortLinkClickedEvent;
@@ -14,6 +15,7 @@ import org.springframework.stereotype.Component;
 public class MetricExportEventListener {
 
     private final MetricExportUseCase useCase;
+    private final ChannelStatsUseCase channelStatsUseCase;
 
     @EventListener
     public void onShortLinkClicked(ShortLinkClickedEvent event) {
@@ -28,5 +30,11 @@ public class MetricExportEventListener {
     @Scheduled(fixedDelayString = "PT1M", initialDelayString = "PT1M")
     public void flush() {
         useCase.flush();
+    }
+
+    /** 홍보 채널 숫자는 6시간마다 읽는다. 서버가 뜨고 2분 뒤 한 번 먼저 돈다. */
+    @Scheduled(fixedDelayString = "PT6H", initialDelayString = "PT2M")
+    public void collectChannelStats() {
+        channelStatsUseCase.collectAndSend();
     }
 }

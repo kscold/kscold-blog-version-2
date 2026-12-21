@@ -158,6 +158,12 @@ gadoc:
     webhook-url: ${GADOC_METRICS_WEBHOOK_URL:}
     signing-secret: ${GADOC_METRICS_SIGNING_SECRET:}
 
+# 홍보 채널 지표 수집(6시간마다 가독으로). 키가 없으면 그 채널은 건너뛴다.
+channel-stats:
+  youtube-api-key: ${YOUTUBE_API_KEY:}
+  youtube-handle: ${CHANNEL_STATS_YOUTUBE_HANDLE:ColdingBlox}
+  roblox-universe-id: ${CHANNEL_STATS_ROBLOX_UNIVERSE_ID:10789896777}
+
 solapi:
   enabled: ${SOLAPI_ENABLED:false}
   api-key: ${SOLAPI_API_KEY:${COOLSMS_API_KEY:}}
