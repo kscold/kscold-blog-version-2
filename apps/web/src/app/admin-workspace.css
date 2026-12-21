@@ -135,3 +135,19 @@
     font-weight: var(--font-weight-semibold);
   }
 }
+
+/* 한글이 글자 단위로 끊기지 않게 관리자 화면 전체를 단어 단위 줄바꿈으로 맞춘다. */
+[data-workspace='admin'] {
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+/* 버튼·배지 글자는 한 줄로 둔다. "수/정"처럼 세로로 깨지는 것을 막는다. */
+[data-workspace='admin'] :is(button, a[class*='rounded'], [role='button']) {
+  white-space: nowrap;
+}
+
+/* 닫힌 선택 상자의 글자를 세로 가운데에 둔다. */
+.admin-workspace select:not([multiple]):not([size]) {
+  align-content: center;
+}
