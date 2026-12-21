@@ -20,7 +20,7 @@ class PageVisitServiceTest {
     @BeforeEach
     void setUp() {
         repository = mock(PageVisitLogRepository.class);
-        service = new PageVisitService(repository);
+        service = new PageVisitService(repository, event -> {});
     }
 
     @Test

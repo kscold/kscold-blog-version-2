@@ -29,6 +29,7 @@ class ShortLinkApplicationServiceTest {
 
     private final Map<String, ShortLink> links = new HashMap<>();
     private final List<ShortLinkClick> clicks = new ArrayList<>();
+    private final List<Object> events = new ArrayList<>();
     private ShortLinkApplicationService service;
 
     @BeforeEach
@@ -73,7 +74,8 @@ class ShortLinkApplicationServiceTest {
                         linkRepository,
                         clickRepository,
                         new VisitorDayHasher(),
-                        new ShortLinkAnalyticsService(clickRepository));
+                        new ShortLinkAnalyticsService(clickRepository),
+                        events::add);
         service.save(
                 new SaveShortLinkCommand(
                         "sw-yt", "유튜브", "https://www.roblox.com/games/1", "youtube", null, true));
@@ -117,6 +119,7 @@ class ShortLinkApplicationServiceTest {
                 new ShortLinkVisitCommand("sw-yt", "1.1.1.1", PHONE_BROWSER, null, null, true));
 
         assertThat(clicks).isEmpty();
+        assertThat(events).isEmpty();
     }
 
     @Test

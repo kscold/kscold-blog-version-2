@@ -6,12 +6,15 @@ import com.kscold.blog.analytics.domain.model.PageVisitLog;
 import com.kscold.blog.analytics.domain.model.PathStat;
 import com.kscold.blog.analytics.domain.model.VisitEntry;
 import com.kscold.blog.analytics.domain.port.out.PageVisitLogRepository;
+import com.kscold.blog.shared.domain.event.PageVisitedEvent;
 import java.time.Instant;
 import java.util.List;
+import java.util.UUID;
 import java.util.regex.Pattern;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.Nullable;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
@@ -24,6 +27,7 @@ public class PageVisitService implements PageVisitUseCase {
     static final int MAX_RESULT_LIMIT = 200;
 
     private final PageVisitLogRepository pageVisitLogRepository;
+    private final ApplicationEventPublisher eventPublisher;
 
     // 실제 서비스 라우트만 허용
     private static final Pattern ALLOWED_PATH =
@@ -65,6 +69,13 @@ public class PageVisitService implements PageVisitUseCase {
                         .createdAt(Instant.now())
                         .build();
         pageVisitLogRepository.insert(entry);
+        eventPublisher.publishEvent(
+                new PageVisitedEvent(
+                        UUID.randomUUID().toString(),
+                        normalized,
+                        entry.getIpHash(),
+                        entry.getUserId() != null,
+                        entry.getCreatedAt()));
     }
 
     /** 최근 방문 히스토리 (path 필터 가능, 로그인 유저만 or 전체) */

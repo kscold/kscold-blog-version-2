@@ -152,6 +152,12 @@ notification:
     guestbook-bot-avatar-url: ${NOTIFICATION_DISCORD_GUESTBOOK_BOT_AVATAR:}
 
 # SOLAPI 알림톡. 승인된 카카오 채널과 템플릿 식별자는 운영 환경에서만 주입함.
+# 가독 지표 수신 웹훅(블로그 짧은 주소 클릭·페이지 방문). 주소가 비면 보내지 않는다.
+gadoc:
+  metrics:
+    webhook-url: ${GADOC_METRICS_WEBHOOK_URL:}
+    signing-secret: ${GADOC_METRICS_SIGNING_SECRET:}
+
 solapi:
   enabled: ${SOLAPI_ENABLED:false}
   api-key: ${SOLAPI_API_KEY:${COOLSMS_API_KEY:}}

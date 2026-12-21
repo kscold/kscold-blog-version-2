@@ -2,6 +2,7 @@ package com.kscold.blog.shortlink.application.service;
 
 import com.kscold.blog.exception.ErrorCode;
 import com.kscold.blog.exception.InvalidRequestException;
+import com.kscold.blog.shared.domain.event.ShortLinkClickedEvent;
 import com.kscold.blog.shortlink.application.dto.SaveShortLinkCommand;
 import com.kscold.blog.shortlink.application.dto.ShortLinkSummary;
 import com.kscold.blog.shortlink.application.dto.ShortLinkVisitCommand;
@@ -19,9 +20,11 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.regex.Pattern;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 
 @Slf4j
@@ -36,6 +39,7 @@ public class ShortLinkApplicationService implements ShortLinkUseCase {
     private final ShortLinkClickRepository clickRepository;
     private final VisitorDayHasher visitorDayHasher;
     private final ShortLinkAnalyticsService analyticsService;
+    private final ApplicationEventPublisher eventPublisher;
 
     @Override
     public Optional<String> visit(ShortLinkVisitCommand command) {
@@ -96,25 +100,40 @@ public class ShortLinkApplicationService implements ShortLinkUseCase {
             return;
         }
         var agent = UserAgentClassifier.classify(command.userAgent());
+        ShortLinkClick click =
+                ShortLinkClick.builder()
+                        .code(link.getCode())
+                        .source(link.getSource())
+                        .visitorDayHash(
+                                visitorDayHasher.hash(command.clientAddress(), command.userAgent()))
+                        .referrerHost(referrerHost(command.referrer()))
+                        .deviceType(agent.deviceType())
+                        .os(agent.os())
+                        .browser(agent.browser())
+                        .language(primaryLanguage(command.acceptLanguage()))
+                        .clickedAt(Instant.now())
+                        .build();
         try {
-            clickRepository.save(
-                    ShortLinkClick.builder()
-                            .code(link.getCode())
-                            .source(link.getSource())
-                            .visitorDayHash(
-                                    visitorDayHasher.hash(
-                                            command.clientAddress(), command.userAgent()))
-                            .referrerHost(referrerHost(command.referrer()))
-                            .deviceType(agent.deviceType())
-                            .os(agent.os())
-                            .browser(agent.browser())
-                            .language(primaryLanguage(command.acceptLanguage()))
-                            .clickedAt(Instant.now())
-                            .build());
+            clickRepository.save(click);
+            eventPublisher.publishEvent(toEvent(click));
         } catch (RuntimeException exception) {
             // 집계가 실패해도 방문자는 목적지로 보낸다.
             log.warn("짧은 주소 클릭 기록 실패: code={}", link.getCode(), exception);
         }
+    }
+
+    private static ShortLinkClickedEvent toEvent(ShortLinkClick click) {
+        return new ShortLinkClickedEvent(
+                UUID.randomUUID().toString(),
+                click.getCode(),
+                click.getSource(),
+                click.getReferrerHost(),
+                click.getDeviceType(),
+                click.getOs(),
+                click.getBrowser(),
+                click.getLanguage(),
+                click.getVisitorDayHash(),
+                click.getClickedAt());
     }
 
     private static String normalizeCode(String code) {
