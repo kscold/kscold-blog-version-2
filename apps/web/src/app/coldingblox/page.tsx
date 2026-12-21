@@ -1,32 +1,51 @@
 import type { Metadata } from 'next';
 import { headers } from 'next/headers';
-import { ColdingBloxLanding, resolveLanguage } from '@/widgets/coldingblox';
-
-export const metadata: Metadata = {
-  title: { absolute: 'ColdingBlox' },
-  description:
-    'ColdingBlox의 로블록스 게임과 채널을 한곳에 모았습니다. Play Sand Worm Escape on Roblox.',
-  alternates: { canonical: '/coldingblox' },
-  openGraph: {
-    title: 'ColdingBlox',
-    description: 'Sand Worm Escape on Roblox · YouTube · TikTok · Instagram · X',
-    url: '/coldingblox',
-    images: [{ url: '/coldingblox/sand-worm-escape.jpg', width: 1200, height: 675 }],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'ColdingBlox',
-    images: ['/coldingblox/sand-worm-escape.jpg'],
-  },
-};
+import { cache } from 'react';
+import { SITE_URL } from '@/shared/lib/seo/constants';
+import {
+  ColdingBloxLanding,
+  GAME_POSTER,
+  LANDING_COPY,
+  resolveLanguage,
+} from '@/widgets/coldingblox';
 
 interface ColdingBloxPageProps {
   searchParams: Promise<{ lang?: string }>;
 }
 
-/** 채널 프로필에 거는 ColdingBlox 링크 모음. 브랜드 화면이라 블로그 틀 없이 단독으로 보여 준다. */
-export default async function ColdingBloxPage({ searchParams }: ColdingBloxPageProps) {
+// 같은 요청을 여러 번 그려도 한국 시간 자정 전후의 보상 상태가 섞이지 않게 한다.
+const rewardOpen = cache(() => Date.now() < Date.parse('2027-01-04T00:00:00+09:00'));
+
+async function languageFor({ searchParams }: ColdingBloxPageProps) {
   const { lang } = await searchParams;
-  const language = resolveLanguage(lang, (await headers()).get('accept-language'));
-  return <ColdingBloxLanding language={language} />;
+  return resolveLanguage(lang, (await headers()).get('accept-language'));
+}
+
+export async function generateMetadata(props: ColdingBloxPageProps): Promise<Metadata> {
+  const language = await languageFor(props);
+  const copy = LANDING_COPY[language];
+  const title = copy.gameName + ' | ColdingBlox';
+  const description = copy.gameSummary;
+  const url = SITE_URL + '/coldingblox';
+  const image = { url: SITE_URL + GAME_POSTER, alt: copy.posterAlt, width: 1920, height: 1080 };
+  return {
+    title: { absolute: title },
+    description,
+    alternates: { canonical: url, languages: { ko: url + '?lang=ko', en: url + '?lang=en' } },
+    openGraph: {
+      title,
+      description,
+      url,
+      type: 'website',
+      siteName: 'ColdingBlox',
+      locale: language === 'ko' ? 'ko_KR' : 'en_US',
+      images: [image],
+    },
+    twitter: { card: 'summary_large_image', title, description, images: [image] },
+  };
+}
+
+export default async function ColdingBloxPage(props: ColdingBloxPageProps) {
+  const language = await languageFor(props);
+  return <ColdingBloxLanding language={language} showReward={rewardOpen()} />;
 }

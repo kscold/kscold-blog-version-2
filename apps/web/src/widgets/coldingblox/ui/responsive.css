@@ -1,0 +1,115 @@
+@media (max-width: 900px) {
+  .cb-column {
+    padding-inline: 16px;
+  }
+  .cb-game {
+    gap: 16px;
+    grid-template-columns: 1.35fr 1fr;
+  }
+  .cb-channels .cb-channel {
+    padding-inline: 8px;
+    gap: 6px;
+  }
+  .cb-channel-text span {
+    font-size: 11px;
+  }
+}
+@media (max-width: 780px) {
+  .cb-column {
+    max-width: 584px;
+  }
+  .cb-topbar {
+    padding: 16px 0;
+    gap: 8px;
+  }
+  .cb-emblem {
+    width: 36px;
+  }
+  .cb-wordmark {
+    font-size: 22px;
+  }
+  .cb-game {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    padding: 0;
+    border-radius: 18px;
+  }
+  .cb-media {
+    border-radius: 17px 17px 0 0;
+  }
+  .cb-game-body {
+    padding: 18px;
+  }
+  .cb-game .cb-play {
+    margin-top: 14px;
+  }
+  .cb-vote {
+    display: block;
+    padding: 24px 0;
+  }
+  .cb-page .cb-options {
+    margin: 14px 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .cb-actions {
+    margin-top: 16px;
+    grid-template-columns: 1fr 1fr;
+  }
+  .cb-actions a {
+    padding-inline: 6px;
+    justify-content: center;
+    gap: 6px;
+    font-size: 14px;
+  }
+  .cb-channels {
+    grid-template-columns: 1fr 1fr;
+  }
+  .cb-channels .cb-channel {
+    padding-inline: 14px;
+    gap: 10px;
+  }
+  .cb-channel-text span {
+    font-size: 12px;
+  }
+  .cb-channels li:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 380px) {
+  .cb-column {
+    padding-inline: 12px;
+  }
+  .cb-topbar {
+    padding: 10px 0;
+  }
+  .cb-topbar .cb-lang {
+    padding-inline: 11px;
+  }
+  .cb-game-body {
+    padding: 14px;
+  }
+  .cb-page .cb-game-body p {
+    font-size: 14px;
+  }
+  .cb-actions,
+  .cb-channels {
+    grid-template-columns: 1fr;
+  }
+  .cb-actions a {
+    font-size: 15px;
+  }
+  .cb-vote h2 {
+    font-size: 21px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cb-cube {
+    animation: cb-drift 16s var(--cb-ease) infinite;
+  }
+}
+@keyframes cb-drift {
+  50% {
+    transform: translateY(-18px) rotate(8deg);
+  }
+}

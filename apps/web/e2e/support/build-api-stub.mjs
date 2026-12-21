@@ -303,6 +303,23 @@ const server = createServer(async (request, response) => {
     );
   }
 
+  if (requestUrl.pathname.startsWith('/api/go/')) {
+    const code = requestUrl.pathname.slice('/api/go/'.length);
+    const game = 'https://www.roblox.com/games/133324095605874/Sand-Worm-Escape';
+    const links = new Map([
+      ['cb-ig', '/coldingblox'],
+      ['cb-yt', 'https://kscold.com/coldingblox'],
+      ['lp-play', game],
+      ['sw-x', game],
+      ['sw-ig', 'https://www.roblox.com/games/1333240956058741/Other'],
+      ['lp-ig', 'https://www.instagram.com/coldingblox/'],
+      ['custom', game],
+    ]);
+    response.writeHead(302, { Location: links.get(code) ?? '/' });
+    response.end();
+    return;
+  }
+
   if (requestUrl.pathname === '/api/users/ci-feed-failure/feeds') {
     response.setHeader('Content-Type', 'application/json; charset=utf-8');
     response.writeHead(503);

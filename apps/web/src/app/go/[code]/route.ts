@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
+import { coldingbloxPreview } from './coldingbloxPreview';
 import { API_BASE_URL } from '@/shared/lib/seo/constants';
 
 // 짧은 주소는 매번 서버가 판단해야 집계가 맞다. 캐시하지 않는다.
@@ -33,7 +34,9 @@ async function redirectShortLink(request: NextRequest, code: string) {
       cache: 'no-store',
       signal: AbortSignal.timeout(3000),
     });
-    return redirectTo(response.headers.get('location') || FALLBACK_PATH);
+    const location = response.headers.get('location') || FALLBACK_PATH;
+    const preview = response.status === 302 ? coldingbloxPreview(request, code, location) : null;
+    return preview ?? redirectTo(location);
   } catch {
     // 백엔드가 잠시 멈춰도 방문자를 빈 화면에 두지 않는다.
     return redirectTo(FALLBACK_PATH);
@@ -47,7 +50,12 @@ async function redirectShortLink(request: NextRequest, code: string) {
 function redirectTo(location: string) {
   return new NextResponse(null, {
     status: 302,
-    headers: { Location: location, 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' },
+    headers: {
+      Location: location,
+      'Cache-Control': 'no-store',
+      'X-Robots-Tag': 'noindex',
+      Vary: 'User-Agent, Accept-Language',
+    },
   });
 }
 

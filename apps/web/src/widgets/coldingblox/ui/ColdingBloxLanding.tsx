@@ -2,108 +2,135 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { ChannelIcon } from './ChannelIcon';
 import { FloatingCubes } from './FloatingCubes';
+import { GameTrailer } from './GameTrailer';
 import {
   COLDINGBLOX_CHANNELS,
   LANDING_COPY,
   PLAY_LINK_CODE,
+  POLL_REEL,
   type ColdingBloxLanguage,
 } from '../model/links';
 import './coldingblox.css';
+import './responsive.css';
 
 interface ColdingBloxLandingProps {
   language: ColdingBloxLanguage;
+  showReward: boolean;
 }
 
-/** 틱톡·인스타·유튜브 프로필에서 여는 ColdingBlox 링크 모음. 휴대폰 인앱 브라우저를 기준으로 그린다. */
-export function ColdingBloxLanding({ language }: ColdingBloxLandingProps) {
-  const copy = LANDING_COPY[language];
-  const otherLanguage = language === 'ko' ? 'en' : 'ko';
+type SectionProps = Pick<ColdingBloxLandingProps, 'language'>;
 
+function Brand({ language }: SectionProps) {
+  const otherLanguage = language === 'ko' ? 'en' : 'ko';
+  return (
+    <header className="cb-topbar">
+      <Image
+        src="/coldingblox/emblem.png"
+        alt=""
+        width={44}
+        height={44}
+        className="cb-emblem"
+        priority
+      />
+      <p className="cb-wordmark">
+        Colding<span>Blox</span>
+      </p>
+      <Link
+        href={'/coldingblox?lang=' + otherLanguage}
+        className="cb-lang"
+        hrefLang={otherLanguage}
+      >
+        {LANDING_COPY[language].switchLanguage}
+      </Link>
+    </header>
+  );
+}
+
+function Game({ language }: SectionProps) {
+  const copy = LANDING_COPY[language];
+  return (
+    <section className="cb-game" aria-labelledby="cb-game-name">
+      <GameTrailer language={language} />
+      <div className="cb-game-body">
+        <h1 id="cb-game-name">{copy.gameName}</h1>
+        <p>{copy.gameSummary}</p>
+        <a href={'/go/' + PLAY_LINK_CODE} className="cb-play">
+          <ChannelIcon name="roblox" />
+          {copy.play}
+        </a>
+        <p className="cb-play-note">{copy.playNote}</p>
+      </div>
+    </section>
+  );
+}
+
+function MapVote({ language }: SectionProps) {
+  const copy = LANDING_COPY[language];
+  return (
+    <section className="cb-vote" aria-labelledby="cb-vote-title">
+      <h2 id="cb-vote-title">{copy.poll}</h2>
+      <ol className="cb-options">
+        {copy.choices.map((choice, index) => (
+          <li key={choice}>
+            <b>{'ABCD'[index]}</b>
+            {choice}
+          </li>
+        ))}
+      </ol>
+      <p>{copy.instructions}</p>
+      <div className="cb-actions">
+        <a href={POLL_REEL}>
+          <ChannelIcon name="instagram" />
+          {copy.ig}
+        </a>
+        <a href={'https://www.youtube.com/shorts/' + copy.short}>
+          <ChannelIcon name="youtube" />
+          {copy.yt}
+        </a>
+      </div>
+    </section>
+  );
+}
+
+function Channels({ language }: SectionProps) {
+  return (
+    <nav aria-labelledby="cb-channels">
+      <h2 id="cb-channels" className="cb-section-title">
+        {LANDING_COPY[language].channelsTitle}
+      </h2>
+      <ul className="cb-channels">
+        {COLDINGBLOX_CHANNELS.map(channel => (
+          <li key={channel.icon}>
+            <a href={channel.href} className="cb-channel">
+              <ChannelIcon name={channel.icon} />
+              <span className="cb-channel-text">
+                <strong>{channel.name}</strong>
+                <span>{channel.handle}</span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
+export function ColdingBloxLanding({ language, showReward }: ColdingBloxLandingProps) {
+  const copy = LANDING_COPY[language];
   return (
     <main className="cb-page" lang={language}>
       <FloatingCubes />
       <div className="cb-column">
-        <nav className="cb-topbar cb-rise" style={{ animationDelay: '0ms' }}>
-          <Link
-            href={`/coldingblox?lang=${otherLanguage}`}
-            className="cb-lang"
-            hrefLang={otherLanguage}
-          >
-            {copy.switchLanguage}
-          </Link>
-        </nav>
-
-        <header className="cb-brand cb-rise" style={{ animationDelay: '60ms' }}>
-          <Image
-            src="/coldingblox/emblem.png"
-            alt=""
-            width={88}
-            height={88}
-            className="cb-emblem"
-            priority
-          />
-          <h1 className="cb-wordmark">
-            Colding<span>Blox</span>
-          </h1>
-          <p className="cb-tagline">{copy.tagline}</p>
-        </header>
-
-        <section
-          className="cb-game cb-rise"
-          style={{ animationDelay: '160ms' }}
-          aria-labelledby="cb-game-name"
-        >
-          <Image
-            src="/coldingblox/sand-worm-escape.jpg"
-            alt={copy.gameName}
-            width={1200}
-            height={675}
-            sizes="(max-width: 480px) 100vw, 440px"
-            className="cb-game-image"
-            priority
-          />
-          <div className="cb-game-body">
-            <h2 id="cb-game-name">{copy.gameName}</h2>
-            <p>{copy.gameSummary}</p>
-          </div>
-          <a href={`/go/${PLAY_LINK_CODE}`} className="cb-play">
-            <ChannelIcon name="roblox" />
-            {copy.play}
-          </a>
-          <p className="cb-play-note">{copy.playNote}</p>
-        </section>
-
-        <section className="cb-event cb-rise" style={{ animationDelay: '240ms' }}>
-          <h3>{copy.eventTitle}</h3>
-          <p>{copy.eventBody}</p>
-        </section>
-
-        <section
-          className="cb-rise"
-          style={{ animationDelay: '300ms' }}
-          aria-labelledby="cb-channels"
-        >
-          <h2 id="cb-channels" className="cb-section-title">
-            {copy.channelsTitle}
-          </h2>
-          <ul className="cb-channels">
-            {COLDINGBLOX_CHANNELS.map((channel, index) => (
-              <li
-                key={channel.code}
-                className="cb-rise"
-                style={{ animationDelay: `${340 + index * 50}ms` }}
-              >
-                <a href={`/go/${channel.code}`} className="cb-channel">
-                  <ChannelIcon name={channel.icon} />
-                  <span className="cb-channel-text">
-                    <strong>{channel.name}</strong>
-                    <span>{channel.handle}</span>
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
+        <Brand language={language} />
+        <Game language={language} />
+        <MapVote language={language} />
+        {showReward && (
+          <aside className="cb-event">
+            <h2>{copy.eventTitle}</h2>
+            <p>{copy.eventBody}</p>
+          </aside>
+        )}
+        <Channels language={language} />
       </div>
     </main>
   );
