@@ -4,6 +4,7 @@ import { useShortLinkAnalytics, type ShortLink } from '@/features/short-link';
 import { BreakdownCard } from './BreakdownCard';
 import { DailyClicksChart } from './DailyClicksChart';
 import { HourlyChart } from './HourlyChart';
+import { LinkPicker } from './LinkPicker';
 
 const PERIODS = [7, 30, 90, 365];
 
@@ -61,25 +62,14 @@ export function ShortLinkAnalyticsPanel({
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <select
-            value={code}
-            onChange={event => onChangeCode(event.target.value)}
-            className="rounded-lg border border-surface-200 bg-white px-3 py-2 text-sm"
-          >
-            <option value="">전체 주소</option>
-            {links.map(link => (
-              <option key={link.code} value={link.code}>
-                /go/{link.code}
-              </option>
-            ))}
-          </select>
+          <LinkPicker links={links} value={code} onChange={onChangeCode} />
           <div className="flex rounded-lg border border-surface-200 p-0.5">
             {PERIODS.map(period => (
               <button
                 key={period}
                 type="button"
                 onClick={() => onChangeDays(period)}
-                className={`rounded-md px-3 py-1.5 text-sm ${
+                className={`whitespace-nowrap rounded-md px-3 py-1.5 text-sm ${
                   days === period ? 'bg-surface-900 font-bold text-white' : 'text-surface-500'
                 }`}
               >

@@ -90,12 +90,16 @@
     appearance: base-select;
   }
 
-  /* 선택 전후 모두 긴 이름이 화살표와 오른쪽 여백을 침범하지 않게 한다. */
-  .admin-workspace select:not([multiple]):not([size]),
+  /* 닫힌 상자는 한 줄로 두고 넘치면 말줄임한다. */
+  .admin-workspace select:not([multiple]):not([size]) {
+    white-space: nowrap;
+  }
+
+  /* 펼친 목록은 내용만큼 넓어지고, 화면 폭을 넘을 때만 단어 단위로 줄을 바꾼다. 글자 중간에서 끊지 않는다. */
   .admin-workspace select:not([multiple]):not([size]) option {
     white-space: normal;
     word-break: keep-all;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
   }
 
   .admin-workspace select::picker-icon {
@@ -104,8 +108,8 @@
 
   .admin-workspace select:not([multiple]):not([size])::picker(select) {
     box-sizing: border-box;
-    inline-size: anchor-size(width);
-    min-inline-size: 0;
+    inline-size: max-content;
+    min-inline-size: anchor-size(width);
     max-inline-size: calc(100dvw - 2rem);
     max-block-size: min(18rem, 60dvh);
     overflow-y: auto;
