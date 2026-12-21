@@ -35,6 +35,7 @@ public class ShortLinkRedirectController {
                         clientAddress.resolve(request),
                         request.getHeader(HttpHeaders.USER_AGENT),
                         request.getHeader(HttpHeaders.REFERER),
+                        request.getHeader(HttpHeaders.ACCEPT_LANGUAGE),
                         "HEAD".equals(request.getMethod()));
         String destination = useCase.visit(command).orElse(FALLBACK_PATH);
         return ResponseEntity.status(HttpStatus.FOUND)

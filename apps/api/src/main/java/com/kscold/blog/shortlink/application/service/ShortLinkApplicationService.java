@@ -7,6 +7,7 @@ import com.kscold.blog.shortlink.application.dto.ShortLinkSummary;
 import com.kscold.blog.shortlink.application.dto.ShortLinkVisitCommand;
 import com.kscold.blog.shortlink.application.port.in.ShortLinkUseCase;
 import com.kscold.blog.shortlink.domain.model.ShortLink;
+import com.kscold.blog.shortlink.domain.model.ShortLinkAnalytics;
 import com.kscold.blog.shortlink.domain.model.ShortLinkClick;
 import com.kscold.blog.shortlink.domain.model.ShortLinkStats;
 import com.kscold.blog.shortlink.domain.port.out.ShortLinkClickRepository;
@@ -34,6 +35,7 @@ public class ShortLinkApplicationService implements ShortLinkUseCase {
     private final ShortLinkRepository linkRepository;
     private final ShortLinkClickRepository clickRepository;
     private final VisitorDayHasher visitorDayHasher;
+    private final ShortLinkAnalyticsService analyticsService;
 
     @Override
     public Optional<String> visit(ShortLinkVisitCommand command) {
@@ -84,10 +86,16 @@ public class ShortLinkApplicationService implements ShortLinkUseCase {
         return linkRepository.save(link);
     }
 
+    @Override
+    public ShortLinkAnalytics getAnalytics(String code, int days) {
+        return analyticsService.analyze(code, days);
+    }
+
     private void recordClick(ShortLink link, ShortLinkVisitCommand command) {
         if (command.isHeadRequest() || CrawlerUserAgentPolicy.isAutomated(command.userAgent())) {
             return;
         }
+        var agent = UserAgentClassifier.classify(command.userAgent());
         try {
             clickRepository.save(
                     ShortLinkClick.builder()
@@ -97,6 +105,10 @@ public class ShortLinkApplicationService implements ShortLinkUseCase {
                                     visitorDayHasher.hash(
                                             command.clientAddress(), command.userAgent()))
                             .referrerHost(referrerHost(command.referrer()))
+                            .deviceType(agent.deviceType())
+                            .os(agent.os())
+                            .browser(agent.browser())
+                            .language(primaryLanguage(command.acceptLanguage()))
                             .clickedAt(Instant.now())
                             .build());
         } catch (RuntimeException exception) {
@@ -125,6 +137,14 @@ public class ShortLinkApplicationService implements ShortLinkUseCase {
         }
         throw new InvalidRequestException(
                 ErrorCode.INVALID_INPUT_VALUE, "목적지는 https:// 주소나 / 로 시작하는 경로만 쓸 수 있습니다.");
+    }
+
+    /** Accept-Language 첫 언어의 앞 두 글자만 남긴다(ko, en ...). */
+    private static String primaryLanguage(String acceptLanguage) {
+        if (acceptLanguage == null || acceptLanguage.isBlank()) return null;
+        String first = acceptLanguage.split(",")[0].trim().toLowerCase(Locale.ROOT);
+        String code = first.length() >= 2 ? first.substring(0, 2) : first;
+        return code.matches("[a-z]{2}") ? code : null;
     }
 
     /** 리퍼러는 전체 주소 대신 호스트만 남긴다. */

@@ -27,6 +27,10 @@ public class ShortLinkClick {
     private String source;
     private String visitorDayHash;
     private String referrerHost;
+    private String deviceType;
+    private String os;
+    private String browser;
+    private String language;
 
     @Indexed(name = "clicked_ttl", expireAfter = "400d")
     private Instant clickedAt;

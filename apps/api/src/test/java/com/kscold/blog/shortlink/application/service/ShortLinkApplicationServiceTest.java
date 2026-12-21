@@ -7,6 +7,7 @@ import com.kscold.blog.exception.InvalidRequestException;
 import com.kscold.blog.shortlink.application.dto.SaveShortLinkCommand;
 import com.kscold.blog.shortlink.application.dto.ShortLinkVisitCommand;
 import com.kscold.blog.shortlink.domain.model.ShortLink;
+import com.kscold.blog.shortlink.domain.model.ShortLinkAnalytics;
 import com.kscold.blog.shortlink.domain.model.ShortLinkClick;
 import com.kscold.blog.shortlink.domain.model.ShortLinkStats;
 import com.kscold.blog.shortlink.domain.port.out.ShortLinkClickRepository;
@@ -60,10 +61,19 @@ class ShortLinkApplicationServiceTest {
                     public Map<String, ShortLinkStats> aggregateByCode(Instant now) {
                         return Map.of();
                     }
+
+                    public ShortLinkAnalytics analyze(String code, Instant from, Instant to) {
+                        return new ShortLinkAnalytics(
+                                0, 0, List.of(), List.of(), List.of(), List.of(), List.of(),
+                                List.of(), List.of(), List.of(), List.of());
+                    }
                 };
         service =
                 new ShortLinkApplicationService(
-                        linkRepository, clickRepository, new VisitorDayHasher());
+                        linkRepository,
+                        clickRepository,
+                        new VisitorDayHasher(),
+                        new ShortLinkAnalyticsService(clickRepository));
         service.save(
                 new SaveShortLinkCommand(
                         "sw-yt", "유튜브", "https://www.roblox.com/games/1", "youtube", null, true));
@@ -78,6 +88,7 @@ class ShortLinkApplicationServiceTest {
                                 "203.0.113.7",
                                 PHONE_BROWSER,
                                 "https://www.youtube.com/watch?v=x",
+                                "ko-KR,ko;q=0.9",
                                 false));
 
         assertThat(destination).contains("https://www.roblox.com/games/1");
@@ -87,6 +98,10 @@ class ShortLinkApplicationServiceTest {
                         click -> {
                             assertThat(click.getSource()).isEqualTo("youtube");
                             assertThat(click.getReferrerHost()).isEqualTo("www.youtube.com");
+                            assertThat(click.getDeviceType()).isEqualTo("mobile");
+                            assertThat(click.getOs()).isEqualTo("iOS");
+                            assertThat(click.getBrowser()).isEqualTo("Instagram 앱");
+                            assertThat(click.getLanguage()).isEqualTo("ko");
                             assertThat(click.getVisitorDayHash())
                                     .hasSize(64)
                                     .doesNotContain("203.0.113.7");
@@ -97,8 +112,9 @@ class ShortLinkApplicationServiceTest {
     void 크롤러와_HEAD_요청은_이동만_하고_세지_않는다() {
         service.visit(
                 new ShortLinkVisitCommand(
-                        "sw-yt", "1.1.1.1", "facebookexternalhit/1.1", null, false));
-        service.visit(new ShortLinkVisitCommand("sw-yt", "1.1.1.1", PHONE_BROWSER, null, true));
+                        "sw-yt", "1.1.1.1", "facebookexternalhit/1.1", null, null, false));
+        service.visit(
+                new ShortLinkVisitCommand("sw-yt", "1.1.1.1", PHONE_BROWSER, null, null, true));
 
         assertThat(clicks).isEmpty();
     }
@@ -110,12 +126,12 @@ class ShortLinkApplicationServiceTest {
         assertThat(
                         service.visit(
                                 new ShortLinkVisitCommand(
-                                        "sw-yt", "1.1.1.1", PHONE_BROWSER, null, false)))
+                                        "sw-yt", "1.1.1.1", PHONE_BROWSER, null, null, false)))
                 .isEmpty();
         assertThat(
                         service.visit(
                                 new ShortLinkVisitCommand(
-                                        "../x", "1.1.1.1", PHONE_BROWSER, null, false)))
+                                        "../x", "1.1.1.1", PHONE_BROWSER, null, null, false)))
                 .isEmpty();
     }
 
@@ -137,6 +153,19 @@ class ShortLinkApplicationServiceTest {
                                 service.save(
                                         new SaveShortLinkCommand(
                                                 "bad", "x", "//evil.example", "x", null, true)))
+                .isInstanceOf(InvalidRequestException.class);
+    }
+
+    @Test
+    void 분석은_클릭_없는_날도_0으로_채운다() {
+        var analytics = service.getAnalytics(null, 7);
+
+        assertThat(analytics.daily()).hasSize(7).allMatch(point -> point.clicks() == 0);
+    }
+
+    @Test
+    void 분석_기간은_365일을_넘을_수_없다() {
+        assertThatThrownBy(() -> service.getAnalytics(null, 366))
                 .isInstanceOf(InvalidRequestException.class);
     }
 }

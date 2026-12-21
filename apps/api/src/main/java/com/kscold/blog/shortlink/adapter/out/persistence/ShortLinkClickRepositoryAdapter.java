@@ -1,5 +1,6 @@
 package com.kscold.blog.shortlink.adapter.out.persistence;
 
+import com.kscold.blog.shortlink.domain.model.ShortLinkAnalytics;
 import com.kscold.blog.shortlink.domain.model.ShortLinkClick;
 import com.kscold.blog.shortlink.domain.model.ShortLinkStats;
 import com.kscold.blog.shortlink.domain.port.out.ShortLinkClickRepository;
@@ -81,5 +82,15 @@ public class ShortLinkClickRepositoryAdapter implements ShortLinkClickRepository
                 document.get("last30", Number.class).longValue(),
                 visitors == null ? 0 : visitors.size(),
                 lastClickedAt == null ? null : lastClickedAt.toInstant());
+    }
+
+    @Override
+    public ShortLinkAnalytics analyze(String code, Instant from, Instant to) {
+        Document result =
+                mongoTemplate
+                        .getCollection(COLLECTION)
+                        .aggregate(ShortLinkAnalyticsPipeline.build(code, from, to))
+                        .first();
+        return ShortLinkAnalyticsPipeline.read(result == null ? new Document() : result);
     }
 }
