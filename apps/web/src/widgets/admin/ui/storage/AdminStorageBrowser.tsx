@@ -127,7 +127,7 @@ export function AdminStorageBrowser({
                     <button
                       type="button"
                       onClick={() => onSelectObject(object.key)}
-                      className="text-left"
+                      className="min-w-0 text-left"
                       data-testid={`admin-storage-object-${object.name}`}
                     >
                       <div className="text-sm font-semibold leading-6 text-surface-900 wrap-anywhere">
