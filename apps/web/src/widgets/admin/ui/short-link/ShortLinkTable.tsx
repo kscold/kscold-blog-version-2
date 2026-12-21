@@ -71,6 +71,13 @@ export function ShortLinkTable({ links, onEdit, onSelect }: ShortLinkTableProps)
               <td className="py-3 text-right">
                 <button
                   type="button"
+                  onClick={() => onSelect(link.code)}
+                  className="mr-3 text-xs font-bold text-primary-600 hover:text-primary-800"
+                >
+                  분석
+                </button>
+                <button
+                  type="button"
                   onClick={() => onEdit(link)}
                   className="text-xs font-bold text-surface-500 hover:text-surface-900"
                 >
