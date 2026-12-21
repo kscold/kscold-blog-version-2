@@ -102,7 +102,7 @@ export function AdminStorageBrowser({
       <div className="mt-6">
         <div className="text-xs font-semibold uppercase tracking-wide text-surface-400">파일</div>
         <div className="mt-3 overflow-hidden rounded-2xl border border-surface-200">
-          <div className="hidden gap-3 bg-surface-50 px-4 py-3 text-xs font-semibold uppercase tracking-wide text-surface-400 md:grid md:grid-cols-[1.4fr_0.7fr_0.8fr_0.9fr]">
+          <div className="hidden gap-3 bg-surface-50 px-4 py-3 text-xs font-semibold uppercase tracking-wide text-surface-400 md:grid md:grid-cols-[minmax(0,1fr)_5rem_8.5rem_9rem]">
             <span>이름</span>
             <span>크기</span>
             <span>수정 시각</span>
@@ -120,7 +120,7 @@ export function AdminStorageBrowser({
                 return (
                   <div
                     key={object.key}
-                    className={`grid grid-cols-1 gap-3 px-4 py-4 md:grid-cols-[1.4fr_0.7fr_0.8fr_0.9fr] ${
+                    className={`grid grid-cols-1 gap-3 px-4 py-4 md:grid-cols-[minmax(0,1fr)_5rem_8.5rem_9rem] ${
                       isSelected ? 'bg-surface-50' : 'bg-white'
                     }`}
                   >
@@ -137,13 +137,13 @@ export function AdminStorageBrowser({
                         {object.key}
                       </div>
                     </button>
-                    <div className="text-sm text-surface-500">
+                    <div className="whitespace-nowrap text-sm text-surface-500">
                       {formatStorageBytes(object.size)}
                     </div>
-                    <div className="text-sm text-surface-500">
+                    <div className="whitespace-nowrap text-sm text-surface-500">
                       {formatStorageTime(object.lastModified)}
                     </div>
-                    <div className="flex flex-wrap items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                       <a
                         href={previewUrl}
                         target="_blank"

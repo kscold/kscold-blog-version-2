@@ -22,13 +22,18 @@ export function BreakdownCard({ title, buckets, total, formatKey, onSelect }: Br
             const label = formatKey ? formatKey(bucket.key) : bucket.key;
             const content = (
               <>
-                <span
-                  className="absolute inset-y-0 left-0 rounded-md bg-primary-50"
-                  style={{ width: `${percent}%` }}
-                />
-                <span className="relative truncate">{label}</span>
-                <span className="relative ml-auto shrink-0 tabular-nums text-surface-500">
-                  {bucket.clicks} · {percent}%
+                <span className="flex w-full items-center gap-2">
+                  <span className="min-w-0 truncate">{label}</span>
+                  <span className="ml-auto shrink-0 tabular-nums text-surface-500">
+                    {bucket.clicks} · {percent}%
+                  </span>
+                </span>
+                {/* 비율 막대는 글자 아래 얇은 줄로 따로 그려 글자와 겹치지 않게 한다. */}
+                <span className="mt-1 block h-1 w-full overflow-hidden rounded-full bg-surface-100">
+                  <span
+                    className="block h-full rounded-full bg-primary-400"
+                    style={{ width: `${percent}%` }}
+                  />
                 </span>
               </>
             );
@@ -38,14 +43,12 @@ export function BreakdownCard({ title, buckets, total, formatKey, onSelect }: Br
                   <button
                     type="button"
                     onClick={() => onSelect(bucket.key)}
-                    className="relative flex w-full items-center gap-2 rounded-md px-2 py-1 text-left text-sm text-surface-700 hover:text-surface-900"
+                    className="block w-full rounded-md px-2 py-1 text-left text-sm text-surface-700 hover:text-surface-900"
                   >
                     {content}
                   </button>
                 ) : (
-                  <div className="relative flex items-center gap-2 rounded-md px-2 py-1 text-sm text-surface-700">
-                    {content}
-                  </div>
+                  <div className="rounded-md px-2 py-1 text-sm text-surface-700">{content}</div>
                 )}
               </li>
             );
