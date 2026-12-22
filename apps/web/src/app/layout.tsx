@@ -6,12 +6,7 @@ import { PROFILE, PROFILE_IDENTITY } from '@/entities/profile';
 import { BUSINESS_INFO } from '@/entities/profile';
 import { Footer } from '@/widgets/footer';
 import { ANONYMOUS_VIEWER } from '@/shared/lib/initialViewer';
-import {
-  buildSocialImage,
-  SITE_DESCRIPTION,
-  SITE_NAME,
-  SITE_URL,
-} from '@/shared/lib/seo';
+import { buildSocialImage, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/shared/lib/seo';
 import { AnalyticsScripts } from '@/shared/ui/AnalyticsScripts';
 import { JsonLd } from '@/shared/ui/JsonLd';
 import './globals.css';
@@ -144,13 +139,10 @@ const siteJsonLd = {
       mainEntityOfPage: {
         '@id': `${SITE_URL}/info#profile-page`,
       },
-      description:
-        '김승찬(kscold)은 AI Agent 개발을 중심으로 백엔드와 프론트엔드를 함께 만드는 풀스택 개발자입니다. ' +
-        'LangGraph·RAG 기반 AI Agent와 Spring Boot·Next.js·TypeScript 기반 서비스의 설계·배포·운영을 수행하며, ' +
-        '경험과 기술 기록을 김승찬 블로그 kscold.com에 공개합니다.',
+      description: PROFILE.bio.join(' '),
       image: PROFILE_IDENTITY.image,
       jobTitle: PROFILE.role,
-      hasOccupation: ['AI Agent 개발자', '백엔드 개발자', '프론트엔드 개발자'].map(name => ({
+      hasOccupation: ['백엔드 개발자', '풀스택 개발자', 'AI Agent 개발자'].map(name => ({
         '@type': 'Occupation',
         name,
         occupationLocation: { '@type': 'Country', name: '대한민국' },
@@ -158,15 +150,31 @@ const siteJsonLd = {
       address: {
         '@type': 'PostalAddress',
         addressCountry: 'KR',
-        addressRegion: '경기도',
       },
       nationality: 'Korean',
       email: PROFILE.contacts.email,
       knowsAbout: [
-        'AI Agent', 'LangGraph', 'RAG', 'Python', 'LLM',
-        'MongoDB', 'Spring Boot', 'Java', 'Next.js', 'TypeScript', 'React',
-        'NestJS', 'Docker', 'PostgreSQL', 'CI/CD', 'Harness Engineering', 'Claude API',
-        '백엔드 개발', '프론트엔드 개발', '풀스택 개발', 'AI 에이전트',
+        'AI Agent',
+        'LangGraph',
+        'RAG',
+        'Python',
+        'LLM',
+        'MongoDB',
+        'Spring Boot',
+        'Java',
+        'Next.js',
+        'TypeScript',
+        'React',
+        'NestJS',
+        'Docker',
+        'PostgreSQL',
+        'CI/CD',
+        'Harness Engineering',
+        'Claude API',
+        '백엔드 개발',
+        '프론트엔드 개발',
+        '풀스택 개발',
+        'AI 에이전트',
       ],
       sameAs: PROFILE_IDENTITY.sameAs,
       worksFor: {
@@ -179,7 +187,7 @@ const siteJsonLd = {
     {
       '@type': 'Organization',
       '@id': `${SITE_URL}/#current-employer`,
-      name: '씨에스리 AI기술연구소',
+      name: PROFILE.employer,
       employee: {
         '@id': `${SITE_URL}/#person`,
       },
@@ -215,9 +223,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ko" suppressHydrationWarning>
-      <head>
-        {gaId ? <link rel="preconnect" href="https://www.googletagmanager.com" /> : null}
-      </head>
+      <head>{gaId ? <link rel="preconnect" href="https://www.googletagmanager.com" /> : null}</head>
       <body className="antialiased bg-surface-50 dark:bg-surface-950 text-surface-900 dark:text-surface-50 min-h-screen relative selection:bg-accent-light/30 selection:text-accent-light transition-colors duration-300">
         <JsonLd id="site-graph" data={siteJsonLd} />
         <Suspense>

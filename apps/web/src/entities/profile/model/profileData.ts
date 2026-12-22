@@ -1,16 +1,17 @@
 export const PROFILE = {
   name: '김승찬',
   handle: 'kscold',
-  title: 'AI Agent · Backend · Full-stack Engineer',
-  /** 한국어 검색어(김승찬 백엔드·프론트엔드·AI Agent)와 그대로 맞는 역할 이름. 제목·구조화 데이터·소개 화면이 함께 쓴다. */
-  role: 'AI Agent·백엔드·프론트엔드 개발자',
-  /** 글 끝 글쓴이 칸에 쓰는 한 줄 소개. */
-  authorBio: '씨에스리 AI기술연구소에서 AI Agent를 개발하고, 콜딩(Colding)에서 Pawpong·GaDoc·GoLe를 만들어 운영합니다.',
-  /** 소개 내용을 마지막으로 고친 날. 사이트맵 lastmod로 쓰므로 소개를 고치면 같이 바꾼다. */
-  updatedAt: '2026-11-02',
+  title: 'Backend · Full-stack · AI Agent Developer',
+  /** 소개 화면, 글쓴이 카드, 검색 결과에 함께 쓰는 직무명. */
+  role: '백엔드 · 풀스택 · AI Agent 개발자',
+  employer: '씨에스리 솔루션개발센터',
+  authorBio:
+    '빅재미의 AI 에이전트를 개발합니다. 식후경 서버를 옮긴 과정과 가독을 만들며 배운 점을 기록합니다.',
+  /** 소개 페이지를 수정할 때 사이트맵의 lastmod도 함께 갱신한다. */
+  updatedAt: '2026-12-22',
   bio: [
-    '안녕하세요, AI Agent 개발을 중심으로 서버·웹 애플리케이션을 만드는 풀스택 개발자 김승찬입니다. 서비스를 설계하고 구현하는 일부터 배포와 운영, 장애 대응까지 직접 연결합니다.',
-    'Python·LangGraph·RAG 기반 AI Agent, Spring Boot와 Next.js 기반 제품 개발, 대규모 리팩토링과 운영 자동화 경험을 kscold.com에 기록합니다.',
+    '식후경에서 상품 관리 화면을 만들고, 동료와 함께 그 화면이 쓰는 서버를 옮겼습니다. 지금은 빅재미에서 질문 한 줄로 분석 블록을 연결하는 AI 에이전트를 개발합니다.',
+    '동료와 만든 협업 도구 가독(GaDoc)은 회사 안에서도 씁니다. 대화 중에 업무를 등록하고, 나중에 그 일을 왜 하기로 했는지 당시 대화에서 확인할 수 있습니다.',
   ],
   contacts: {
     github: 'https://github.com/kscold',
@@ -25,7 +26,14 @@ export const PROFILE = {
 export const PROFILE_IDENTITY = {
   givenName: '승찬',
   familyName: '김',
-  alternateName: ['kscold', 'KSCOLD', 'Kim Seung Chan', 'KIM SEUNG CHAN', 'Kim Seungchan', 'Seungchan Kim'],
+  alternateName: [
+    'kscold',
+    'KSCOLD',
+    'Kim Seung Chan',
+    'KIM SEUNG CHAN',
+    'Kim Seungchan',
+    'Seungchan Kim',
+  ],
   image: 'https://avatars.githubusercontent.com/u/66587554?v=4',
   sameAs: [
     PROFILE.contacts.github,
@@ -58,8 +66,8 @@ export const PROFILE_WORK = [
     id: 'ai-agent',
     heading: 'AI Agent 개발',
     body: [
-      '김승찬은 씨에스리 AI기술연구소 연구원으로 Python·LangGraph·RAG·LLM을 사용해 AI Agent를 개발합니다.',
-      '모델이 답을 만드는 데서 끝나지 않고, 도구 권한과 결과 검증, 사람의 최종 확인을 거쳐 실제 업무를 처리하는 흐름으로 만듭니다. kscold.com에도 글과 Vault 노트를 찾아 답하는 AI Agent를 직접 만들어 붙였습니다.',
+      `김승찬은 ${PROFILE.employer}에서 빅재미의 AI 에이전트를 개발합니다. 사용자의 질문에 맞춰 LangGraph로 분석 절차를 제안하고, 선택한 절차는 기존 R 통계 엔진에서 실행합니다.`,
+      'Spring Boot 서버와 Python 에이전트가 블록의 설정과 연결 순서를 주고받도록 gRPC 통신을 확장했습니다. 진행 상황은 Vue 화면에서 확인할 수 있습니다.',
     ],
     links: [
       { href: '/blog/tags/agent', label: 'AI Agent 글' },
@@ -70,11 +78,11 @@ export const PROFILE_WORK = [
     id: 'backend',
     heading: '백엔드 개발',
     body: [
-      '김승찬은 Java·Spring Boot와 NestJS로 백엔드를 개발합니다. 푼타컴퍼니 백엔드 개발자로 일하며 Eatbuy 2.0의 도메인을 다시 설계하고 API를 전환했고, 무중단 배포와 운영 자동화를 맡았습니다.',
-      'kscold.com과 GoLe의 서버는 Spring Boot로, Pawpong과 GaDoc의 서버는 NestJS로 만들어 운영하고 있습니다.',
+      '김승찬은 푼타컴퍼니에서 동료와 함께 식후경 서버를 Strapi에서 NestJS로 옮겼습니다. 기존 앱의 응답 형식은 유지하면서 상품 필드를 정리해 MongoDB로 옮기고, 결제 이력은 PostgreSQL에 남겼습니다.',
+      'AWS에서 Google Cloud로 인프라를 이전할 때는 배포 중에 서비스가 끊기는 시간을 줄이기 위해 백엔드 배포를 PM2에서 Docker 블루·그린 방식으로 바꿨습니다.',
     ],
     links: [
-      { href: `/blog/tags/${encodeURIComponent('백엔드')}`, label: '백엔드 글' },
+      { href: '/blog/dev-story/strapi-nestjs-typeorm-migration', label: '식후경 서버 이전기' },
       { href: '/blog/tags/nestjs', label: 'NestJS 글' },
     ],
   },
@@ -82,12 +90,12 @@ export const PROFILE_WORK = [
     id: 'frontend',
     heading: '프론트엔드 개발',
     body: [
-      '김승찬은 Next.js·React·TypeScript로 웹 화면을 만듭니다. 이 블로그 kscold.com의 화면을 직접 만들었고, 콜딩이 운영하는 Pawpong·GaDoc·GoLe의 Next.js 웹 개발에도 참여합니다.',
-      'GaDoc은 Electron으로 만든 macOS·Windows 데스크톱 앱으로도 제공합니다.',
+      '김승찬은 식후경 운영팀이 상품마다 반복하던 판매 조건 설정을 한 화면에 모았습니다. 동료가 만든 일괄 처리 API를 연결해 한 회차를 준비하는 시간을 1~2시간에서 5분 이내로 줄였습니다.',
+      '가독에서는 PC에서 읽은 메시지의 알림이 휴대폰에도 남지 않도록 기기 간 읽음 상태를 동기화했습니다.',
     ],
     links: [
+      { href: '/blog/dev-story/gadoc-read-notification-clear', label: '가독 알림 동기화 개발기' },
       { href: '/product', label: '만든 서비스' },
-      { href: '/blog', label: '전체 글' },
     ],
   },
 ];
@@ -99,31 +107,31 @@ export const PROFILE_WORK = [
 export const PROFILE_FAQ = [
   {
     q: '김승찬은 누구인가요?',
-    a: '김승찬(kscold)은 AI Agent 개발을 중심으로 백엔드와 프론트엔드를 함께 만드는 풀스택 개발자입니다. Python·LangGraph·RAG·LLM을 실제 업무 흐름에 연결하고, Spring Boot·Next.js·TypeScript 기반 서비스를 설계·배포·운영합니다. 경험과 기술 기록은 김승찬 블로그 kscold.com에 공개합니다.',
+    a: '김승찬(kscold)은 백엔드와 웹 화면, AI 에이전트를 개발합니다. 식품 커머스 식후경에서 상품 관리 화면과 서버를 맡았고, 지금은 빅재미에서 질문에 맞춰 분석 절차를 제안하는 기능을 만듭니다.',
   },
   {
     q: 'kscold는 무엇인가요?',
-    a: 'kscold는 개발자 김승찬의 온라인 핸들이자 개인 기술 블로그 kscold.com의 이름입니다. 영문 이름 Kim Seung Chan의 이니셜 KSC와, 이름의 "찬"이 가진 차갑다는 뜻에서 착안한 cold를 결합했습니다. kscold.com은 김승찬 블로그 또는 김승찬의 기술 블로그라고도 불립니다.',
+    a: '개발자 김승찬의 온라인 이름이자 기술 블로그 주소입니다. 영문 이름의 이니셜 KSC와 ‘찬’이라는 소리에서 떠올린 영어 단어 cold를 붙였습니다.',
   },
   {
     q: '콜딩(Colding)과 kscold는 어떤 관계인가요?',
-    a: '콜딩(Colding)은 김승찬이 운영하는 개인사업자명입니다. kscold의 cold에 진행을 뜻하는 ing를 더한 이름이면서, 개발을 뜻하는 coding과 한 글자 차이인 언어유희를 담고 있습니다. KSCOLD는 개발자 핸들과 기술 블로그, Colding은 사업과 서비스 운영에 사용하는 이름입니다.',
+    a: 'kscold는 김승찬의 개인 계정 이름이고, 콜딩(Colding)은 직접 운영하는 개인사업자 이름입니다. cold에 ing를 붙이면 coding과 한 글자 차이가 납니다.',
   },
   {
     q: '김승찬은 어떤 기술을 다루나요?',
-    a: 'Java·Spring Boot 기반 백엔드, React·Next.js·TypeScript 기반 프론트엔드, LangGraph·RAG·LLM을 활용한 AI Agent 개발을 다룹니다. PostgreSQL·MongoDB·Redis·Docker·AWS·GCP 환경의 배포와 운영까지 함께 수행합니다.',
+    a: '서버는 Java와 Spring Boot, TypeScript와 NestJS로 개발합니다. 웹에서는 React·Next.js와 Vue를 쓰고, Python과 LangGraph로 만든 AI 에이전트를 gRPC로 서버에 연결합니다.',
   },
   {
-    q: '김승찬의 개발 방식은 무엇이 다른가요?',
-    a: '기능 구현에서 끝내지 않고 도메인 설계, 리팩토링, 테스트, 배포, 모니터링과 운영 문제 해결까지 하나의 흐름으로 다룹니다. AI도 단순 생성 도구가 아니라 권한과 검증, 사람의 최종 확인이 포함된 실행 가능한 Agent로 제품에 연결합니다.',
+    q: 'AI 에이전트는 어떻게 활용하나요?',
+    a: '가독에서는 에이전트가 개발 기록을 찾아 관련 업무에 연결할 수 있도록 명령줄 도구(CLI)와 스킬을 만들었습니다. 문서에 반영하기 전에는 사람이 먼저 변경 내용을 확인합니다.',
   },
   {
     q: '김승찬은 어떤 서비스를 만들었나요?',
-    a: 'Pawpong(pawpong.kr)은 웹과 iOS·Android 앱으로 운영하는 반려동물 플랫폼이고, GaDoc(gadoc.kr)은 문서·채팅·이슈·회의를 한곳에서 잇는 팀 협업 워크스페이스입니다. GoLe(gole.co.kr)는 레고 중고거래 플랫폼이고, kscold.com은 기술 글과 지식 노트를 모은 김승찬의 기술 블로그입니다. 모두 김승찬이 운영하는 콜딩(Colding)에서 기획·개발·운영합니다.',
+    a: '팀원들과 입양 상담 플랫폼 포퐁(Pawpong)과 문서·채팅·업무를 한곳에서 다루는 가독(GaDoc)을 만들었습니다. 브릭 세트와 부품별로 시세를 비교하는 고레(GoLe)는 출시를 준비하고 있습니다.',
   },
   {
     q: '김승찬 블로그에서는 어떤 글을 볼 수 있나요?',
-    a: '백엔드와 풀스택 개발 사례, 대규모 리팩토링과 서비스 운영 경험, AI Agent 설계와 RAG 실험, 기술 컨퍼런스 정리 및 개발자로서의 회고를 볼 수 있습니다.',
+    a: '서버를 옮길 때 기존 앱을 계속 지원한 방법, 채팅 알림을 여러 기기에서 맞춘 과정, AI 에이전트 개발과 서비스 운영 경험을 기록합니다.',
   },
 ];
 
@@ -134,7 +142,7 @@ export const SKILL_CATEGORIES = [
   },
   {
     label: 'Backend Framework',
-    skills: ['Spring Boot', 'NestJS'],
+    skills: ['Spring Boot', 'NestJS', 'gRPC'],
   },
   {
     label: 'Backend ORM',
@@ -154,7 +162,15 @@ export const SKILL_CATEGORIES = [
   },
   {
     label: 'AI Agent',
-    skills: ['LangGraph', 'LangChain', 'RAG', 'Harness Engineering', 'Prompt Engineering', 'Claude API'],
+    skills: [
+      'LangGraph',
+      'LangChain',
+      'RAG',
+      'vLLM',
+      'Harness Engineering',
+      'Prompt Engineering',
+      'Claude API',
+    ],
   },
   {
     label: 'DevOps',

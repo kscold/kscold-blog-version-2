@@ -1,34 +1,36 @@
+import { PROFILE } from './profileData';
+
 export const INSTRUCTOR_PROFILE = {
-  name: '김승찬',
-  handle: 'kscold',
+  name: PROFILE.name,
+  handle: PROFILE.handle,
   headline: ['AI Agent,', '저와 함께 직접 써보시죠.'],
-  role: '씨에스리 AI기술연구소 연구원 · AI Agent/풀스택 개발자',
+  role: `${PROFILE.employer} · ${PROFILE.role}`,
   company: '콜딩(Colding) 대표 · Pawpong 운영',
   introduction: [
-    '회사에서 B2B 업무 자동화와 AI Agent를 만들고 있습니다. Codex 같은 생성형 AI는 시연할 때만 꺼내지 않고, 기획부터 개발·검증·운영까지 실제 일에 씁니다.',
-    '커머스 서비스 전환, SKT와 함께한 이벤트, 외부 납품, 개발 커뮤니티 운영처럼 성격이 다른 일을 두루 해 왔습니다. 그때마다 AI에게 빨리 만들게 하는 데서 끝내지 않고 요구사항을 정리하고 결과를 확인하는 일까지 같이 맡겼습니다.',
-    '강의에서는 정답을 외우는 대신 내 업무를 작게 나눠 AI에게 맡기고 결과를 확인하는 과정을 같은 화면을 보며 해 봅니다. 사업·인사·총무·기획처럼 개발이 본업이 아닌 분도 바로 따라 할 수 있는 예시로 진행합니다.',
+    '빅재미에서 질문 한 줄로 분석 블록을 연결하는 AI 에이전트를 만듭니다. 동료와 만든 협업 도구 가독에서는 개발 기록을 관련 업무에 연결하는 일을 자동화했습니다.',
+    '식후경에서 상품 관리 화면을 만들고 동료와 함께 그 화면이 쓰는 서버를 옮겼습니다.',
+    '강의에서는 반복해서 쓰는 보고서나 고객 문의를 예로 들어 AI와 함께 초안을 만듭니다. 어떤 정보를 빼고 질문해야 하는지, 답변의 숫자와 출처는 어떻게 확인하는지 직접 실습합니다.',
   ],
   highlights: [
     {
-      value: '3,295명 지원 → 최종 30팀',
-      label: '개인 15명·팀 15개 · OpenAI × 조코딩 × 프라이머 AI 해커톤 본선 진출',
+      value: '강의 3시간 · 실습 2시간',
+      label: '한살림 비개발자 대상 AI 업무 활용과 개인정보 보호 교육',
     },
     {
-      value: '400개 → 45개',
-      label: '레거시 CMS 테이블을 도메인 모듈로 재설계',
+      value: '판매 회차당 1~2시간에서 5분 이내로',
+      label: '식후경 관리자 화면에서 여러 상품의 판매 조건을 한 번에 수정하도록 개선',
     },
     {
-      value: 'AI 기반 대규모 리팩토링',
-      label: '결제(Payment) 코드 4,552줄을 AI와 함께 뜯어보고 다시 설계해 540줄로 줄였습니다',
+      value: '코엑스 AI EXPO 2026',
+      label: '빅재미 AI 에이전트 시제품 개발과 현장 시연 참여',
     },
   ],
   axCases: [
     {
       category: '현업 AI Agent',
-      title: '빅데이터 솔루션 AI Agent 개발',
+      title: '빅재미 AI 에이전트 개발',
       description:
-        'LangGraph·RAG·LLM으로 빅데이터 솔루션에 들어가는 AI Agent를 만들고 있습니다. 데이터를 말로 물어보며 살펴보는 「바이브 분석」 기능입니다.',
+        'LangGraph로 질문에 맞는 분석 절차를 제안하고, 사용자가 고른 절차를 기존 R 통계 엔진에서 실행하도록 연결했습니다.',
     },
     {
       category: '국책 연구개발',
@@ -38,9 +40,9 @@ export const INSTRUCTOR_PROFILE = {
     },
     {
       category: '서비스 전환',
-      title: '식후경 Eatbuy 2.0 전환',
+      title: '식후경 서버 이전',
       description:
-        'Strapi CMS 테이블 약 400개를 NestJS 도메인 모듈 약 45개로 다시 설계했고, 프런트엔드가 쓰는 API의 90% 이상을 단계적으로 옮겼습니다.',
+        '동료와 함께 Strapi 서버를 NestJS로 옮겼습니다. 기존 앱의 응답 형식을 유지하면서 상품은 MongoDB로 옮기고 결제 이력은 PostgreSQL에 남겼습니다.',
     },
     {
       category: '외주 프로젝트',
@@ -87,16 +89,15 @@ export const INSTRUCTOR_PROFILE = {
   experience: [
     {
       period: '2026.01 — 현재',
-      organization: '씨에스리 AI기술연구소',
-      role: '연구원(사원) · AI Agent/풀스택 개발자',
-      description: 'AI Agent를 주로 만들고 서버와 웹 서비스도 개발',
+      organization: PROFILE.employer,
+      role: PROFILE.role,
+      description: '빅재미 AI 에이전트 기획·개발 및 서버 개선',
     },
     {
-      period: '2024.08 — 2026.01',
+      period: '2024.08 ~ 2026.01',
       organization: '푼타컴퍼니',
-      role: '백엔드 개발자',
-      description:
-        '식후경 Eatbuy 2.0 백엔드 개발, 커머스 도메인 재설계, API 90% 이상 전환, 무중단 배포와 업무 자동화 구축',
+      role: '개발 인턴 후 백엔드 개발자 전환',
+      description: '식후경 상품 관리 화면 개발, Strapi에서 NestJS로 서버 이전 및 배포 방식 개선',
     },
     {
       period: '개인사업',
@@ -107,6 +108,7 @@ export const INSTRUCTOR_PROFILE = {
     },
   ],
   teachingExperience: [
+    '한살림 비개발자 대상 AI 업무 활용·개인정보 보호 강의 및 실습 진행 (2026.10)',
     'AI Agent Bloom 오프라인 실습 세션 기획·운영',
     '멋쟁이사자처럼 12기 부회장·프런트엔드 운영진, React 스터디 강의',
     'GDSC 3기 팀 스터디 팀장·프로젝트 개발 리드',
@@ -115,10 +117,10 @@ export const INSTRUCTOR_PROFILE = {
     'Admin Night 기획·운영',
   ],
   awards: [
-    'OpenAI × 조코딩 × 프라이머 AI 해커톤 본선 진출 (2026)',
-    '융합클러스터 2.0 세종DX 해커톤 대상 (2024)',
-    'ICT 학점연계 프로젝트 인턴십 우수성과 (2025)',
+    'ICT 학점연계 프로젝트 인턴십 우수성과전 한국정보산업연합회장상 (2025)',
+    '세종 DX 해커톤 대상 (2024)',
     'INHA SW NET-Zero 공동해커톤 우수상 (2024)',
+    '조코딩 × OpenAI × 프라이머 AI 해커톤 팀 본선 진출 (2026)',
   ],
   education: '상명대학교 소프트웨어학과 졸업',
   contacts: {
