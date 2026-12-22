@@ -8,6 +8,7 @@ import com.kscold.blog.documents.domain.model.PrivateDocumentDownload;
 import com.kscold.blog.documents.domain.model.PrivateDocumentFile;
 import com.kscold.blog.documents.domain.model.PrivateDocumentMetadata;
 import com.kscold.blog.documents.domain.model.PrivateDocumentPolicy;
+import com.kscold.blog.documents.domain.port.out.JobApplicationRepository;
 import com.kscold.blog.documents.domain.port.out.PrivateDocumentRepository;
 import com.kscold.blog.documents.domain.port.out.PrivateDocumentStoragePort;
 import com.kscold.blog.exception.BusinessException;
@@ -29,6 +30,7 @@ public class PrivateDocumentApplicationService implements PrivateDocumentUseCase
 
     private final PrivateDocumentRepository repository;
     private final PrivateDocumentStoragePort storage;
+    private final JobApplicationRepository jobs;
 
     @Override
     public Page<PrivateDocument> search(SearchPrivateDocumentsCommand command) {
@@ -108,6 +110,9 @@ public class PrivateDocumentApplicationService implements PrivateDocumentUseCase
     @Override
     public void delete(String ownerId, String id) {
         PrivateDocument document = getOwnedDocument(ownerId, id);
+        if (jobs.usesDocument(ownerId, id)) {
+            throw new BusinessException(ErrorCode.DOCUMENT_IN_USE);
+        }
         // 객체 삭제가 실패하면 메타데이터를 유지한다. 성공 후 DB 실패도 같은 ID로 재시도할 수 있다.
         storage.delete(document.getObjectKey());
         repository.deleteByIdAndOwnerId(id, ownerId);

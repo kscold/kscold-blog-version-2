@@ -41,6 +41,8 @@ public enum ErrorCode {
     DUPLICATE_EMAIL(HttpStatus.CONFLICT, "E402", "이미 사용 중인 이메일입니다"),
     DUPLICATE_USERNAME(HttpStatus.CONFLICT, "E403", "이미 사용 중인 사용자명입니다"),
     DUPLICATE_SLUG(HttpStatus.CONFLICT, "E404", "이미 사용 중인 슬러그입니다"),
+    JOB_CHANGED(HttpStatus.CONFLICT, "E405", "변경된 공고입니다. 최신 내용을 다시 확인해주세요."),
+    DOCUMENT_IN_USE(HttpStatus.CONFLICT, "E406", "채용 공고에 연결된 파일입니다. 해당 공고에서 먼저 연결을 해제해주세요."),
 
     // 429 요청 한도 초과
     RATE_LIMIT_EXCEEDED(HttpStatus.TOO_MANY_REQUESTS, "E501", "요청이 너무 많습니다"),

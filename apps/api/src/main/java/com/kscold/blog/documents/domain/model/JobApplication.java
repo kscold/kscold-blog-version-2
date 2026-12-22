@@ -1,0 +1,113 @@
+package com.kscold.blog.documents.domain.model;
+
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.annotation.Version;
+import org.springframework.data.mongodb.core.index.CompoundIndex;
+import org.springframework.data.mongodb.core.mapping.Document;
+
+@Getter
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+@Document(collection = "private_job_applications")
+@CompoundIndex(name = "owner_posting", def = "{'ownerId':1, 'postingKey':1}", unique = true)
+@CompoundIndex(name = "owner_job_id", def = "{'ownerId':1, '_id':1}")
+@CompoundIndex(name = "owner_document", def = "{'ownerId':1, 'materials.documentId':1}")
+public class JobApplication {
+    @Id private String id;
+    @Version private Long version;
+    private String ownerId;
+    private String postingKey;
+    private Posting posting;
+    private Progress progress;
+    private List<Material> materials;
+    private String submittedText;
+    private List<Change> history;
+    private Instant createdAt;
+    private Instant updatedAt;
+
+    public enum Stage {
+        SAVED,
+        PREPARING,
+        SUBMITTED,
+        SCREENED,
+        TEST,
+        INTERVIEW,
+        OFFER,
+        HIRED,
+        SCREEN_REJECTED,
+        REJECTED,
+        WITHDRAWN,
+        CLOSED;
+
+        public boolean submitted() {
+            return this != SAVED && this != PREPARING && this != CLOSED;
+        }
+    }
+
+    public enum Kind {
+        JOB,
+        INTERNSHIP,
+        CONTRACT,
+        FREELANCE
+    }
+
+    public enum Purpose {
+        SENT,
+        PREPARATION,
+        REFERENCE
+    }
+
+    public record Posting(
+            String company,
+            String position,
+            String url,
+            String platform,
+            String referrer,
+            String location,
+            Kind kind,
+            String deadline,
+            boolean starred) {}
+
+    // 날짜만 알려진 경우 임의의 시각을 넣지 않는다. 시각이 있을 때는 한국 시간으로 기록한다.
+    public record Progress(
+            Stage stage,
+            String appliedAt,
+            String channel,
+            String nextStep,
+            String nextAt,
+            String notes,
+            boolean archived) {}
+
+    public record Material(
+            Purpose purpose, String label, String documentId, String fileName, String url) {}
+
+    public record Change(Stage stage, boolean archived, Instant recordedAt) {}
+
+    public record Entry(
+            Posting posting, Progress progress, List<Material> materials, String submittedText) {}
+
+    public void revise(Entry entry, Instant now) {
+        if (createdAt == null) createdAt = now;
+        if (progress == null
+                || progress.stage() != entry.progress().stage()
+                || progress.archived() != entry.progress().archived()) {
+            var events = new ArrayList<Change>(history == null ? List.of() : history);
+            events.add(new Change(entry.progress().stage(), entry.progress().archived(), now));
+            history = List.copyOf(events);
+        }
+        posting = entry.posting();
+        postingKey = JobPolicy.key(posting);
+        progress = entry.progress();
+        materials = List.copyOf(entry.materials());
+        submittedText = entry.submittedText();
+        updatedAt = now;
+    }
+}

@@ -11,6 +11,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.head;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -20,6 +21,7 @@ import com.kscold.blog.config.CorsOriginPolicy;
 import com.kscold.blog.config.SecurityConfig;
 import com.kscold.blog.documents.application.dto.SearchPrivateDocumentsCommand;
 import com.kscold.blog.documents.application.dto.UploadPrivateDocumentCommand;
+import com.kscold.blog.documents.application.port.in.JobApplicationUseCase;
 import com.kscold.blog.documents.application.port.in.PrivateDocumentUseCase;
 import com.kscold.blog.documents.domain.model.PrivateDocument;
 import com.kscold.blog.documents.domain.model.PrivateDocumentCategory;
@@ -187,6 +189,11 @@ class PrivateDocumentSecurityTest {
 
     private List<AbstractMockHttpServletRequestBuilder<?>> protectedRequests() {
         return List.of(
+                get("/admin/job-applications"),
+                head("/admin/job-applications"),
+                get("/admin/job-applications/example"),
+                post("/admin/job-applications"),
+                put("/admin/job-applications/example"),
                 get("/admin/documents"),
                 head("/admin/documents"),
                 get("/admin/documents/" + ID),
@@ -211,8 +218,18 @@ class PrivateDocumentSecurityTest {
 
     @Configuration
     @EnableWebMvc
-    @Import({SecurityConfig.class, PrivateDocumentController.class, GlobalExceptionHandler.class})
+    @Import({
+        SecurityConfig.class,
+        PrivateDocumentController.class,
+        JobApplicationController.class,
+        GlobalExceptionHandler.class
+    })
     static class TestConfiguration {
+
+        @Bean
+        JobApplicationUseCase jobs() {
+            return mock(JobApplicationUseCase.class);
+        }
 
         @Bean
         PrivateDocumentUseCase useCase() {

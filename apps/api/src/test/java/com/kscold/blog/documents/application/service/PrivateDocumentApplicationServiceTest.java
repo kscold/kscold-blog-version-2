@@ -16,6 +16,7 @@ import com.kscold.blog.documents.domain.model.PrivateDocumentCategory;
 import com.kscold.blog.documents.domain.model.PrivateDocumentFile;
 import com.kscold.blog.documents.domain.model.PrivateDocumentMetadata;
 import com.kscold.blog.documents.domain.model.PrivateDocumentSearchCriteria;
+import com.kscold.blog.documents.domain.port.out.JobApplicationRepository;
 import com.kscold.blog.documents.domain.port.out.PrivateDocumentRepository;
 import com.kscold.blog.documents.domain.port.out.PrivateDocumentStoragePort;
 import com.kscold.blog.exception.BusinessException;
@@ -37,11 +38,24 @@ class PrivateDocumentApplicationServiceTest {
     private static final String ID = "2f6290f3-4016-454f-807d-264c9cc42d69";
     @Mock private PrivateDocumentRepository repository;
     @Mock private PrivateDocumentStoragePort storage;
+    @Mock private JobApplicationRepository jobs;
     private PrivateDocumentApplicationService service;
 
     @BeforeEach
     void setUp() {
-        service = new PrivateDocumentApplicationService(repository, storage);
+        service = new PrivateDocumentApplicationService(repository, storage, jobs);
+    }
+
+    @Test
+    void preservesDocumentsLinkedToJobApplications() {
+        when(repository.findByIdAndOwnerId(ID, "owner"))
+                .thenReturn(Optional.of(PrivateDocument.builder().id(ID).build()));
+        when(jobs.usesDocument("owner", ID)).thenReturn(true);
+        assertThatThrownBy(() -> service.delete("owner", ID))
+                .isInstanceOf(BusinessException.class)
+                .hasMessageContaining("채용 공고");
+        verifyNoInteractions(storage);
+        verify(repository, never()).deleteByIdAndOwnerId(any(), any());
     }
 
     @Test
