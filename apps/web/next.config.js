@@ -54,6 +54,8 @@ function hansalimFileHeaders() {
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   output: 'standalone',
+  // 저장소 안에 배포용 복사본을 만들어도 서버 진입점은 standalone/apps/web/server.js로 유지한다.
+  outputFileTracingRoot: path.resolve(__dirname, '../..'),
   distDir: process.env.NEXT_DIST_DIR || '.next',
   reactStrictMode: true,
   poweredByHeader: false,
