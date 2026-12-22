@@ -1,5 +1,6 @@
 import { isApplied, rejected, STAGES, type DeadlineType, type JobRow } from '../model/jobTypes';
 import type { TimedJob } from './jobDates';
+import { hiringDefaults, hiringKeywords, interviewsFirst, matchesHiring } from './jobHiring';
 
 export const views = {
   all: '전체',
@@ -19,6 +20,7 @@ export const sorts = {
   next: '다음 일정순',
 };
 export const defaults = {
+  ...hiringDefaults,
   view: 'all' as View,
   query: '',
   stage: '',
@@ -56,10 +58,12 @@ export function jobChannel({ posting, progress }: JobRow) {
 function rank({ posting, progress, timing }: TimedJob) {
   if (isApplied(progress.stage))
     return rejected(progress.stage) || progress.stage === 'WITHDRAWN' ? 1 : 0;
-  if (timing.closed) return 6;
+  if (timing.closed) return 8;
   if (posting.referrer) return 2;
   if (progress.stage === 'PREPARING') return 3;
-  return posting.starred ? 4 : 5;
+  if (matchesHiring(posting, interviewsFirst)) return 4;
+  if (posting.hiringInfo?.fit === 'MISMATCH') return 7;
+  return posting.starred ? 5 : 6;
 }
 
 function matches(row: JobRow, query: string) {
@@ -70,6 +74,7 @@ function matches(row: JobRow, query: string) {
     p.platform,
     p.referrer,
     p.location,
+    ...hiringKeywords(p),
     s.channel,
     STAGES[s.stage],
     s.notes,
@@ -117,7 +122,7 @@ function compare(a: TimedJob, b: TimedJob, sort: JobFilter['sort']) {
   }
 }
 
-function matchesDeadline({ timing }: TimedJob, filter: JobFilter) {
+export function matchesDeadline({ timing }: TimedJob, filter: JobFilter) {
   if (!filter.deadline) return true;
   if (filter.deadline === 'SOON') return timing.soon && (!filter.day || filter.day === timing.day);
   return filter.deadline === (timing.closed ? 'CLOSED' : timing.type);
@@ -129,6 +134,7 @@ export function selectRows(rows: TimedJob[], filter: JobFilter) {
       row =>
         inView(row, filter.view) &&
         matchesDeadline(row, filter) &&
+        matchesHiring(row.posting, filter) &&
         (!filter.stage || filter.stage === row.progress.stage) &&
         (!filter.channel || filter.channel === jobChannel(row)) &&
         matches(row, filter.query)

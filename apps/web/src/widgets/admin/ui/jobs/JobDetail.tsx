@@ -10,6 +10,7 @@ import {
   type Purpose,
 } from '../../model/jobTypes';
 import { StageBadge } from './JobList';
+import { HiringFacts } from './JobHiring';
 
 function FileLink({ item }: { item: JobMaterial }) {
   const id = encodeURIComponent(item.documentId);
@@ -133,6 +134,7 @@ function Facts({ job }: { job: JobDetail }) {
   return (
     <dl className="grid min-w-0 grid-cols-[5rem_minmax(0,1fr)] gap-2 text-sm leading-6">
       <DeadlineFact job={job} />
+      <HiringFacts posting={p} />
       {items
         .filter(([, value]) => value)
         .map(([key, value]) => (

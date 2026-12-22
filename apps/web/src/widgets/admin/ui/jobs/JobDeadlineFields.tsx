@@ -1,42 +1,10 @@
-import { deadlineInfo, koreanTime } from '../../lib/jobDates';
-import {
-  DEADLINES,
-  type DeadlineInfo,
-  type DeadlineType,
-  type JobPosting,
-} from '../../model/jobTypes';
-import { Field, FormSection, JobDateField, inputClass } from './JobField';
+import { deadlineInfo } from '../../lib/jobDates';
+import { DEADLINES, type DeadlineType, type JobPosting } from '../../model/jobTypes';
+import { Field, FormSection, JobDateField, Verification, inputClass } from './JobField';
 
 interface Props {
   posting: JobPosting;
   patch: (change: Partial<JobPosting>) => void;
-}
-
-function Verification({ info, patch }: { info: DeadlineInfo; patch: Props['patch'] }) {
-  const today = koreanTime().slice(0, 10);
-  const set = (checkedOn: string) => patch({ deadlineInfo: { ...info, checkedOn } });
-  return (
-    <div className="flex min-w-0 items-end gap-1.5 sm:col-span-2">
-      <div className="min-w-0 flex-1">
-        <Field name="공고 확인일">
-          <input
-            className={inputClass}
-            type="date"
-            max={today}
-            value={info.checkedOn}
-            onChange={event => set(event.target.value)}
-          />
-        </Field>
-      </div>
-      <button
-        type="button"
-        className="min-h-11 shrink-0 rounded-lg bg-surface-100 px-2.5 text-xs font-bold text-surface-800 hover:bg-surface-200"
-        onClick={() => set(today)}
-      >
-        오늘 확인
-      </button>
-    </div>
-  );
 }
 
 export function JobDeadlineFields({ posting, patch }: Props) {
@@ -84,7 +52,11 @@ export function JobDeadlineFields({ posting, patch }: Props) {
           }
         />
       </Field>
-      <Verification info={info} patch={patch} />
+      <Verification
+        name="공고 확인일"
+        value={info.checkedOn}
+        set={checkedOn => patch({ deadlineInfo: { ...info, checkedOn } })}
+      />
     </FormSection>
   );
 }

@@ -2,6 +2,7 @@ import { ArrowUpRight, ChevronLeft, ChevronRight, FileText, Star } from 'lucide-
 
 import { jobDate, type TimedJob } from '../../lib/jobDates';
 import { jobChannel, pageSize } from '../../lib/jobFilters';
+import { HiringLine } from './JobHiring';
 import { DEADLINES, isApplied, STAGES, type JobRow, type Stage } from '../../model/jobTypes';
 
 const styles: Record<Stage, string> = {
@@ -99,12 +100,18 @@ function Entry({ row, open }: { row: TimedJob; open: () => void }) {
             <span className="min-w-0 [overflow-wrap:anywhere]">{p.company}</span>
           </button>
           <div className="mt-1 text-sm text-surface-700 [overflow-wrap:anywhere]">{p.position}</div>
+          <div className="hidden xl:block">
+            <HiringLine posting={p} />
+          </div>
         </div>
         <div className="space-y-1.5 text-right xl:text-left">
           <StageBadge stage={s.stage} />
           <div className="max-w-28 [overflow-wrap:anywhere]">{jobChannel(row) || '경로 미정'}</div>
         </div>
         <div className="col-span-2 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 xl:col-span-1 xl:grid">
+          <div className="w-full xl:hidden">
+            <HiringLine posting={p} />
+          </div>
           <Schedule row={row} />
           <Materials row={row} />
         </div>

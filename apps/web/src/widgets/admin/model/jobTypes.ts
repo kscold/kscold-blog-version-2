@@ -1,3 +1,5 @@
+import type { HiringInfo } from './jobHiring';
+
 export const STAGES = {
   SAVED: '예비 후보',
   PREPARING: '지원 준비',
@@ -59,6 +61,7 @@ export interface JobPosting {
   kind: keyof typeof KINDS;
   deadline: string;
   deadlineInfo?: DeadlineInfo | null;
+  hiringInfo?: HiringInfo | null;
   starred: boolean;
 }
 

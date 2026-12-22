@@ -11,6 +11,7 @@ import {
 } from '../../lib/jobFilters';
 import type { TimedJob } from '../../lib/jobDates';
 import { DEADLINES, STAGES } from '../../model/jobTypes';
+import { HiringFilters, hasHiringFilters } from './HiringFilters';
 
 type Props = { rows: TimedJob[]; value: JobFilter; change: (update: Partial<JobFilter>) => void };
 const select =
@@ -137,7 +138,7 @@ function MoreFilters({ rows, value, change }: Props) {
   ).sort();
   return (
     <>
-      <div className="col-span-2 flex min-w-0 items-center gap-2 lg:col-span-1">
+      <div className="col-span-2 flex min-w-0 items-center gap-2">
         <JobSearch value={value} change={change} />
         <button
           type="button"
@@ -186,7 +187,7 @@ function MoreFilters({ rows, value, change }: Props) {
 export function JobFilters(props: Props) {
   const { value, change } = props;
   return (
-    <div className="grid min-w-0 grid-cols-2 gap-2 lg:grid-cols-[minmax(11rem,1fr)_repeat(4,minmax(0,9rem))]">
+    <div className="grid min-w-0 grid-cols-2 gap-2 lg:grid-cols-3 xl:grid-cols-[minmax(8rem,1fr)_repeat(5,minmax(0,10rem))]">
       <MoreFilters {...props} />
       <select
         aria-label="마감 필터"
@@ -209,6 +210,7 @@ export function JobFilters(props: Props) {
         ))}
       </select>
       <JobSort value={value} change={change} />
+      <HiringFilters {...props} select={select} />
     </div>
   );
 }
@@ -219,6 +221,7 @@ export function ResetFilters({ value, change }: Pick<Props, 'value' | 'change'>)
     !value.stage &&
     !value.channel &&
     !value.deadline &&
+    !hasHiringFilters(value) &&
     value.sort === defaults.sort
   )
     return null;

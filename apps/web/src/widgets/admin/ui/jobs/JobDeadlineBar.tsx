@@ -1,6 +1,7 @@
 import { CalendarClock } from 'lucide-react';
 import type { TimedJob } from '../../lib/jobDates';
 import { defaults, type JobFilter } from '../../lib/jobFilters';
+import { matchesHiring } from '../../lib/jobHiring';
 
 interface Props {
   rows: TimedJob[];
@@ -28,12 +29,18 @@ function timeRange(values: string[]) {
 }
 
 export function JobDeadlineBar({ rows, value, change }: Props) {
-  const { days, total } = upcoming(rows);
+  const { days, total } = upcoming(rows.filter(row => matchesHiring(row.posting, value)));
   const selected = value.deadline === 'SOON';
   if (value.view === 'archive' || (!total && !selected)) return null;
   function choose(day: string) {
-    if (selected && day === value.day) return change(defaults);
-    change({ ...defaults, view: 'candidates', sort: 'deadline', deadline: 'SOON', day });
+    const { fit, hiring, english, certificate, experience } = value;
+    const base = { ...defaults, fit, hiring, english, certificate, experience };
+    if (selected && day === value.day)
+      return change({
+        ...base,
+        view: fit || hiring || english || certificate || experience ? 'candidates' : 'all',
+      });
+    change({ ...base, view: 'candidates', sort: 'deadline', deadline: 'SOON', day });
   }
   const button =
     'inline-flex min-h-10 shrink-0 items-center justify-center gap-1.5 rounded-lg px-2.5 text-sm font-semibold tabular-nums transition-colors focus-visible:-outline-offset-2';

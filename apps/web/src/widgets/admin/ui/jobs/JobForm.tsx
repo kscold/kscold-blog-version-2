@@ -13,6 +13,7 @@ import {
 import { Field, FormSection, JobDateField, inputClass } from './JobField';
 import { JobMaterials } from './JobMaterials';
 import { JobDeadlineFields } from './JobDeadlineFields';
+import { JobHiringFields } from './JobHiringFields';
 
 function PostingFields({
   posting: p,
@@ -172,8 +173,13 @@ export function JobForm({ initial, submit, busy, uploading, dirty }: FormProps) 
     dirty();
     set(current => ({ ...current, ...patch }));
   }
-  const patchPosting = (patch: Partial<JobPosting>) =>
-    update({ posting: { ...posting, ...patch } });
+  function patchPosting(patch: Partial<JobPosting>) {
+    const next = { ...posting, ...patch };
+    if (posting.hiringInfo && ('url' in patch || 'company' in patch || 'position' in patch)) {
+      next.hiringInfo = { ...posting.hiringInfo, checkedOn: '', sourceUrl: '', fit: 'UNKNOWN' };
+    }
+    update({ posting: next });
+  }
   function save() {
     if (
       !applied &&
@@ -215,6 +221,7 @@ export function JobForm({ initial, submit, busy, uploading, dirty }: FormProps) 
         />
         <PostingFields posting={posting} patch={patchPosting} />
         <JobDeadlineFields posting={posting} patch={patchPosting} />
+        <JobHiringFields posting={posting} patch={patchPosting} />
         <JobMaterials
           items={draft.materials}
           applied={applied}
