@@ -101,11 +101,12 @@ jobs:
           pnpm --dir apps/web build
 
       - name: Playwright 브라우저 설정
-        run: pnpm --dir apps/web exec playwright install --with-deps chromium
+        run: pnpm --dir apps/web exec playwright install --with-deps chromium webkit
 
       - name: 브라우저 E2E 검사
         env:
           PLAYWRIGHT_BASE_URL: http://127.0.0.1:3101
+          PLAYWRIGHT_WEBKIT_SELECT: '1'
         run: |
           node apps/web/e2e/support/build-api-stub.mjs &
           stub_pid=$!

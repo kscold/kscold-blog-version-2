@@ -145,6 +145,12 @@
   .admin-workspace #post-category::picker(select) {
     inline-size: anchor-size(width);
   }
+
+  /* WebKit에서도 체크 표시 옆의 긴 단어가 목록을 밀어내지 않게 한다. */
+  .admin-workspace #post-category option {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+  }
 }
 
 /* 한글이 글자 단위로 끊기지 않게 관리자 화면 전체를 단어 단위 줄바꿈으로 맞춘다. */

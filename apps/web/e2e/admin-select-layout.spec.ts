@@ -25,6 +25,13 @@ for (const width of [360, 1440]) {
           parent: 'root',
           restricted: true,
         },
+        {
+          id: 'korean',
+          name: '인공지능 서비스를 개발하는 과정에서 만난 여러 사례와 긴 카테고리 이름',
+          slug: 'examples',
+          depth: 1,
+          parent: 'root',
+        },
       ])
     );
     await page.goto('/admin/posts/new');
@@ -37,8 +44,13 @@ for (const width of [360, 1440]) {
     );
     if (customizable) {
       await expect
-        .poll(() => select.evaluate(node => node.scrollWidth - node.clientWidth))
-        .toBeLessThanOrEqual(1);
+        .poll(() =>
+          select.evaluate(
+            node =>
+              node.scrollWidth <= node.clientWidth + 1 && node.scrollHeight <= node.clientHeight + 1
+          )
+        )
+        .toBe(true);
       await select.click();
       await expect
         .poll(() =>
@@ -52,7 +64,8 @@ for (const width of [360, 1440]) {
                   item.width > 0 &&
                   item.left >= box.left - 1 &&
                   item.right <= box.right + 1 &&
-                  option.scrollWidth <= option.clientWidth + 1
+                  option.scrollWidth <= option.clientWidth + 1 &&
+                  option.scrollHeight <= option.clientHeight + 1
                 );
               })
             );
@@ -62,6 +75,8 @@ for (const width of [360, 1440]) {
       await page.keyboard.press('Escape');
       await expect(select).toHaveValue('long');
     }
+    await select.selectOption('korean');
+    await expect(select).toHaveValue('korean');
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
       true
     );

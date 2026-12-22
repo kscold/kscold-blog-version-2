@@ -39,5 +39,15 @@ export default defineConfig({
       name: 'chromium',
       use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 960 } },
     },
+    // 기본 선택창의 줄바꿈이 브라우저마다 달라 발행 패널만 WebKit에서도 검사한다.
+    ...(process.env.PLAYWRIGHT_WEBKIT_SELECT === '1'
+      ? [
+          {
+            name: 'webkit-select',
+            testMatch: '**/admin-select-layout.spec.ts',
+            use: { ...devices['Desktop Safari'] },
+          },
+        ]
+      : []),
   ],
 });
