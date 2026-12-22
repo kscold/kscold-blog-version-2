@@ -109,6 +109,15 @@ public class JobApplication {
         CONDITIONAL
     }
 
+    // 공고에 명시된 자격 요건과 별개로 관리자가 판단한 직무 적합도다.
+    public enum RoleFit {
+        UNKNOWN,
+        MATCH,
+        CHECK,
+        STRETCH,
+        MISMATCH
+    }
+
     // 최소 경력 0은 신입 가능 또는 연차 무관, null은 확인되지 않은 경우다.
     public record HiringInfo(
             HiringType type,
@@ -116,6 +125,7 @@ public class JobApplication {
             EnglishType english,
             String englishNote,
             CertificateType certificate,
+            RoleFit fit,
             Integer minimumYears,
             String requirements,
             String checkedOn,

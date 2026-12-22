@@ -65,7 +65,7 @@ class JobApplicationControllerTest {
                         {"posting":{"company":" 예시 ","position":"서버","kind":"JOB",
                           "deadlineInfo":{"type":"ROLLING","checkedOn":"2025-03-01"},
                           "hiringInfo":{"type":"CONDITIONAL","summary":" 필요 시 과제 ","checkedOn":"2025-03-04",
-                            "english":"TEST","englishNote":"영어 필기","minimumYears":2,
+                            "english":"TEST","englishNote":"영어 필기","minimumYears":2,"fit":"CHECK",
                             "certificate":"PREFERRED","requirements":" 자격증 우대 "}},
                          "progress":{"stage":"SAVED"},"materials":[{"purpose":"PREPARATION","label":"초안"}]}
                         """))
@@ -82,6 +82,7 @@ class JobApplicationControllerTest {
                 .andExpect(jsonPath("$.data.posting.hiringInfo.englishNote").value("영어 필기"))
                 .andExpect(jsonPath("$.data.posting.hiringInfo.minimumYears").value(2))
                 .andExpect(jsonPath("$.data.posting.hiringInfo.certificate").value("PREFERRED"))
+                .andExpect(jsonPath("$.data.posting.hiringInfo.fit").value("CHECK"))
                 .andExpect(jsonPath("$.data.posting.hiringInfo.requirements").value("자격증 우대"))
                 .andExpect(jsonPath("$.data.posting.hiringInfo.summary").value("필요 시 과제"))
                 .andExpect(jsonPath("$.data.posting.hiringInfo.checkedOn").value("2025-03-04"))

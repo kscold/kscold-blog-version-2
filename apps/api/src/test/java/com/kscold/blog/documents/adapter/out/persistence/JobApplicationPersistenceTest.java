@@ -32,6 +32,7 @@ class JobApplicationPersistenceTest {
                     EnglishType.UNLISTED,
                     "",
                     CertificateType.PREFERRED,
+                    RoleFit.CHECK,
                     0,
                     "기사 우대",
                     "2025-01-02",
