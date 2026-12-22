@@ -50,7 +50,8 @@ public class SaveJobRequest {
             @Size(max = 120) String location,
             @NotNull JobApplication.Kind kind,
             @Size(max = 16) String deadline,
-            boolean starred) {
+            boolean starred,
+            @Valid DeadlineRequest deadlineInfo) {
         JobApplication.Posting toPosting() {
             return new JobApplication.Posting(
                     text(company),
@@ -61,7 +62,17 @@ public class SaveJobRequest {
                     text(location),
                     kind,
                     text(deadline),
-                    starred);
+                    starred,
+                    deadlineInfo == null ? null : deadlineInfo.toInfo());
+        }
+    }
+
+    public record DeadlineRequest(
+            @NotNull JobApplication.DeadlineType type,
+            @Size(max = 10) String checkedOn,
+            @Size(max = 2048) String sourceUrl) {
+        JobApplication.DeadlineInfo toInfo() {
+            return new JobApplication.DeadlineInfo(type, text(checkedOn), text(sourceUrl));
         }
     }
 

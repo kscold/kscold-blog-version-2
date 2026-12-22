@@ -65,6 +65,18 @@ public class JobApplication {
         REFERENCE
     }
 
+    // 공고가 닫혀도 이미 제출한 지원서의 전형 단계는 바뀌지 않는다.
+    public enum DeadlineType {
+        UNKNOWN,
+        FIXED,
+        UNTIL_FILLED,
+        ROLLING,
+        UNSPECIFIED,
+        CLOSED
+    }
+
+    public record DeadlineInfo(DeadlineType type, String checkedOn, String sourceUrl) {}
+
     public record Posting(
             String company,
             String position,
@@ -74,7 +86,28 @@ public class JobApplication {
             String location,
             Kind kind,
             String deadline,
-            boolean starred) {}
+            boolean starred,
+            DeadlineInfo deadlineInfo) {
+        // 구버전 화면에서 메모 등을 수정할 때 같은 공고의 확인 기록을 잃지 않는다.
+        private Posting retainingEvidence(Posting previous) {
+            if (deadlineInfo != null
+                    || previous == null
+                    || previous.deadlineInfo == null
+                    || !url.equals(previous.url)
+                    || !deadline.equals(previous.deadline)) return this;
+            return new Posting(
+                    company,
+                    position,
+                    url,
+                    platform,
+                    referrer,
+                    location,
+                    kind,
+                    deadline,
+                    starred,
+                    previous.deadlineInfo);
+        }
+    }
 
     // 날짜만 알려진 경우 임의의 시각을 넣지 않는다. 시각이 있을 때는 한국 시간으로 기록한다.
     public record Progress(
@@ -103,7 +136,7 @@ public class JobApplication {
             events.add(new Change(entry.progress().stage(), entry.progress().archived(), now));
             history = List.copyOf(events);
         }
-        posting = entry.posting();
+        posting = entry.posting().retainingEvidence(posting);
         postingKey = JobPolicy.key(posting);
         progress = entry.progress();
         materials = List.copyOf(entry.materials());

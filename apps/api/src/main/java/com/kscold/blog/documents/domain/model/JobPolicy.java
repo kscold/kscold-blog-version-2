@@ -1,5 +1,6 @@
 package com.kscold.blog.documents.domain.model;
 
+import com.kscold.blog.documents.domain.model.JobApplication.DeadlineType;
 import com.kscold.blog.documents.domain.model.JobApplication.Entry;
 import com.kscold.blog.documents.domain.model.JobApplication.Material;
 import com.kscold.blog.documents.domain.model.JobApplication.Posting;
@@ -24,7 +25,7 @@ public final class JobPolicy {
         var posting = entry.posting();
         var progress = entry.progress();
         if (!posting.url().isEmpty()) url(posting.url());
-        checkDate(posting.deadline());
+        checkDeadline(posting);
         checkDate(progress.nextAt());
         checkDate(progress.appliedAt());
         boolean submitted = progress.stage().submitted();
@@ -49,6 +50,28 @@ public final class JobPolicy {
                 if (!documents.add(item.documentId()) || !item.url().isEmpty())
                     throw invalid("연결할 문서가 중복되거나 링크가 함께 입력됐습니다.");
             } else if (!item.url().isEmpty()) url(item.url());
+        }
+    }
+
+    private static void checkDeadline(Posting posting) {
+        checkDate(posting.deadline());
+        var info = posting.deadlineInfo();
+        if (info == null) return;
+        if (info.type() == DeadlineType.FIXED && posting.deadline().isEmpty()) {
+            throw invalid("마감일을 입력해주세요.");
+        }
+        if (info.type() != DeadlineType.FIXED
+                && info.type() != DeadlineType.CLOSED
+                && !posting.deadline().isEmpty()) {
+            throw invalid("공고의 마감 구분과 날짜를 확인해주세요.");
+        }
+        if (!info.sourceUrl().isEmpty()) url(info.sourceUrl());
+        if (!info.checkedOn().isEmpty()) {
+            checkDate(info.checkedOn());
+            if (info.checkedOn().length() != 10
+                    || LocalDate.parse(info.checkedOn()).isAfter(LocalDate.now(SEOUL))) {
+                throw invalid("공고 확인일은 오늘까지의 날짜만 입력해주세요.");
+            }
         }
     }
 

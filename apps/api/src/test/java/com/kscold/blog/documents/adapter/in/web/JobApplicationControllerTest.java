@@ -62,7 +62,8 @@ class JobApplicationControllerTest {
                                 .contentType("application/json")
                                 .content(
                                         """
-                        {"posting":{"company":" 예시 ","position":"서버","kind":"JOB"},
+                        {"posting":{"company":" 예시 ","position":"서버","kind":"JOB",
+                          "deadlineInfo":{"type":"ROLLING","checkedOn":"2025-03-01"}},
                          "progress":{"stage":"SAVED"},"materials":[{"purpose":"PREPARATION","label":"초안"}]}
                         """))
                 .andExpect(status().isCreated())
@@ -71,6 +72,8 @@ class JobApplicationControllerTest {
                 .andExpect(jsonPath("$.data.ownerId").doesNotExist())
                 .andExpect(jsonPath("$.data.postingKey").doesNotExist())
                 .andExpect(jsonPath("$.data.posting.company").value("예시"))
+                .andExpect(jsonPath("$.data.posting.deadlineInfo.type").value("ROLLING"))
+                .andExpect(jsonPath("$.data.posting.deadlineInfo.checkedOn").value("2025-03-01"))
                 .andExpect(jsonPath("$.data.history[0].stage").value("SAVED"));
     }
 

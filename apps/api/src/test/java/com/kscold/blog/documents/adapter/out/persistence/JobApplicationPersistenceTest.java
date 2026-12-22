@@ -63,6 +63,8 @@ class JobApplicationPersistenceTest {
             assertThat(saved.getProgress().appliedAt()).isEqualTo("2025-01-01");
             var first = service.list("one", 0, 1);
             assertThat(first.getTotalElements()).isEqualTo(1);
+            assertThat(first.getContent().getFirst().getPosting().deadlineInfo())
+                    .isEqualTo(new DeadlineInfo(DeadlineType.UNTIL_FILLED, "2025-01-01", ""));
             assertThat(first.getContent().getFirst().getSubmittedText()).isNull();
             assertThat(first.getContent().getFirst().getHistory()).isNull();
             assertThat(service.list("one", 1, 1)).isEmpty();
@@ -80,7 +82,8 @@ class JobApplicationPersistenceTest {
                         "",
                         Kind.JOB,
                         "",
-                        true);
+                        true,
+                        new DeadlineInfo(DeadlineType.UNTIL_FILLED, "2025-01-01", ""));
         var progress =
                 new Progress(
                         stage,
