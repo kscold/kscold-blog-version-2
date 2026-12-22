@@ -28,10 +28,10 @@ export const COLDINGBLOX_CHANNELS: ColdingBloxChannel[] = [
 
 export const LANDING_COPY = {
   ko: {
-    gameName: '모래벌레 탈출',
+    gameName: '도망쳐! 술래가 바뀐다',
     gameSummary:
-      '사막의 모래벌레부터 우주의 혜성생물까지, 다섯 술래를 따돌리세요. 수정을 모으고 아이템 두 칸을 채워 더 멀리 달려 보세요.',
-    posterAlt: '사막에서 모래벌레를 따돌리는 주자',
+      '사막에서 모래벌레를 따돌렸더니 빙하에선 물범이 쫓아와요! 다섯 월드를 달리는 장애물 추격전에서 수정을 모으고 아이템 두 칸을 채워 보세요.',
+    posterAlt: '사막에서 첫 술래 모래벌레를 따돌리는 주자',
     trailer: '사막부터 우주 정거장까지 24초 플레이 영상',
     play: '로블록스에서 플레이',
     playNote: '로블록스에서 연령 확인을 마친 만 16세 이상 이용 가능',
@@ -49,10 +49,10 @@ export const LANDING_COPY = {
     switchLanguage: 'English',
   },
   en: {
-    gameName: 'Sand Worm Escape',
+    gameName: 'Run! The Chaser Changes',
     gameSummary:
-      'Outrun five chasers, from the Sand Worm to the Comet Critter. Collect crystals and fill two item slots on your way to space.',
-    posterAlt: 'A runner racing away from a sand worm in the desert',
+      'Outrun the sandworm in the desert, then dodge a seal on the ice! Collect crystals and carry two items as you race through five worlds in this chase obby.',
+    posterAlt: 'A runner racing away from the first chaser, a sand worm, in the desert',
     trailer: 'Watch 24 seconds of gameplay from the desert to the space station',
     play: 'Play on Roblox',
     playNote: 'Available to age-verified players 16+ on Roblox',
