@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { koreanTime } from '../../lib/jobDates';
+import { deadlineInfo, koreanTime } from '../../lib/jobDates';
 import {
   isApplied,
   KINDS,
@@ -12,6 +12,7 @@ import {
 } from '../../model/jobTypes';
 import { Field, FormSection, JobDateField, inputClass } from './JobField';
 import { JobMaterials } from './JobMaterials';
+import { JobDeadlineFields } from './JobDeadlineFields';
 
 function PostingFields({
   posting: p,
@@ -47,7 +48,12 @@ function PostingFields({
           placeholder="https://"
           maxLength={2048}
           value={p.url}
-          onChange={e => patch({ url: e.target.value })}
+          onChange={e =>
+            patch({
+              url: e.target.value,
+              deadlineInfo: { ...deadlineInfo(p), checkedOn: '', sourceUrl: '' },
+            })
+          }
         />
       </Field>
       <Field name="공고 출처">
@@ -88,7 +94,6 @@ function PostingFields({
           onChange={e => patch({ location: e.target.value })}
         />
       </Field>
-      <JobDateField name="마감일" value={p.deadline} set={deadline => patch({ deadline })} />
       <label className="flex min-h-10 items-center gap-2 text-sm font-semibold">
         <input
           type="checkbox"
@@ -167,6 +172,8 @@ export function JobForm({ initial, submit, busy, uploading, dirty }: FormProps) 
     dirty();
     set(current => ({ ...current, ...patch }));
   }
+  const patchPosting = (patch: Partial<JobPosting>) =>
+    update({ posting: { ...posting, ...patch } });
   function save() {
     if (
       !applied &&
@@ -206,7 +213,8 @@ export function JobForm({ initial, submit, busy, uploading, dirty }: FormProps) 
           platform={posting.platform}
           patch={p => update({ progress: { ...progress, ...p } })}
         />
-        <PostingFields posting={posting} patch={p => update({ posting: { ...posting, ...p } })} />
+        <PostingFields posting={posting} patch={patchPosting} />
+        <JobDeadlineFields posting={posting} patch={patchPosting} />
         <JobMaterials
           items={draft.materials}
           applied={applied}

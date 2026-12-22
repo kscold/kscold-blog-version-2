@@ -1,6 +1,7 @@
 import { ArrowUpRight, Download, FileText, Link2, Paperclip } from 'lucide-react';
-import { jobDate, koreanTime } from '../../lib/jobDates';
+import { deadlineInfo, jobDate, koreanTime, withTiming } from '../../lib/jobDates';
 import {
+  DEADLINES,
   KINDS,
   PURPOSES,
   STAGES,
@@ -83,6 +84,41 @@ function Materials({ items, purpose }: { items: JobMaterial[]; purpose: Purpose 
   );
 }
 
+function DeadlineFact({ job }: { job: JobDetail }) {
+  const { posting } = job;
+  const { type, sourceUrl, checkedOn } = deadlineInfo(posting);
+  const { closed } = withTiming(job, koreanTime()).timing;
+  const link = sourceUrl || posting.url;
+  const site = sourceUrl ? new URL(sourceUrl).hostname : posting.platform;
+  const date = posting.deadline ? jobDate(posting.deadline) : '';
+  return (
+    <>
+      <dt className="text-surface-600">공고 마감</dt>
+      <dd className="min-w-0 font-medium [overflow-wrap:anywhere]">
+        {closed ? [DEADLINES.CLOSED, date].filter(Boolean).join(' · ') : date || DEADLINES[type]}
+        {posting.deadline.includes('T') && (
+          <span className="ml-1 text-xs text-surface-600">한국 시간</span>
+        )}
+        {(checkedOn || sourceUrl) && (
+          <div className="flex flex-wrap items-center gap-x-2 text-xs text-surface-600">
+            {link && (
+              <a
+                className="inline-flex min-h-8 items-center gap-1 font-semibold text-sky-800 hover:underline"
+                href={link}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {site ? site + ' 기준' : '마감 근거'} <ArrowUpRight size={14} aria-hidden />
+              </a>
+            )}
+            {checkedOn && <span>{jobDate(checkedOn)} 확인</span>}
+          </div>
+        )}
+      </dd>
+    </>
+  );
+}
+
 function Facts({ job }: { job: JobDetail }) {
   const { progress: s, posting: p } = job;
   const items = [
@@ -91,12 +127,12 @@ function Facts({ job }: { job: JobDetail }) {
     ['추천인', p.referrer],
     ['공고 출처', p.platform],
     ['근무지', p.location],
-    ['공고 마감', jobDate(p.deadline)],
     ['다음 일정', s.nextAt && jobDate(s.nextAt)],
     ['다음 할 일', s.nextStep],
   ];
   return (
     <dl className="grid min-w-0 grid-cols-[5rem_minmax(0,1fr)] gap-2 text-sm leading-6">
+      <DeadlineFact job={job} />
       {items
         .filter(([, value]) => value)
         .map(([key, value]) => (

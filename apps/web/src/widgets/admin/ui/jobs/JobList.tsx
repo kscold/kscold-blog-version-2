@@ -1,8 +1,8 @@
 import { ArrowUpRight, ChevronLeft, ChevronRight, FileText, Star } from 'lucide-react';
 
-import { jobDate, deadlineLabel } from '../../lib/jobDates';
+import { jobDate, type TimedJob } from '../../lib/jobDates';
 import { jobChannel, pageSize } from '../../lib/jobFilters';
-import { isApplied, STAGES, type JobRow, type Stage } from '../../model/jobTypes';
+import { DEADLINES, isApplied, STAGES, type JobRow, type Stage } from '../../model/jobTypes';
 
 const styles: Record<Stage, string> = {
   SAVED: 'bg-surface-100 text-surface-700',
@@ -30,15 +30,21 @@ export function StageBadge({ stage }: { stage: Stage }) {
   );
 }
 
-function Schedule({ row, now }: { row: JobRow; now: string }) {
-  const { posting: p, progress: s } = row;
-  const due = deadlineLabel(p.deadline, now);
+function Schedule({ row }: { row: TimedJob }) {
+  const { posting: p, progress: s, timing } = row;
   if (s.appliedAt)
     return <span className="tabular-nums">지원 {jobDate(s.appliedAt).slice(0, 10)}</span>;
-  if (!p.deadline) return <span className="text-surface-500">마감일 미지정</span>;
+  if (!p.deadline)
+    return (
+      <span className="text-surface-600">{DEADLINES[timing.closed ? 'CLOSED' : timing.type]}</span>
+    );
   return (
-    <span className="tabular-nums">
-      {jobDate(p.deadline).slice(0, 10)} {due && <strong className="text-amber-800">{due}</strong>}
+    <span className="flex flex-wrap items-center gap-x-2 tabular-nums">
+      <time dateTime={p.deadline} className="whitespace-nowrap">
+        {jobDate(p.deadline)}
+      </time>
+      {timing.closed && <strong className="text-surface-600">마감</strong>}
+      {timing.soon && <strong className="text-amber-800">{timing.countdown}</strong>}
     </span>
   );
 }
@@ -71,7 +77,7 @@ function Materials({ row }: { row: JobRow }) {
   );
 }
 
-function Entry({ row, now, open }: { row: JobRow; now: string; open: () => void }) {
+function Entry({ row, open }: { row: TimedJob; open: () => void }) {
   const { posting: p, progress: s } = row;
   return (
     <li className="group relative border-b border-surface-200 bg-white transition-colors hover:bg-surface-50">
@@ -99,7 +105,7 @@ function Entry({ row, now, open }: { row: JobRow; now: string; open: () => void 
           <div className="max-w-28 [overflow-wrap:anywhere]">{jobChannel(row) || '경로 미정'}</div>
         </div>
         <div className="col-span-2 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 xl:col-span-1 xl:grid">
-          <Schedule row={row} now={now} />
+          <Schedule row={row} />
           <Materials row={row} />
         </div>
         <div className="min-w-0 space-y-1">
@@ -130,15 +136,7 @@ function Entry({ row, now, open }: { row: JobRow; now: string; open: () => void 
   );
 }
 
-export function JobList({
-  rows,
-  now,
-  open,
-}: {
-  rows: JobRow[];
-  now: string;
-  open: (id: string) => void;
-}) {
+export function JobList({ rows, open }: { rows: TimedJob[]; open: (id: string) => void }) {
   return (
     <div className="overflow-hidden rounded-lg border border-surface-200">
       <div
@@ -153,7 +151,7 @@ export function JobList({
       </div>
       <ul aria-label="공고 목록" className="[&>li:last-child]:border-0">
         {rows.map(row => (
-          <Entry key={row.id} row={row} now={now} open={() => open(row.id)} />
+          <Entry key={row.id} row={row} open={() => open(row.id)} />
         ))}
       </ul>
     </div>

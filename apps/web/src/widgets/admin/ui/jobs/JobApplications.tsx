@@ -8,13 +8,14 @@ import { ADMIN_JOBS } from '@/shared/config/adminNavigation';
 import Button from '@/shared/ui/Button';
 import { fetchJobRows } from '../../api/jobsApi';
 import { documentErrorMessage } from '../../lib/adminDocuments';
-import { koreanTime } from '../../lib/jobDates';
+import { koreanTime, withTiming } from '../../lib/jobDates';
 import { defaults, pageSize, selectRows, views, type JobFilter } from '../../lib/jobFilters';
 import { STAGES, type JobDetail } from '../../model/jobTypes';
 import { AdminDocumentAccessGate } from '../documents/AdminDocumentAccessGate';
 import { JobDialog } from './JobDialog';
+import { JobDeadlineBar } from './JobDeadlineBar';
 import { JobList, JobPager } from './JobList';
-import { JobFilters, JobViews, ArchiveView, JobSort } from './JobFilters';
+import { JobFilters, JobViews, ArchiveView, ResetFilters } from './JobFilters';
 
 export function JobApplications() {
   return (
@@ -24,7 +25,7 @@ export function JobApplications() {
   );
 }
 
-function useBoard() {
+function useBoard(now: string) {
   const owner = useAuthStore(s => s.user?.id ?? '');
   const client = useQueryClient();
   const [value, filter] = useState(defaults);
@@ -40,7 +41,7 @@ function useBoard() {
     enabled: !!owner,
     refetchOnWindowFocus: true,
   });
-  const rows = query.data ?? [];
+  const rows = (query.data ?? []).map(row => withTiming(row, now));
   const selected = selectRows(rows, value);
   const current = Math.min(page, Math.max(0, Math.ceil(selected.length / pageSize) - 1));
   function change(update: Partial<JobFilter>) {
@@ -54,7 +55,9 @@ function useBoard() {
     const status = job.progress.archived ? '보관함' : STAGES[job.progress.stage];
     notify(job.posting.company + ' · ' + status + ' 저장 완료');
     if (!previous) {
-      const index = selectRows([...rows, job], defaults).findIndex(row => row.id === job.id);
+      const index = selectRows([...rows, withTiming(job, now)], defaults).findIndex(
+        row => row.id === job.id
+      );
       setPage(Math.floor(index / pageSize));
       filter(defaults);
     }
@@ -79,15 +82,15 @@ type Board = ReturnType<typeof useBoard>;
 
 function Heading({ board: b }: { board: Board }) {
   return (
-    <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
-      <div className="flex flex-wrap items-center gap-3">
-        <h1 className="text-2xl font-extrabold text-surface-900 sm:text-3xl">채용 공고</h1>
+    <header className="flex flex-wrap items-center justify-between gap-x-1 gap-y-2">
+      <div className="flex flex-wrap items-center gap-1.5 sm:gap-3">
+        <h1 className="text-xl font-extrabold text-surface-900 sm:text-3xl">채용 공고</h1>
         <span className="inline-flex items-center gap-1 text-xs font-semibold text-surface-600">
           <LockKeyhole size={14} aria-hidden />
           비공개
         </span>
       </div>
-      <div className="flex w-full min-w-0 flex-wrap items-center gap-2 sm:w-auto">
+      <div className="flex min-w-0 items-center gap-0.5 sm:gap-2">
         <ArchiveView rows={b.rows} value={b.value} change={b.change} />
         <button
           className="mr-auto grid size-11 shrink-0 place-items-center rounded-lg text-surface-700 hover:bg-surface-100"
@@ -98,9 +101,15 @@ function Heading({ board: b }: { board: Board }) {
         >
           <RefreshCw className={b.query.isFetching ? 'animate-spin' : ''} aria-hidden size={17} />
         </button>
-        <Button type="button" size="sm" className="min-h-11 gap-1.5" onClick={() => b.open('')}>
-          <Plus size={17} aria-hidden />
-          공고 등록
+        <Button
+          type="button"
+          title="공고 등록"
+          size="sm"
+          className="min-h-11 gap-1.5 max-sm:size-11 max-sm:p-0"
+          onClick={() => b.open('')}
+        >
+          <Plus size={18} aria-hidden />
+          <span className="max-sm:sr-only">공고 등록</span>
         </Button>
       </div>
     </header>
@@ -146,12 +155,17 @@ function Status({ board: b }: { board: Board }) {
 }
 
 function Workspace() {
-  const b = useBoard();
   const top = useRef<HTMLHeadingElement>(null);
   const [now, setNow] = useState(() => koreanTime());
+  const b = useBoard(now);
   useEffect(() => {
-    const timer = window.setInterval(() => setNow(koreanTime()), 30_000);
-    return () => window.clearInterval(timer);
+    const refresh = () => setNow(koreanTime());
+    const timer = window.setInterval(refresh, 15_000);
+    window.addEventListener('focus', refresh);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener('focus', refresh);
+    };
   }, []);
   function move(index: number) {
     b.setPage(index);
@@ -161,11 +175,12 @@ function Workspace() {
   const start = b.current * pageSize;
   return (
     <div
-      className="mx-auto w-full min-w-0 max-w-7xl space-y-3 px-4 py-5 sm:space-y-4 sm:p-7 xl:p-9"
+      className="mx-auto w-full min-w-0 max-w-7xl space-y-3 px-4 py-3 sm:space-y-4 sm:p-7 xl:p-9"
       data-testid="admin-jobs-page"
     >
       <Heading board={b} />
       <JobViews rows={b.rows} value={b.value} change={b.change} />
+      <JobDeadlineBar rows={b.rows} value={b.value} change={b.change} />
       <JobFilters rows={b.rows} value={b.value} change={b.change} />
       <div className="flex flex-wrap items-center justify-between gap-1">
         <h2 ref={top} tabIndex={-1} className="text-base font-bold text-surface-900">
@@ -174,7 +189,7 @@ function Workspace() {
             {b.selected.length}건
           </span>
         </h2>
-        <JobSort value={b.value} change={b.change} />
+        <ResetFilters value={b.value} change={b.change} />
         {b.notice && (
           <span
             role="status"
@@ -188,7 +203,7 @@ function Workspace() {
         <Status board={b} />
       ) : (
         <>
-          <JobList rows={b.selected.slice(start, start + pageSize)} now={now} open={b.open} />
+          <JobList rows={b.selected.slice(start, start + pageSize)} open={b.open} />
           <JobPager page={b.current} total={b.selected.length} move={move} />
         </>
       )}

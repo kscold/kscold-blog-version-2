@@ -1,4 +1,5 @@
-import { isApplied, rejected, STAGES, type JobRow } from '../model/jobTypes';
+import { isApplied, rejected, STAGES, type DeadlineType, type JobRow } from '../model/jobTypes';
+import type { TimedJob } from './jobDates';
 
 export const views = {
   all: '전체',
@@ -22,12 +23,14 @@ export const defaults = {
   query: '',
   stage: '',
   channel: '',
+  deadline: '' as '' | 'SOON' | DeadlineType,
+  day: '',
   sort: 'priority' as keyof typeof sorts,
 };
 export type JobFilter = typeof defaults;
 export const pageSize = 12;
 
-export function inView(row: JobRow, view: View) {
+export function inView(row: TimedJob, view: View) {
   if (view === 'archive') return row.progress.archived;
   if (row.progress.archived) return false;
   const { stage } = row.progress;
@@ -35,7 +38,7 @@ export function inView(row: JobRow, view: View) {
     case 'all':
       return true;
     case 'candidates':
-      return stage === 'SAVED' || stage === 'PREPARING';
+      return row.timing.pending;
     case 'referred':
       return !!row.posting.referrer;
     case 'applied':
@@ -50,10 +53,10 @@ export function inView(row: JobRow, view: View) {
 export function jobChannel({ posting, progress }: JobRow) {
   return progress.channel || posting.platform;
 }
-function rank({ posting, progress }: JobRow) {
+function rank({ posting, progress, timing }: TimedJob) {
   if (isApplied(progress.stage))
     return rejected(progress.stage) || progress.stage === 'WITHDRAWN' ? 1 : 0;
-  if (progress.stage === 'CLOSED') return 6;
+  if (timing.closed) return 6;
   if (posting.referrer) return 2;
   if (progress.stage === 'PREPARING') return 3;
   return posting.starred ? 4 : 5;
@@ -88,14 +91,20 @@ function ascending(a: string, b: string) {
   return (a || '9999-12-31').localeCompare(b || '9999-12-31');
 }
 
-function compare(a: JobRow, b: JobRow, sort: JobFilter['sort']) {
+function deadlineOrder({ timing }: TimedJob) {
+  if (timing.closed) return 3;
+  if (!timing.pending) return 2;
+  return timing.cutoff ? 0 : 1;
+}
+
+function compare(a: TimedJob, b: TimedJob, sort: JobFilter['sort']) {
   switch (sort) {
     case 'applied':
       return b.progress.appliedAt.localeCompare(a.progress.appliedAt);
     case 'updated':
       return b.updatedAt.localeCompare(a.updatedAt);
     case 'deadline':
-      return ascending(a.posting.deadline, b.posting.deadline);
+      return deadlineOrder(a) - deadlineOrder(b) || ascending(a.timing.cutoff, b.timing.cutoff);
     case 'next':
       return ascending(a.progress.nextAt, b.progress.nextAt);
     case 'priority':
@@ -103,16 +112,23 @@ function compare(a: JobRow, b: JobRow, sort: JobFilter['sort']) {
         rank(a) - rank(b) ||
         ascending(a.progress.nextAt, b.progress.nextAt) ||
         b.progress.appliedAt.localeCompare(a.progress.appliedAt) ||
-        ascending(a.posting.deadline, b.posting.deadline)
+        ascending(a.timing.cutoff, b.timing.cutoff)
       );
   }
 }
 
-export function selectRows(rows: JobRow[], filter: JobFilter) {
+function matchesDeadline({ timing }: TimedJob, filter: JobFilter) {
+  if (!filter.deadline) return true;
+  if (filter.deadline === 'SOON') return timing.soon && (!filter.day || filter.day === timing.day);
+  return filter.deadline === (timing.closed ? 'CLOSED' : timing.type);
+}
+
+export function selectRows(rows: TimedJob[], filter: JobFilter) {
   return rows
     .filter(
       row =>
         inView(row, filter.view) &&
+        matchesDeadline(row, filter) &&
         (!filter.stage || filter.stage === row.progress.stage) &&
         (!filter.channel || filter.channel === jobChannel(row)) &&
         matches(row, filter.query)

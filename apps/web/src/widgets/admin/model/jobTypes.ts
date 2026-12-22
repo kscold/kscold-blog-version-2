@@ -26,6 +26,21 @@ export const PURPOSES = {
 } as const;
 export type Purpose = keyof typeof PURPOSES;
 
+export const DEADLINES = {
+  UNKNOWN: '확인 필요',
+  FIXED: '마감일 지정',
+  UNTIL_FILLED: '채용 시 마감',
+  ROLLING: '상시채용',
+  UNSPECIFIED: '기한 미표기',
+  CLOSED: '공고 마감',
+} as const;
+export type DeadlineType = keyof typeof DEADLINES;
+export interface DeadlineInfo {
+  type: DeadlineType;
+  checkedOn: string;
+  sourceUrl: string;
+}
+
 export interface JobMaterial {
   purpose: Purpose;
   label: string;
@@ -43,6 +58,7 @@ export interface JobPosting {
   url: string;
   kind: keyof typeof KINDS;
   deadline: string;
+  deadlineInfo?: DeadlineInfo | null;
   starred: boolean;
 }
 
