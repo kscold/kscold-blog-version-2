@@ -97,7 +97,7 @@ class JobApplicationServiceTest {
     }
 
     private Posting posting(String url) {
-        return new Posting("예제", "서버", url, "", "", "", Kind.JOB, "", false, null);
+        return new Posting("예제", "서버", url, "", "", "", Kind.JOB, "", false, null, null);
     }
 
     private SaveJobCommand command(Progress progress, List<Material> materials) {

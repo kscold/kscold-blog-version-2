@@ -63,7 +63,9 @@ class JobApplicationControllerTest {
                                 .content(
                                         """
                         {"posting":{"company":" 예시 ","position":"서버","kind":"JOB",
-                          "deadlineInfo":{"type":"ROLLING","checkedOn":"2025-03-01"}},
+                          "deadlineInfo":{"type":"ROLLING","checkedOn":"2025-03-01"},
+                          "hiringInfo":{"type":"CONDITIONAL","summary":" 필요 시 과제 ","checkedOn":"2025-03-04",
+                            "english":"TEST","englishNote":"영어 필기"}},
                          "progress":{"stage":"SAVED"},"materials":[{"purpose":"PREPARATION","label":"초안"}]}
                         """))
                 .andExpect(status().isCreated())
@@ -74,6 +76,11 @@ class JobApplicationControllerTest {
                 .andExpect(jsonPath("$.data.posting.company").value("예시"))
                 .andExpect(jsonPath("$.data.posting.deadlineInfo.type").value("ROLLING"))
                 .andExpect(jsonPath("$.data.posting.deadlineInfo.checkedOn").value("2025-03-01"))
+                .andExpect(jsonPath("$.data.posting.hiringInfo.type").value("CONDITIONAL"))
+                .andExpect(jsonPath("$.data.posting.hiringInfo.english").value("TEST"))
+                .andExpect(jsonPath("$.data.posting.hiringInfo.englishNote").value("영어 필기"))
+                .andExpect(jsonPath("$.data.posting.hiringInfo.summary").value("필요 시 과제"))
+                .andExpect(jsonPath("$.data.posting.hiringInfo.checkedOn").value("2025-03-04"))
                 .andExpect(jsonPath("$.data.history[0].stage").value("SAVED"));
     }
 

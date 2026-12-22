@@ -71,7 +71,7 @@ class JobDeadlineTest {
     }
 
     private Entry entry(String url, String date, DeadlineInfo info) {
-        var posting = new Posting("예시", "웹", url, "", "", "", Kind.JOB, date, false, info);
+        var posting = new Posting("예시", "웹", url, "", "", "", Kind.JOB, date, false, info, null);
         var progress = new Progress(Stage.SUBMITTED, "2025-03-01", "공식", "", "", "", false);
         return new Entry(posting, progress, List.of(), "지원");
     }

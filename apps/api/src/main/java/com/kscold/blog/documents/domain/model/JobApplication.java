@@ -77,6 +77,37 @@ public class JobApplication {
 
     public record DeadlineInfo(DeadlineType type, String checkedOn, String sourceUrl) {}
 
+    // 공고에 안내된 절차와 실제로 도달한 지원 단계는 별개다.
+    public enum HiringType {
+        UNKNOWN,
+        INTERVIEWS,
+        ASSIGNMENT,
+        CODING,
+        ASSIGNMENT_AND_CODING,
+        PRACTICAL,
+        OTHER_TEST,
+        CONDITIONAL
+    }
+
+    public enum EnglishType {
+        UNKNOWN,
+        UNLISTED,
+        PREFERRED,
+        DOCUMENTS,
+        REQUIRED,
+        TEST,
+        INTERVIEW,
+        CONDITIONAL
+    }
+
+    public record HiringInfo(
+            HiringType type,
+            String summary,
+            EnglishType english,
+            String englishNote,
+            String checkedOn,
+            String sourceUrl) {}
+
     public record Posting(
             String company,
             String position,
@@ -87,25 +118,25 @@ public class JobApplication {
             Kind kind,
             String deadline,
             boolean starred,
-            DeadlineInfo deadlineInfo) {
+            DeadlineInfo deadlineInfo,
+            HiringInfo hiringInfo) {
         // 구버전 화면에서 메모 등을 수정할 때 같은 공고의 확인 기록을 잃지 않는다.
         private Posting retainingEvidence(Posting previous) {
-            if (deadlineInfo != null
-                    || previous == null
-                    || previous.deadlineInfo == null
-                    || !url.equals(previous.url)
-                    || !deadline.equals(previous.deadline)) return this;
+            if (previous == null || !url.equals(previous.url)) return this;
+            var dates =
+                    deadlineInfo == null && deadline.equals(previous.deadline)
+                            ? previous.deadlineInfo
+                            : deadlineInfo;
+            var process =
+                    hiringInfo == null
+                                    && company.equals(previous.company)
+                                    && position.equals(previous.position)
+                            ? previous.hiringInfo
+                            : hiringInfo;
+            if (dates == deadlineInfo && process == hiringInfo) return this;
             return new Posting(
-                    company,
-                    position,
-                    url,
-                    platform,
-                    referrer,
-                    location,
-                    kind,
-                    deadline,
-                    starred,
-                    previous.deadlineInfo);
+                    company, position, url, platform, referrer, location, kind, deadline, starred,
+                    dates, process);
         }
     }
 

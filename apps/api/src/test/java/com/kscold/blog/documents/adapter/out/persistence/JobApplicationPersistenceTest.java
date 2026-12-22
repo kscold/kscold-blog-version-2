@@ -25,6 +25,10 @@ import org.springframework.data.mongodb.core.MongoTemplate;
         named = "FEED_LIKE_TEST_MONGO_URI",
         matches = "mongodb://127\\.0\\.0\\.1:27017")
 class JobApplicationPersistenceTest {
+    private static final HiringInfo PROCESS =
+            new HiringInfo(
+                    HiringType.PRACTICAL, "코드 리뷰", EnglishType.UNLISTED, "", "2025-01-02", "");
+
     @Test
     void persistsHistoryAndProtectsOwnerAndVersion() {
         try (var client = MongoClients.create(System.getenv("FEED_LIKE_TEST_MONGO_URI"))) {
@@ -65,6 +69,7 @@ class JobApplicationPersistenceTest {
             assertThat(first.getTotalElements()).isEqualTo(1);
             assertThat(first.getContent().getFirst().getPosting().deadlineInfo())
                     .isEqualTo(new DeadlineInfo(DeadlineType.UNTIL_FILLED, "2025-01-01", ""));
+            assertThat(first.getContent().getFirst().getPosting().hiringInfo()).isEqualTo(PROCESS);
             assertThat(first.getContent().getFirst().getSubmittedText()).isNull();
             assertThat(first.getContent().getFirst().getHistory()).isNull();
             assertThat(service.list("one", 1, 1)).isEmpty();
@@ -83,7 +88,8 @@ class JobApplicationPersistenceTest {
                         Kind.JOB,
                         "",
                         true,
-                        new DeadlineInfo(DeadlineType.UNTIL_FILLED, "2025-01-01", ""));
+                        new DeadlineInfo(DeadlineType.UNTIL_FILLED, "2025-01-01", ""),
+                        PROCESS);
         var progress =
                 new Progress(
                         stage,

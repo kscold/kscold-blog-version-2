@@ -26,6 +26,8 @@ public final class JobPolicy {
         var progress = entry.progress();
         if (!posting.url().isEmpty()) url(posting.url());
         checkDeadline(posting);
+        var hiring = posting.hiringInfo();
+        if (hiring != null) checkEvidence(hiring.checkedOn(), hiring.sourceUrl());
         checkDate(progress.nextAt());
         checkDate(progress.appliedAt());
         boolean submitted = progress.stage().submitted();
@@ -65,11 +67,15 @@ public final class JobPolicy {
                 && !posting.deadline().isEmpty()) {
             throw invalid("공고의 마감 구분과 날짜를 확인해주세요.");
         }
-        if (!info.sourceUrl().isEmpty()) url(info.sourceUrl());
-        if (!info.checkedOn().isEmpty()) {
-            checkDate(info.checkedOn());
-            if (info.checkedOn().length() != 10
-                    || LocalDate.parse(info.checkedOn()).isAfter(LocalDate.now(SEOUL))) {
+        checkEvidence(info.checkedOn(), info.sourceUrl());
+    }
+
+    private static void checkEvidence(String checkedOn, String sourceUrl) {
+        if (!sourceUrl.isEmpty()) url(sourceUrl);
+        if (!checkedOn.isEmpty()) {
+            checkDate(checkedOn);
+            if (checkedOn.length() != 10
+                    || LocalDate.parse(checkedOn).isAfter(LocalDate.now(SEOUL))) {
                 throw invalid("공고 확인일은 오늘까지의 날짜만 입력해주세요.");
             }
         }

@@ -51,7 +51,8 @@ public class SaveJobRequest {
             @NotNull JobApplication.Kind kind,
             @Size(max = 16) String deadline,
             boolean starred,
-            @Valid DeadlineRequest deadlineInfo) {
+            @Valid DeadlineRequest deadlineInfo,
+            @Valid HiringRequest hiringInfo) {
         JobApplication.Posting toPosting() {
             return new JobApplication.Posting(
                     text(company),
@@ -63,7 +64,26 @@ public class SaveJobRequest {
                     kind,
                     text(deadline),
                     starred,
-                    deadlineInfo == null ? null : deadlineInfo.toInfo());
+                    deadlineInfo == null ? null : deadlineInfo.toInfo(),
+                    hiringInfo == null ? null : hiringInfo.toInfo());
+        }
+    }
+
+    public record HiringRequest(
+            @NotNull JobApplication.HiringType type,
+            @Size(max = 400) String summary,
+            @NotNull JobApplication.EnglishType english,
+            @Size(max = 240) String englishNote,
+            @Size(max = 10) String checkedOn,
+            @Size(max = 2048) String sourceUrl) {
+        JobApplication.HiringInfo toInfo() {
+            return new JobApplication.HiringInfo(
+                    type,
+                    text(summary),
+                    english,
+                    text(englishNote),
+                    text(checkedOn),
+                    text(sourceUrl));
         }
     }
 
