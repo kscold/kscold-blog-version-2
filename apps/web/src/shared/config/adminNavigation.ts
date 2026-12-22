@@ -25,6 +25,16 @@ export const ADMIN_HOME: AdminNavItem = {
   description: '확인할 일과 최근 현황을 한눈에 봅니다',
 };
 
+export const ADMIN_JOBS: AdminNavItem = {
+  key: 'jobs',
+  label: '채용 공고',
+  href: '/admin/documents/jobs',
+  description: '지원 후보와 제출 자료, 전형 결과를 확인합니다',
+  hardNavigation: true,
+  sidebarTestId: 'admin-jobs-sidebar-link',
+  dashboardTestId: 'admin-jobs-link',
+};
+
 /** 관리자 메뉴의 단일 기준. 사이드바와 대시보드 바로가기가 같은 묶음과 이름을 쓴다. */
 export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
   {
@@ -145,6 +155,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
     key: 'files',
     label: '자료',
     items: [
+      ADMIN_JOBS,
       {
         key: 'documents',
         label: '개인 문서함',

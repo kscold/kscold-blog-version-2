@@ -24,6 +24,7 @@ import {
   FileUser,
   Library,
   BookOpen,
+  BriefcaseBusiness,
   type LucideIcon,
 } from 'lucide-react';
 import Link from 'next/link';
@@ -51,6 +52,7 @@ const icons: Record<string, LucideIcon> = {
   'message-deliveries': Mail,
   'payment-preview': Receipt,
   documents: Files,
+  jobs: BriefcaseBusiness,
   storage: Database,
   testing: TestTube,
   resumes: FileUser,

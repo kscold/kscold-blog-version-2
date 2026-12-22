@@ -1,9 +1,10 @@
+import { ADMIN_JOBS } from '@/shared/config/adminNavigation';
 import { DOCUMENT_SPACES } from '../../lib/adminDocumentSpaces';
 import type { AdminDocumentSpace } from '../../model/adminDocumentTypes';
 
 export function AdminDocumentSpaceNavigation({ active }: { active: AdminDocumentSpace }) {
   return (
-    <nav aria-label="문서 관리 공간" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+    <nav aria-label="문서 관리 공간" className="grid grid-cols-2 gap-2 md:grid-cols-5">
       {Object.values(DOCUMENT_SPACES).map(space => (
         <a
           key={space.id}
@@ -19,6 +20,12 @@ export function AdminDocumentSpaceNavigation({ active }: { active: AdminDocument
           {space.navigationLabel}
         </a>
       ))}
+      <a
+        href={ADMIN_JOBS.href}
+        className="col-span-2 flex min-h-12 items-center justify-center rounded-xl border border-surface-200 bg-white px-3 py-3 text-sm font-semibold text-surface-600 hover:border-surface-300 hover:text-surface-900 md:col-span-1"
+      >
+        {ADMIN_JOBS.label}
+      </a>
     </nav>
   );
 }

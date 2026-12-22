@@ -11,7 +11,7 @@ import { useUiStore } from '@/shared/model/uiStore';
 import { useViewer } from '@/entities/user';
 import { usePerformanceMode } from '@/shared/model/usePerformanceMode';
 import { isSystemTagName } from '@/shared/lib/tags';
-import { isAdminPath } from '@/shared/config/adminNavigation';
+import { ADMIN_JOBS, isAdminPath } from '@/shared/config/adminNavigation';
 import { SidebarMobileNav } from '@/widgets/sidebar/ui/SidebarMobileNav';
 import { SidebarCategories } from '@/widgets/sidebar/ui/SidebarCategories';
 import { SidebarTags } from '@/widgets/sidebar/ui/SidebarTags';
@@ -89,6 +89,7 @@ export function Sidebar() {
                 </summary>
                 {[
                   { href: '/admin/documents', label: '개인 문서함', key: 'documents' },
+                  ADMIN_JOBS,
                   { href: '/admin/documents/resumes', label: '이력서 관리', key: 'resumes' },
                   { href: '/admin/documents/sources', label: '경력 소스 관리', key: 'sources' },
                   { href: '/admin/documents/stories', label: '스토리 관리', key: 'stories' },
