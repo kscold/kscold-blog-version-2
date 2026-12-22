@@ -48,7 +48,12 @@ for (const width of [360, 1440]) {
               node.matches(':open') &&
               Array.from(node.querySelectorAll('option')).every(option => {
                 const item = option.getBoundingClientRect();
-                return item.width > 0 && item.left >= box.left - 1 && item.right <= box.right + 1;
+                return (
+                  item.width > 0 &&
+                  item.left >= box.left - 1 &&
+                  item.right <= box.right + 1 &&
+                  option.scrollWidth <= option.clientWidth + 1
+                );
               })
             );
           })
