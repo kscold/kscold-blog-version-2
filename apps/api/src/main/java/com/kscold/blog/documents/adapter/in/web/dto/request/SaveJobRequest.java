@@ -3,6 +3,7 @@ package com.kscold.blog.documents.adapter.in.web.dto.request;
 import com.kscold.blog.documents.application.dto.SaveJobCommand;
 import com.kscold.blog.documents.domain.model.JobApplication;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;
@@ -74,6 +75,9 @@ public class SaveJobRequest {
             @Size(max = 400) String summary,
             @NotNull JobApplication.EnglishType english,
             @Size(max = 240) String englishNote,
+            JobApplication.CertificateType certificate,
+            @PositiveOrZero @Max(60) Integer minimumYears,
+            @Size(max = 400) String requirements,
             @Size(max = 10) String checkedOn,
             @Size(max = 2048) String sourceUrl) {
         JobApplication.HiringInfo toInfo() {
@@ -82,6 +86,9 @@ public class SaveJobRequest {
                     text(summary),
                     english,
                     text(englishNote),
+                    certificate == null ? JobApplication.CertificateType.UNKNOWN : certificate,
+                    minimumYears,
+                    text(requirements),
                     text(checkedOn),
                     text(sourceUrl));
         }

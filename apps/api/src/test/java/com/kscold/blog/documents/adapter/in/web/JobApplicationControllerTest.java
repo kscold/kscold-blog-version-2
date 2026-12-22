@@ -65,7 +65,8 @@ class JobApplicationControllerTest {
                         {"posting":{"company":" 예시 ","position":"서버","kind":"JOB",
                           "deadlineInfo":{"type":"ROLLING","checkedOn":"2025-03-01"},
                           "hiringInfo":{"type":"CONDITIONAL","summary":" 필요 시 과제 ","checkedOn":"2025-03-04",
-                            "english":"TEST","englishNote":"영어 필기"}},
+                            "english":"TEST","englishNote":"영어 필기","minimumYears":2,
+                            "certificate":"PREFERRED","requirements":" 자격증 우대 "}},
                          "progress":{"stage":"SAVED"},"materials":[{"purpose":"PREPARATION","label":"초안"}]}
                         """))
                 .andExpect(status().isCreated())
@@ -79,9 +80,28 @@ class JobApplicationControllerTest {
                 .andExpect(jsonPath("$.data.posting.hiringInfo.type").value("CONDITIONAL"))
                 .andExpect(jsonPath("$.data.posting.hiringInfo.english").value("TEST"))
                 .andExpect(jsonPath("$.data.posting.hiringInfo.englishNote").value("영어 필기"))
+                .andExpect(jsonPath("$.data.posting.hiringInfo.minimumYears").value(2))
+                .andExpect(jsonPath("$.data.posting.hiringInfo.certificate").value("PREFERRED"))
+                .andExpect(jsonPath("$.data.posting.hiringInfo.requirements").value("자격증 우대"))
                 .andExpect(jsonPath("$.data.posting.hiringInfo.summary").value("필요 시 과제"))
                 .andExpect(jsonPath("$.data.posting.hiringInfo.checkedOn").value("2025-03-04"))
                 .andExpect(jsonPath("$.data.history[0].stage").value("SAVED"));
+    }
+
+    @Test
+    void rejectsNegativeExperienceBeforeSaving() throws Exception {
+        mvc.perform(
+                        post("/admin/job-applications")
+                                .with(authentication(principal("ADMIN")))
+                                .contentType("application/json")
+                                .content(
+                                        """
+                                {"posting":{"company":"예시","position":"서버","kind":"JOB",
+                                "hiringInfo":{"type":"UNKNOWN","english":"UNKNOWN","minimumYears":-1}},
+                                "progress":{"stage":"SAVED"},"materials":[]}
+                                """))
+                .andExpect(status().isBadRequest());
+        verifyNoInteractions(context.getBean(JobApplicationUseCase.class));
     }
 
     @Test

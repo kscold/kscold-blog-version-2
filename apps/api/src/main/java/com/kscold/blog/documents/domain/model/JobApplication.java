@@ -100,11 +100,24 @@ public class JobApplication {
         CONDITIONAL
     }
 
+    public enum CertificateType {
+        UNKNOWN,
+        UNLISTED,
+        PREFERRED,
+        ALTERNATIVE,
+        REQUIRED,
+        CONDITIONAL
+    }
+
+    // 최소 경력 0은 신입 가능 또는 연차 무관, null은 확인되지 않은 경우다.
     public record HiringInfo(
             HiringType type,
             String summary,
             EnglishType english,
             String englishNote,
+            CertificateType certificate,
+            Integer minimumYears,
+            String requirements,
             String checkedOn,
             String sourceUrl) {}
 

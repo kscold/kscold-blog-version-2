@@ -19,6 +19,9 @@ class JobHiringTest {
                     "과제 후 현장 코딩",
                     EnglishType.PREFERRED,
                     "문서 작성 우대",
+                    CertificateType.ALTERNATIVE,
+                    2,
+                    "관련 경력으로 대체 가능",
                     "2025-04-01",
                     LINK);
 
@@ -30,7 +33,17 @@ class JobHiringTest {
         "2025-01-01,https://me@example.org/"
     })
     void rejectsUnsafeSourcesAndInvalidDates(String day, String link) {
-        var info = new HiringInfo(HiringType.UNKNOWN, "", EnglishType.UNKNOWN, "", day, link);
+        var info =
+                new HiringInfo(
+                        HiringType.UNKNOWN,
+                        "",
+                        EnglishType.UNKNOWN,
+                        "",
+                        CertificateType.UNKNOWN,
+                        null,
+                        "",
+                        day,
+                        link);
         assertThatThrownBy(() -> JobPolicy.validate(entry("서버", "", info)))
                 .isInstanceOf(InvalidRequestException.class);
     }
@@ -52,7 +65,17 @@ class JobHiringTest {
     @Test
     void explicitUnknownClearsEvidenceAndKeepsStage() {
         var job = saved();
-        var unknown = new HiringInfo(HiringType.UNKNOWN, "", EnglishType.UNKNOWN, "", "", "");
+        var unknown =
+                new HiringInfo(
+                        HiringType.UNKNOWN,
+                        "",
+                        EnglishType.UNKNOWN,
+                        "",
+                        CertificateType.UNKNOWN,
+                        null,
+                        "",
+                        "",
+                        "");
         job.revise(entry("서버", "", unknown), Instant.now());
         assertThat(job.getPosting().hiringInfo()).isEqualTo(unknown);
         assertThat(job.getHistory()).extracting(Change::stage).containsExactly(Stage.SAVED);

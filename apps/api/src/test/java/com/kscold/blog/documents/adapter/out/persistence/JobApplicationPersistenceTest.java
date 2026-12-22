@@ -27,7 +27,15 @@ import org.springframework.data.mongodb.core.MongoTemplate;
 class JobApplicationPersistenceTest {
     private static final HiringInfo PROCESS =
             new HiringInfo(
-                    HiringType.PRACTICAL, "코드 리뷰", EnglishType.UNLISTED, "", "2025-01-02", "");
+                    HiringType.PRACTICAL,
+                    "코드 리뷰",
+                    EnglishType.UNLISTED,
+                    "",
+                    CertificateType.PREFERRED,
+                    0,
+                    "기사 우대",
+                    "2025-01-02",
+                    "");
 
     @Test
     void persistsHistoryAndProtectsOwnerAndVersion() {
