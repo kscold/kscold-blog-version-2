@@ -6,10 +6,10 @@ import { GameTrailer } from './GameTrailer';
 import {
   COLDINGBLOX_CHANNELS,
   LANDING_COPY,
-  PLAY_LINK_CODE,
   POLL_REEL,
   type ColdingBloxLanguage,
 } from '../model/links';
+import { COLDINGBLOX_GAMES, type ColdingBloxGame } from '../model/games';
 import './coldingblox.css';
 import './responsive.css';
 
@@ -32,9 +32,9 @@ function Brand({ language }: SectionProps) {
         className="cb-emblem"
         priority
       />
-      <p className="cb-wordmark">
+      <h1 className="cb-wordmark">
         Colding<span>Blox</span>
-      </p>
+      </h1>
       <Link
         href={'/coldingblox?lang=' + otherLanguage}
         className="cb-lang"
@@ -46,19 +46,25 @@ function Brand({ language }: SectionProps) {
   );
 }
 
-function Game({ language }: SectionProps) {
-  const copy = LANDING_COPY[language];
+interface GameProps extends SectionProps {
+  game: ColdingBloxGame;
+  isLead: boolean;
+}
+
+function Game({ game, language, isLead }: GameProps) {
+  const copy = game.copy[language];
+  const shared = LANDING_COPY[language];
   return (
-    <section className="cb-game" aria-labelledby="cb-game-name">
-      <GameTrailer language={language} />
+    <section className="cb-game" aria-labelledby={game.id}>
+      <GameTrailer game={game} language={language} isLead={isLead} />
       <div className="cb-game-body">
-        <h1 id="cb-game-name">{copy.gameName}</h1>
-        <p>{copy.gameSummary}</p>
-        <a href={'/go/' + PLAY_LINK_CODE} className="cb-play">
+        <h2 id={game.id}>{copy.name}</h2>
+        <p>{copy.summary}</p>
+        <a href={'/go/' + game.playCode} className="cb-play" aria-describedby={game.id}>
           <ChannelIcon name="roblox" />
-          {copy.play}
+          {shared.play}
         </a>
-        <p className="cb-play-note">{copy.playNote}</p>
+        <p className="cb-play-note">{shared.playNote}</p>
       </div>
     </section>
   );
@@ -122,7 +128,9 @@ export function ColdingBloxLanding({ language, showReward }: ColdingBloxLandingP
       <FloatingCubes />
       <div className="cb-column">
         <Brand language={language} />
-        <Game language={language} />
+        {COLDINGBLOX_GAMES.map((game, index) => (
+          <Game key={game.id} game={game} language={language} isLead={index === 0} />
+        ))}
         <MapVote language={language} />
         {showReward && (
           <aside className="cb-event">

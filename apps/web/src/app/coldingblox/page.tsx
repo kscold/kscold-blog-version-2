@@ -3,8 +3,8 @@ import { headers } from 'next/headers';
 import { cache } from 'react';
 import { SITE_URL } from '@/shared/lib/seo/constants';
 import {
+  COLDINGBLOX_GAMES,
   ColdingBloxLanding,
-  GAME_POSTER,
   LANDING_COPY,
   resolveLanguage,
 } from '@/widgets/coldingblox';
@@ -24,10 +24,10 @@ async function languageFor({ searchParams }: ColdingBloxPageProps) {
 export async function generateMetadata(props: ColdingBloxPageProps): Promise<Metadata> {
   const language = await languageFor(props);
   const copy = LANDING_COPY[language];
-  const title = copy.gameName + ' | ColdingBlox';
-  const description = copy.gameSummary;
+  const { title, description } = copy;
+  const cover = COLDINGBLOX_GAMES[0].copy[language];
   const url = SITE_URL + '/coldingblox';
-  const image = { url: SITE_URL + GAME_POSTER, alt: copy.posterAlt, width: 1920, height: 1080 };
+  const image = { url: SITE_URL + cover.poster, alt: cover.posterAlt, width: 1920, height: 1080 };
   return {
     title: { absolute: title },
     description,
