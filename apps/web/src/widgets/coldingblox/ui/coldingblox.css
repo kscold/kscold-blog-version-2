@@ -92,8 +92,7 @@
   font-weight: 900;
   letter-spacing: -0.035em;
 }
-.cb-wordmark span,
-.cb-options b {
+.cb-wordmark span {
   color: var(--cb-cyan);
 }
 .cb-topbar .cb-lang {
@@ -135,7 +134,7 @@
   letter-spacing: -0.04em;
   font-weight: 900;
 }
-.cb-page :is(.cb-game-body, .cb-vote, .cb-event) p {
+.cb-page :is(.cb-game-body, .cb-maps, .cb-event) p {
   margin-top: 10px;
   font-size: 15px;
   line-height: 1.55;
@@ -157,43 +156,46 @@
   text-align: center;
   font-size: 12px;
 }
-.cb-vote {
+.cb-maps {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 12px 24px;
   align-items: center;
   padding: 30px 6px 24px;
 }
-.cb-vote h2 {
+.cb-maps h2 {
   font-size: 23px;
   font-weight: 800;
   letter-spacing: -0.02em;
 }
-.cb-options {
+.cb-map-list {
   display: flex;
   gap: 12px 22px;
   flex-wrap: wrap;
   font-size: 15px;
   font-weight: 700;
 }
-.cb-options li {
+.cb-map-list li {
   display: flex;
   gap: 7px;
   align-items: center;
 }
-.cb-options b {
-  display: grid;
-  place-items: center;
-  height: 26px;
-  width: 26px;
+.cb-map-list span {
+  padding: 3px 9px;
+  white-space: nowrap;
   border-radius: 8px;
   background: var(--cb-panel);
+  color: var(--cb-muted);
+  font-size: 13px;
 }
-.cb-vote .cb-options,
-.cb-vote p {
+.cb-map-list .cb-map-open {
+  color: var(--cb-cyan);
+}
+.cb-maps .cb-map-list,
+.cb-maps p {
   grid-column: 1;
 }
-.cb-page .cb-vote p {
+.cb-page .cb-maps p {
   margin-top: 0;
   font-size: 14px;
 }
@@ -207,6 +209,9 @@
   justify-content: flex-start;
   min-height: 50px;
   padding-inline: 22px;
+}
+.cb-game + .cb-event {
+  margin-top: 20px;
 }
 .cb-event {
   padding: 16px 20px;

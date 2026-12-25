@@ -43,11 +43,11 @@
   .cb-game .cb-play {
     margin-top: 14px;
   }
-  .cb-vote {
+  .cb-maps {
     display: block;
     padding: 24px 0;
   }
-  .cb-page .cb-options {
+  .cb-page .cb-map-list {
     margin: 14px 0;
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -99,7 +99,7 @@
   .cb-actions a {
     font-size: 15px;
   }
-  .cb-vote h2 {
+  .cb-maps h2 {
     font-size: 21px;
   }
 }

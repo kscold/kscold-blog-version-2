@@ -6,7 +6,7 @@ import { GameTrailer } from './GameTrailer';
 import {
   COLDINGBLOX_CHANNELS,
   LANDING_COPY,
-  POLL_REEL,
+  UPDATE_REELS,
   type ColdingBloxLanguage,
 } from '../model/links';
 import { COLDINGBLOX_GAMES, type ColdingBloxGame } from '../model/games';
@@ -15,6 +15,7 @@ import './responsive.css';
 
 interface ColdingBloxLandingProps {
   language: ColdingBloxLanguage;
+  showGift: boolean;
   showReward: boolean;
 }
 
@@ -70,31 +71,47 @@ function Game({ game, language, isLead }: GameProps) {
   );
 }
 
-function MapVote({ language }: SectionProps) {
+function VotedMaps({ language }: SectionProps) {
   const copy = LANDING_COPY[language];
   return (
-    <section className="cb-vote" aria-labelledby="cb-vote-title">
-      <h2 id="cb-vote-title">{copy.poll}</h2>
-      <ol className="cb-options">
-        {copy.choices.map((choice, index) => (
-          <li key={choice}>
-            <b>{'ABCD'[index]}</b>
-            {choice}
+    <section className="cb-maps" aria-labelledby="cb-maps-title">
+      <h2 id="cb-maps-title">{copy.mapsTitle}</h2>
+      <ul className="cb-map-list">
+        {copy.maps.map(map => (
+          <li key={map.name}>
+            {map.name}
+            <span className={map.open ? 'cb-map-open' : undefined}>
+              {map.open ? copy.mapOpen : copy.mapMaking}
+            </span>
           </li>
         ))}
-      </ol>
-      <p>{copy.instructions}</p>
+      </ul>
+      <p>{copy.mapsBody}</p>
       <div className="cb-actions">
-        <a href={POLL_REEL}>
+        <a href={UPDATE_REELS.instagram}>
           <ChannelIcon name="instagram" />
           {copy.ig}
         </a>
-        <a href={'https://www.youtube.com/shorts/' + copy.short}>
+        <a href={UPDATE_REELS.youtube}>
           <ChannelIcon name="youtube" />
           {copy.yt}
         </a>
       </div>
     </section>
+  );
+}
+
+interface NoticeProps {
+  title: string;
+  body: string;
+}
+
+function Notice({ title, body }: NoticeProps) {
+  return (
+    <aside className="cb-event">
+      <h2>{title}</h2>
+      <p>{body}</p>
+    </aside>
   );
 }
 
@@ -121,7 +138,7 @@ function Channels({ language }: SectionProps) {
   );
 }
 
-export function ColdingBloxLanding({ language, showReward }: ColdingBloxLandingProps) {
+export function ColdingBloxLanding({ language, showGift, showReward }: ColdingBloxLandingProps) {
   const copy = LANDING_COPY[language];
   return (
     <main className="cb-page" lang={language}>
@@ -131,13 +148,9 @@ export function ColdingBloxLanding({ language, showReward }: ColdingBloxLandingP
         {COLDINGBLOX_GAMES.map((game, index) => (
           <Game key={game.id} game={game} language={language} isLead={index === 0} />
         ))}
-        <MapVote language={language} />
-        {showReward && (
-          <aside className="cb-event">
-            <h2>{copy.eventTitle}</h2>
-            <p>{copy.eventBody}</p>
-          </aside>
-        )}
+        {showGift && <Notice title={copy.giftTitle} body={copy.giftBody} />}
+        <VotedMaps language={language} />
+        {showReward && <Notice title={copy.eventTitle} body={copy.eventBody} />}
         <Channels language={language} />
       </div>
     </main>

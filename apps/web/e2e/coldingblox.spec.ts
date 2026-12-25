@@ -4,7 +4,7 @@ const game = 'https://www.roblox.com/games/133324095605874/Sand-Worm-Escape';
 const waxGame = 'https://www.roblox.com/games/91168108165086';
 
 for (const width of [320, 390, 1440]) {
-  test(`폭 ${width}에서 재생 전에 게임과 투표를 선택할 수 있다`, async ({ page }) => {
+  test(`폭 ${width}에서 재생 전에 게임과 업데이트 영상을 고를 수 있다`, async ({ page }) => {
     await page.setViewportSize({ width, height: width === 320 ? 568 : 800 });
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/coldingblox?lang=ko');
@@ -15,13 +15,13 @@ for (const width of [320, 390, 1440]) {
     await expect(plays.nth(1)).toHaveAttribute('href', '/go/lp-play');
     await expect(plays.nth(0)).toBeInViewport({ ratio: 1 });
     await expect(page.locator('video').first()).toHaveJSProperty('paused', true);
-    await expect(page.getByRole('link', { name: '인스타에서 투표' })).toHaveAttribute(
+    await expect(page.getByRole('link', { name: '인스타에서 보기' })).toHaveAttribute(
       'href',
-      'https://www.instagram.com/reel/DhNoA0KOMDD/'
+      'https://www.instagram.com/reel/DhWyaPEuey8/'
     );
-    await expect(page.getByRole('link', { name: '유튜브에서 투표' })).toHaveAttribute(
+    await expect(page.getByRole('link', { name: '유튜브에서 보기' })).toHaveAttribute(
       'href',
-      'https://www.youtube.com/shorts/86mLLwkVp-k'
+      'https://www.youtube.com/shorts/qkfTg6d6XY4'
     );
     await expect(page.getByRole('link', { name: /Threads/ })).toHaveAttribute(
       'href',
@@ -37,7 +37,10 @@ for (const width of [320, 390, 1440]) {
     await expect(englishPlay).toBeInViewport({ ratio: 1 });
     await expect(englishPlay).toHaveAttribute('href', '/go/lp-wax');
     expect(await page.evaluate(() => document.body.scrollWidth)).toBeLessThanOrEqual(width);
-    await expect(page.locator('a[href$="w1Ykh0BaUP4"]')).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Watch on YouTube' })).toBeVisible();
+    await expect(page.getByRole('listitem').filter({ hasText: 'Candy Village' })).toContainText(
+      'In the works'
+    );
   });
 }
 

@@ -30,7 +30,7 @@ export const PLANET_TAKEOVER: ColdingBloxGame = {
     ko: {
       name: '왁뿌! 행성 땅따먹기',
       summary:
-        '밟으면 와작, 젤리가 뿌직! 왁뿌 볼로 덮인 여덟 행성에서 마지막까지 버티세요. 밟은 칸은 내 땅이 되지만 곧 사라져요.',
+        '왁뿌볼을 와작와작 밟아 둥근 행성을 내 색으로 물들여요. 끝났을 때 내 색이 가장 많으면 이겨요. 혼자 한 단계씩 깨는 모드도 있어요.',
       poster: '/coldingblox/planet-takeover-ko.jpg',
       posterAlt: '왁뿌 볼로 덮인 행성 위를 뛰는 아기 물범과 소라게',
       trailer: '여덟 행성을 밟고 깨는 21초 플레이 영상',
@@ -39,7 +39,7 @@ export const PLANET_TAKEOVER: ColdingBloxGame = {
     en: {
       name: 'Wax Squishy! Planet Takeover',
       summary:
-        'Step on it: CRUNCH! Jelly pops out: SPLAT! Outlast everyone on eight planets of squishy wax balls. Every ball you claim melts soon after.',
+        'Crunch wax squishies and paint a round planet your color. Own the most when time runs out to win. Playing alone? Clear the solo stages one by one.',
       poster: '/coldingblox/planet-takeover-en.jpg',
       posterAlt: 'A baby seal and a crab hopping on a planet covered in wax balls',
       trailer: 'Watch 21 seconds of gameplay across the wax planets',
@@ -58,7 +58,7 @@ export const CHASER_CHANGES: ColdingBloxGame = {
     ko: {
       name: '도망쳐! 술래가 바뀐다',
       summary:
-        '사막에서 모래벌레를 따돌렸더니 빙하에선 물범이 쫓아와요! 다섯 월드를 달리는 장애물 추격전에서 수정을 모으고 아이템 두 칸을 채워 보세요.',
+        '문을 지날 때마다 술래가 바뀌는 점프맵이에요. 사막의 모래벌레부터 화산의 하마까지, 여덟 월드를 혼자 또는 친구와 달려 보세요.',
       poster: '/coldingblox/dunes-chase.jpg',
       posterAlt: '사막에서 첫 술래 모래벌레를 따돌리는 주자',
       trailer: '사막부터 우주 정거장까지 24초 플레이 영상',
@@ -67,7 +67,7 @@ export const CHASER_CHANGES: ColdingBloxGame = {
     en: {
       name: 'Run! The Chaser Changes',
       summary:
-        'Outrun the sandworm in the desert, then dodge a seal on the ice! Collect crystals and carry two items as you race through five worlds in this chase obby.',
+        'A chase obby where every gate brings a new chaser. Outrun a sandworm, a seal, a sleepy ghost and a hot-headed hippo across eight worlds, solo or with friends.',
       poster: '/coldingblox/dunes-chase.jpg',
       posterAlt: 'A runner racing away from the first chaser, a sand worm, in the desert',
       trailer: 'Watch 24 seconds of gameplay from the desert to the space station',
