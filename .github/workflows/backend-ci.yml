@@ -55,7 +55,7 @@ jobs:
           java-version: 25
 
       - name: Gradle 설정 및 래퍼 검증
-        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6
 
       - name: 테스트, 포맷 및 패키징 검사
         working-directory: apps/api
