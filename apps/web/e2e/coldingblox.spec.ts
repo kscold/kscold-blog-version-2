@@ -39,7 +39,7 @@ for (const width of [320, 390, 1440]) {
     expect(await page.evaluate(() => document.body.scrollWidth)).toBeLessThanOrEqual(width);
     await expect(page.getByRole('link', { name: 'Watch on YouTube' })).toBeVisible();
     await expect(page.getByRole('listitem').filter({ hasText: 'Candy Village' })).toContainText(
-      'In the works'
+      'Out now'
     );
   });
 }

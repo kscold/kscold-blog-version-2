@@ -306,12 +306,16 @@ const server = createServer(async (request, response) => {
   if (requestUrl.pathname.startsWith('/api/go/')) {
     const code = requestUrl.pathname.slice('/api/go/'.length);
     const game = 'https://www.roblox.com/games/133324095605874/Sand-Worm-Escape';
+    const waxGame = 'https://www.roblox.com/games/91168108165086';
     const links = new Map([
       ['cb-ig', '/coldingblox'],
       ['cb-yt', 'https://kscold.com/coldingblox'],
       ['lp-play', game],
       ['sw-x', game],
       ['sw-ig', 'https://www.roblox.com/games/1333240956058741/Other'],
+      ['wax', waxGame],
+      ['wax-ig', waxGame],
+      ['lp-wax', waxGame],
       ['lp-ig', 'https://www.instagram.com/coldingblox/'],
       ['custom', game],
     ]);
